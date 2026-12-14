@@ -4,9 +4,14 @@
 // ===== 模块导入 =====
 
 import * as minecraft from "@minecraft/server";
-import * as lib from "./lib.js";
-import * as data from "./data.js";
+import * as lib from "./lib";
+import * as data from "./data";
 import { BedwarsSettings, LoseLevelTier, SpeedMode, TeamAssignMode, settings } from "./system/settings";
+import { defaultKillStyle, killStyleManager } from "./system/killStyle";
+import { OptOutSpectateState, optOutSpectate } from "./system/optOutSpectate";
+import { killStyles } from "./registry/killStyle";
+import { DeathType, warnPlayer, informPlayer } from "./system/bedwarsLib";
+import { TeamType } from "./system/team";
 
 /**
  * 为原版 Entity 增加脚本运行时附加的属性。
@@ -65,7 +70,7 @@ export interface SpawnerInfo {
 /** 队伍岛屿信息 */
 export interface TeamIslandInfo {
     /** 队伍 ID，决定生成何种颜色的羊毛 */
-    teamId: data.BedwarsTeamType;
+    teamId: TeamType;
     /** 岛屿结构加载位置 */
     location: minecraft.Vector3;
     /** 加载结构所需时间，单位：秒 */
@@ -91,9 +96,9 @@ export interface StartIntro {
 /** 获取玩家信息时的筛选选项 */
 export interface PlayerDataOptions {
     /** 获取的玩家信息应该处于何队伍中（不包括旁观者） | 默认值：全部玩家 */
-    includeTeams?: data.BedwarsTeamType[];
+    includeTeams?: TeamType[];
     /** 获取的玩家信息不应处于何队伍中（不包括旁观者） | 默认值：空 */
-    excludeTeams?: data.BedwarsTeamType[];
+    excludeTeams?: TeamType[];
     /** 获取的玩家信息是否包括已淘汰的玩家（不包括旁观者） | 默认值：true */
     includeEliminated?: boolean;
     /** 获取的玩家信息是否包括旁观者 | 默认值：true */
@@ -145,7 +150,7 @@ interface BedwarsMap {
 }
 
 /** BedwarsTeam 由各模式子类实现的成员 */
-interface BedwarsTeam {
+export interface BedwarsTeam {
     /** 由夺点模式子类提供的夺点数据 */
     captureModeData: { score: number };
     /** 由疾速模式子类实现的床保护罩 */
@@ -192,7 +197,7 @@ async function showMapGenerateUI(system: BedwarsSystem, player: minecraft.Player
         if (reason === lib.ScreenClosedReason.ServerClosed) {
             // 若处于加载地图阶段，阻止生成
             if (system.gameStage == 1) {
-                BedwarsSystem.warnPlayer(player, { translate: "message.settings.warning.regenerateMapWhenLoading" });
+                warnPlayer(player, { translate: "message.settings.warning.regenerateMapWhenLoading" });
             } else {
                 const map = system.resetMap(maps[selected]);
                 lib.PlayerUtils.broadcast({ message: `即将生成地图 ${map.description.name}（${modeName}）` });
@@ -210,7 +215,7 @@ async function showMapGenerateUI(system: BedwarsSystem, player: minecraft.Player
         .button("随机生成地图", () => {
             // 若处于加载地图阶段，阻止生成
             if (system.gameStage == 1) {
-                BedwarsSystem.warnPlayer(player, { translate: "message.settings.warning.regenerateMapWhenLoading" });
+                warnPlayer(player, { translate: "message.settings.warning.regenerateMapWhenLoading" });
                 return;
             }
             const map = system.resetMap();
@@ -248,137 +253,6 @@ async function showMapGenerateUI(system: BedwarsSystem, player: minecraft.Player
 
     const reason = await form.show();
     if (reason !== lib.ScreenClosedReason.UserBusy) back();
-}
-
-/** 由设置模块调用的玩家设置 UI（原 BedwarsSettings 成员） */
-function showKillStyleUI(player: minecraft.Player) {
-    // 初始化 killStyle 记分板，如果没有则创建一个
-    lib.ScoreboardUtils.objective.add("killStyle", "击杀样式");
-
-    const killStyles = Object.values(data.killStyle);
-    const killStyleNames = killStyles.map(killStyle => killStyle.name);
-
-    /** 显示指定击杀样式的效果预览页
-     * @param selection 击杀样式在列表中的序号
-     */
-    const previewPage = async (selection: number) => {
-        const killStyleId = killStyles[selection].id;
-        const killStyleName = killStyles[selection].name;
-        /** 玩家是否点击了「确认」；否则视为取消并返回选择页 */
-        let confirmed = false;
-
-        const form = new lib.CustomForm(player, `${killStyleName} 效果预览`, "action");
-        form.header(`${killStyleName} 效果预览`)
-            .divider()
-            .label({ translate: `message.kill.beKilled.${killStyleId}`, with: ["§c玩家", `§9${player.name}`] })
-            .label({ translate: `message.kill.beKilledVoid.${killStyleId}`, with: ["§c玩家", `§9${player.name}`] })
-            .label({ translate: `message.kill.beShot.${killStyleId}`, with: ["§c玩家", `§9${player.name}`] })
-            .label({ translate: `message.kill.beKilledFall.${killStyleId}`, with: ["§c玩家", `§9${player.name}`] })
-            .label({ translate: `message.kill.beKilledGolem.${killStyleId}`, with: ["§c玩家", `§9${player.name}`] })
-            .label({ translate: `message.bedDestroyed.${killStyleId}`, with: ["§c红队", `§9${player.name}`] })
-            .button(
-                "确认",
-                () => {
-                    confirmed = true;
-                    BedwarsSystem.informPlayer(player, { translate: "message.killStyle.success", with: [killStyleName] });
-                    lib.ScoreboardUtils.player.set("killStyle", player, selection);
-                },
-                { imageDetails: { imageSrc: "textures/ui/confirm" } },
-            )
-            .button(
-                "取消",
-                () => {
-                    form.close();
-                    showKillStyleUI(player);
-                },
-                { imageDetails: { imageSrc: "textures/ui/cancel" } },
-            );
-
-        const reason = await form.show();
-        // 未确认即关闭时，回到样式选择页
-        if (!confirmed && reason !== lib.ScreenClosedReason.UserBusy) showKillStyleUI(player);
-    };
-
-    const form = new lib.CustomForm(player, "击杀样式设置", "modal");
-    let selected = 0;
-
-    form.header("击杀样式设置")
-        .label("当你击杀玩家或破坏床时，都会显示一条独特的击杀信息！")
-        .label("选择完之后点击「确定」，可以预览这些击杀信息。")
-        .label(`当前使用的样式：§a${killStyles[lib.ScoreboardUtils.player.getOrSetDefault("killStyle", player, 0)].name}`)
-        .divider()
-        .dropdown(
-            "击杀样式",
-            value => {
-                selected = value;
-            },
-            killStyleNames.map((label, value) => ({ label, value, isDefault: value === 0 })),
-        );
-
-    form.show().then(reason => {
-        if (reason === lib.ScreenClosedReason.ServerClosed) previewPage(selected);
-    });
-}
-
-/** 由设置模块调用的玩家设置 UI（原 BedwarsSettings 成员） */
-function showSpectatorModeUI(player: minecraft.Player, system: BedwarsSystem) {
-    // 获取玩家当前的状态
-    const modeData = {
-        "spectatorMode:none": {
-            id: 0,
-            tagId: "spectatorMode:none",
-            name: "不旁观",
-        },
-        "spectatorMode:nextGame": {
-            id: 1,
-            tagId: "spectatorMode:nextGame",
-            name: "仅下局旁观",
-        },
-        "spectatorMode:always": {
-            id: 2,
-            tagId: "spectatorMode:always",
-            name: "之后的所有游戏都旁观",
-        },
-    };
-    /** 旁观模式 */
-    const currentModeTagId: "spectatorMode:none" | "spectatorMode:nextGame" | "spectatorMode:always" =
-        player.getTags().find((tag: string) => tag.includes("spectatorMode:")) ?? "spectatorMode:none";
-    const currentModeData = modeData[currentModeTagId];
-
-    /** 处理玩家的选择结果
-     * @param result 0：不旁观，1：仅下局旁观，2：之后的所有游戏都旁观
-     */
-    const resolve = (result: 0 | 1 | 2 | number) => {
-        // 移除所有标签
-        Object.keys(modeData).forEach(tagId => player.removeTag(tagId));
-        // 按照玩家的选择添加新标签
-        const selectedData = Object.values(modeData)[result];
-        player.addTag(selectedData.tagId);
-        BedwarsSystem.informAllPlayers(`§6${player.name}§a已选择旁观模式：§6${selectedData.name}`);
-        // 如果玩家开启了主动观战，则移除玩家的选队信息
-        if (result !== 0) system.mode.removeSelectedTeam(player, true);
-    };
-
-    // 对玩家显示 UI
-    const form = new lib.CustomForm(player, "旁观模式设置", "modal");
-    let selected = currentModeData.id;
-
-    form.header("旁观模式设置")
-        .label("选择之后的游戏是否主动观战，选择的结果会对所有玩家公告。")
-        .label("在选择了主动观战后，你将不能自主选队，当前已有的选队信息也将移除。")
-        .label(`当前使用的设置：§a${currentModeData.name}`)
-        .divider()
-        .dropdown(
-            "旁观模式",
-            value => {
-                selected = value;
-            },
-            Object.values(modeData).map(mode => ({ label: mode.name, value: mode.id, isDefault: mode.id === currentModeData.id })),
-        );
-
-    form.show().then(reason => {
-        if (reason === lib.ScreenClosedReason.ServerClosed) resolve(selected);
-    });
 }
 
 export class BedwarsSystem {
@@ -466,36 +340,10 @@ export class BedwarsSystem {
 
     // ===== 常用方法 =====
 
-    /** 警告玩家并播放音效
-     * @param {minecraft.Player} player
-     * @param {string | minecraft.RawMessage | (string | minecraft.RawMessage)[]} message 通常使用红色（§c）文本
-     */
-    static warnPlayer(player: minecraft.Player, message: string | minecraft.RawMessage) {
-        player.playSound("mob.shulker.teleport", { pitch: 0.5, location: player.location });
-        player.sendMessage(message);
-    }
-
-    /** 通知玩家并播放音效
-     * @param {minecraft.Player} player
-     * @param {string | minecraft.RawMessage | (string | minecraft.RawMessage)[]} message 通常使用绿色普通（§a）和橙色重点（§6）文本
-     */
-    static informPlayer(player: minecraft.Player, message: string | minecraft.RawMessage) {
-        player.playSound("note.pling", { pitch: 2, location: player.location });
-        player.sendMessage(message);
-    }
-
-    /** 通知所有玩家并播放音效
-     * @param {string | minecraft.RawMessage | (string | minecraft.RawMessage)[]} message 通常使用绿色普通（§a）和橙色重点（§6）文本
-     */
-    static informAllPlayers(message: string | minecraft.RawMessage) {
-        lib.PlayerUtils.getAll().forEach(player => this.informPlayer(player, message));
-    }
-
-    /** 获取全部玩家，若开启了主动旁观则返回未开启主动旁观的玩家 */
+    /** 获取全部玩家，若启用了主动旁观则排除已选择主动旁观的玩家 */
     getPlayers() {
-        if (settings.spectatorMode.spectateActivelyEnabled)
-            return lib.PlayerUtils.getAll({ excludeTags: ["spectatorMode:nextGame", "spectatorMode:always"] });
-        return lib.PlayerUtils.getAll();
+        if (!optOutSpectate.isEnabled) return lib.PlayerUtils.getAll();
+        return lib.PlayerUtils.getAll().filter(player => optOutSpectate.get(player) === OptOutSpectateState.None);
     }
 
     /** 获取总玩家人数 */
@@ -738,7 +586,7 @@ class BedwarsMode {
                 return;
             // 其余情况，阻止玩家破坏方块并警告玩家
             event.cancel = true;
-            minecraft.system.run(() => BedwarsSystem.warnPlayer(breaker, { translate: "message.breakingInvalidBlocks" }));
+            minecraft.system.run(() => warnPlayer(breaker, { translate: "message.breakingInvalidBlocks" }));
         });
     }
 
@@ -815,10 +663,7 @@ class BedwarsMode {
                     )
                         lib.ItemUtils.inventory.add(player, "bedwars:kill_style", { itemLock: minecraft.ItemLockMode.inventory });
                     // 如果启用了旁观模式，则在玩家没有对应物品时给予物品
-                    if (
-                        !lib.ItemUtils.inventory.hasItem(player, "bedwars:spectator_mode") &&
-                        settings.spectatorMode.spectateActivelyEnabled
-                    )
+                    if (!lib.ItemUtils.inventory.hasItem(player, "bedwars:spectator_mode") && optOutSpectate.isEnabled)
                         lib.ItemUtils.inventory.add(player, "bedwars:spectator_mode", { itemLock: minecraft.ItemLockMode.inventory });
                 });
             },
@@ -965,8 +810,8 @@ class BedwarsMode {
              */
             const playerSelectTeamTest = (player: minecraft.Player, thisTeamData: data.TeamData) => {
                 // 如果玩家开启了主动旁观，阻止之
-                if (player.getTags().some((tag: string) => ["spectatorMode:nextGame", "spectatorMode:always"].includes(tag))) {
-                    BedwarsSystem.warnPlayer(player, "§c你不能在开启旁观模式的情况下选队！");
+                if (optOutSpectate.get(player) !== OptOutSpectateState.None) {
+                    warnPlayer(player, "§c你不能在开启旁观模式的情况下选队！");
                     return;
                 }
 
@@ -976,13 +821,13 @@ class BedwarsMode {
                 // 如果要选择的队伍为随机分队，则移除队伍，重新设置物品并终止程序
                 if (!thisTeamData) {
                     this.removeSelectedTeam(player);
-                    BedwarsSystem.informPlayer(player, { translate: "message.selectTeam.successClearTeam" });
+                    informPlayer(player, { translate: "message.selectTeam.successClearTeam" });
                     return;
                 }
 
                 // 如果要选择的队伍为自己已选择过的队伍，阻止选择队伍并终止程序
                 if (thisTeamData.team.id == selectedTeamData?.team?.id) {
-                    BedwarsSystem.warnPlayer(player, { translate: "message.selectTeam.sameTeam" });
+                    warnPlayer(player, { translate: "message.selectTeam.sameTeam" });
                     return;
                 }
 
@@ -991,7 +836,7 @@ class BedwarsMode {
                     // 如果玩家此时仍未选队，阻止其选择已满队伍并终止程序
                     // 例：未选队的玩家选择3/3 3/3 2/2 1/2，其只能选择 1/2 的队伍
                     if (!selectedTeamData) {
-                        BedwarsSystem.warnPlayer(player, {
+                        warnPlayer(player, {
                             translate: "message.selectTeam.teamIsFull",
                             with: [thisTeamData.team.getTeamName()],
                         });
@@ -1002,7 +847,7 @@ class BedwarsMode {
                     // - 选择1/2的玩家选择3/3 3/3 2/2 1/2，其不能选择任何一个队伍
                     // - 选择2/3的玩家选择3/3 2/3 2/3 1/3，其不能选择 3/3 的队伍
                     if (!selectedTeamData.isFull) {
-                        BedwarsSystem.warnPlayer(player, {
+                        warnPlayer(player, {
                             translate: "message.selectTeam.teamIsFull",
                             with: [thisTeamData.team.getTeamName()],
                         });
@@ -1013,7 +858,7 @@ class BedwarsMode {
                     // - 选择3/3的玩家选择3/3 3/3 2/2 1/2，其可以选择 2/2 和 1/2 的队伍
                     // - 选择2/2的玩家选择3/3 3/3 2/2 1/2，其只能选择 1/2 的队伍，不能选择 3/3 -> 已选择的队伍最大人数(2)小于将要选择的队伍最大人数(3)
                     if (selectedTeamData.maxPlayerAmount <= thisTeamData.maxPlayerAmount) {
-                        BedwarsSystem.warnPlayer(player, {
+                        warnPlayer(player, {
                             translate: "message.selectTeam.teamIsFull",
                             with: [thisTeamData.team.getTeamName()],
                         });
@@ -1024,7 +869,7 @@ class BedwarsMode {
                 // 为玩家选择队伍
                 this.removeSelectedTeam(player);
                 this.selectTeamBeforeGame[thisTeamData.team.id].push(player);
-                BedwarsSystem.informPlayer(player, {
+                informPlayer(player, {
                     translate: "message.selectTeam.success",
                     with: [thisTeamData.team.getTeamName()],
                 });
@@ -1049,8 +894,8 @@ class BedwarsMode {
     eventSettings() {
         lib.gameSystem.subscribeEvent("settings", minecraft.world.afterEvents.itemUse, (event: any) => {
             if (event.itemStack.typeId === "bedwars:map_settings") BedwarsSettings.showSettings(event.source, this.system);
-            if (event.itemStack.typeId === "bedwars:kill_style") showKillStyleUI(event.source);
-            if (event.itemStack.typeId === "bedwars:spectator_mode") showSpectatorModeUI(event.source, this.system);
+            if (event.itemStack.typeId === "bedwars:kill_style") killStyleManager.show(event.source);
+            if (event.itemStack.typeId === "bedwars:spectator_mode") optOutSpectate.show(event.source, this.system);
         });
     }
 
@@ -1097,15 +942,14 @@ class BedwarsMode {
         // 初始化玩家
         lib.PlayerUtils.getAll().forEach(player => this.initPlayer(player));
 
-        // 移除除 data、killStyle 之外的记分板
+        // 移除除 data、health 之外的记分板
         lib.ScoreboardUtils.objective
             .getAll()
-            .filter(obj => !["data", "killStyle"].includes(obj.id))
+            .filter(obj => !["data", "health"].includes(obj.id))
             .forEach(obj => minecraft.world.scoreboard.removeObjective(obj));
 
-        // 如果没有 data、health、killStyle 记分板，则新增之
+        // 如果没有 data、health 记分板，则新增之
         lib.ScoreboardUtils.objective.add("data", "数据");
-        lib.ScoreboardUtils.objective.add("killStyle", "击杀样式");
         lib.ScoreboardUtils.objective.add("health", "§c❤");
 
         // 地图大小同步
@@ -1231,7 +1075,7 @@ class BedwarsMode {
                 });
                 // 指定了队伍旗帜颜色后，设置旗帜颜色
                 if (teamIsland.flagLocationFrom && teamIsland.flagLocationTo) {
-                    const color = teamIsland.teamId == data.BedwarsTeamType.Green ? "lime" : teamIsland.teamId;
+                    const color = teamIsland.teamId == TeamType.Green ? "lime" : teamIsland.teamId;
                     lib.BlockUtils.fill(
                         { id: `minecraft:${color}_wool`, from: teamIsland.flagLocationFrom, to: teamIsland.flagLocationTo },
                         { blockFilter: { includeTypes: ["minecraft:white_wool"] } },
@@ -1404,9 +1248,6 @@ class BedwarsMode {
         if (settings.invalidTeam.enableTest)
             this.map.teams.filter(team => team.players.length == 0).forEach(team => team.setInvalid());
 
-        // 如果没有 killStyle 记分板，则新增之，防止后续代码报错
-        lib.ScoreboardUtils.objective.add("killStyle", "击杀样式");
-
         // 如果没有 health 记分板，则新增并显示之，防止后续代码报错
         lib.ScoreboardUtils.objective.addThenDisplay("health", minecraft.DisplaySlotId.BelowName, "§c❤");
 
@@ -1452,11 +1293,11 @@ class BedwarsMode {
                 ]);
 
                 // 为玩家选定击杀样式
-                let killStyles = Object.values(data.killStyle).map(killStyle => killStyle.id);
-                if (!settings.killStyle.isEnabled) playerInfo.killStyle = data.killStyle.default.id;
-                else if (settings.killStyle.randomKillStyle)
-                    playerInfo.killStyle = killStyles[lib.JSUtils.number.randomInt(0, killStyles.length - 1)];
-                else playerInfo.killStyle = killStyles[lib.ScoreboardUtils.player.getOrSetDefault("killStyle", player, 0)];
+                if (!settings.killStyle.isEnabled) playerInfo.killStyle = killStyleManager.set(player, defaultKillStyle.id).id;
+                else if (settings.killStyle.randomKillStyle) {
+                    const randomKillStyle = killStyles[lib.JSUtils.number.randomInt(0, killStyles.length - 1)];
+                    playerInfo.killStyle = killStyleManager.set(player, randomKillStyle.id).id;
+                } else playerInfo.killStyle = killStyleManager.get(player).id;
 
                 // 移除玩家的设置物品
                 lib.ItemUtils.removeItem(player);
@@ -1671,13 +1512,13 @@ class BedwarsMode {
                 // 在玩家破坏床后，按照以下几种情况讨论：
                 // 1. 如果是杂玩家、旁观玩家，则还原床，警告无权限破坏床
                 if (!breakerData || !breakerData.team) {
-                    BedwarsSystem.warnPlayer(breaker, { translate: "message.invalidPlayer.breakingBed" });
+                    warnPlayer(breaker, { translate: "message.invalidPlayer.breakingBed" });
                     team.placeBed();
                     return;
                 }
                 // 2. 如果是自家玩家，则还原床，警告不能破坏自家床
                 if (breakerData.team.id == team.id) {
-                    BedwarsSystem.warnPlayer(breaker, { translate: "message.selfTeamPlayer.breakingBed" });
+                    warnPlayer(breaker, { translate: "message.selfTeamPlayer.breakingBed" });
                     team.placeBed();
                     return;
                 }
@@ -1715,16 +1556,14 @@ class BedwarsMode {
             const heightLimitMax = this.map.heightLimitMax;
             if (placeLocation.y > heightLimitMax) {
                 event.cancel = true;
-                if (event.isFirstEvent)
-                    minecraft.system.run(() => BedwarsSystem.warnPlayer(player, { translate: "message.heightLimit.max" }));
+                if (event.isFirstEvent) minecraft.system.run(() => warnPlayer(player, { translate: "message.heightLimit.max" }));
                 return;
             }
             // 检查玩家是否在高度下限处放置方块
             const heightLimitMin = this.map.heightLimitMin;
             if (placeLocation.y < heightLimitMin) {
                 event.cancel = true;
-                if (event.isFirstEvent)
-                    minecraft.system.run(() => BedwarsSystem.warnPlayer(player, { translate: "message.heightLimit.min" }));
+                if (event.isFirstEvent) minecraft.system.run(() => warnPlayer(player, { translate: "message.heightLimit.min" }));
             }
         });
         lib.gameSystem.subscribeEvent(
@@ -1758,7 +1597,7 @@ class BedwarsMode {
                 // 除上述情况外，阻止玩家放置方块并警告玩家
                 event.cancel = true;
                 minecraft.system.run(() => {
-                    if (event.isFirstEvent) BedwarsSystem.warnPlayer(player, { translate: "message.heightLimit.min" });
+                    if (event.isFirstEvent) warnPlayer(player, { translate: "message.heightLimit.min" });
                     // 防止假水
                     if (usingItem.typeId == "minecraft:water_bucket")
                         try {
@@ -1795,7 +1634,7 @@ class BedwarsMode {
             event.cancel = true;
             if (event.isFirstEvent)
                 minecraft.system.run(() =>
-                    BedwarsSystem.warnPlayer(player, {
+                    warnPlayer(player, {
                         translate: "message.cannotOpenAliveTeamChests",
                         with: { rawtext: [{ text: `${team.getTeamNameWithColor()}队` }] },
                     }),
@@ -2468,9 +2307,7 @@ class BedwarsMode {
     timelineSpectatorHeadUpTeleport() {
         // 非游戏阶段，阻止运行
         if (this.system.gameStage != 3) return;
-        // 未启用旁观传送，阻止运行
-        if (!settings.spectatorMode.headUpTeleportEnabled) return;
-        // 除以上情况之外，尝试添加时间线
+        // 尝试添加时间线
         lib.gameSystem.subscribeTimeline(
             "spectatorHeadUpTeleport",
             () => {
@@ -2489,16 +2326,13 @@ class BedwarsMode {
                         this.map.getAllPlayerData({ includeEliminated: false, includeSpectator: false }).forEach(playerData => {
                             const team = playerData.team!;
                             const target = playerData.player;
-                            form.button(`${team.id == data.BedwarsTeamType.Gray ? "§8" : team.getTeamColor()}${target.name}`, () => {
+                            form.button(`${team.id == TeamType.Gray ? "§8" : team.getTeamColor()}${target.name}`, () => {
                                 if (!target.isValid) {
-                                    BedwarsSystem.warnPlayer(player, "§c你不能传送到一个无效的玩家附近！");
+                                    warnPlayer(player, "§c你不能传送到一个无效的玩家附近！");
                                     return;
                                 }
                                 player.teleport(target.location);
-                                minecraft.system.runTimeout(
-                                    () => BedwarsSystem.informPlayer(player, `§a已传送到§6${target.name}§a的位置处`),
-                                    5,
-                                );
+                                minecraft.system.runTimeout(() => informPlayer(player, `§a已传送到§6${target.name}§a的位置处`), 5);
                             });
                         });
                         form.show();
@@ -3254,7 +3088,7 @@ class BedwarsItemShopitem extends BedwarsShopitem {
             (this.isArmor && this.player.armorTier >= this.tier) ||
             (this.isShears && this.player.hasShears)
         ) {
-            BedwarsSystem.warnPlayer(player, { translate: `message.alreadyGotItem` });
+            warnPlayer(player, { translate: `message.alreadyGotItem` });
             return void 0;
         }
         // 如果购买永久性物品（镐子、斧头、剪刀）时玩家没有空余空间，阻止购买
@@ -3262,12 +3096,12 @@ class BedwarsItemShopitem extends BedwarsShopitem {
             (this.isPickaxe || this.isAxe || this.isShears) &&
             player.getComponent("minecraft:inventory")!.container.emptySlotsCount == 0
         ) {
-            BedwarsSystem.warnPlayer(player, { translate: `message.inventoryFull` });
+            warnPlayer(player, { translate: `message.inventoryFull` });
             return void 0;
         }
         // 如果玩家资源不足，返回还需要多少资源
         if (this.getResourceNeeded() > 0) {
-            BedwarsSystem.warnPlayer(player, {
+            warnPlayer(player, {
                 translate: `message.resourceNotEnough`,
                 with: [this.resourceName, this.resourceName, `${this.resourceNeeded}`],
             });
@@ -3278,7 +3112,7 @@ class BedwarsItemShopitem extends BedwarsShopitem {
             ? player.addLevels(-this.resourceAmount)
             : lib.ItemUtils.removeItem(player, this.resourceTypeId, -1, this.resourceAmount);
         if (settings.miscellaneous.purchaseInformation)
-            BedwarsSystem.informPlayer(player, {
+            informPlayer(player, {
                 translate: `message.purchaseItemsSuccessfully`,
                 with: { rawtext: [{ translate: `message.bedwars:shopitem_${this.id}` }] },
             });
@@ -3471,22 +3305,22 @@ class BedwarsUpgradeShopitem extends BedwarsShopitem {
 
         // 如果是多物品团队升级（整数型）且队伍当前等级 != tier - 1时，阻止购买
         if (this.category == "upgrade" && this.format == "itemGroup" && this.team.teamUpgrades[this.id] != this.tier - 1) {
-            BedwarsSystem.warnPlayer(player, { translate: `message.alreadyGotItem` });
+            warnPlayer(player, { translate: `message.alreadyGotItem` });
             return void 0;
         }
         // 如果是单物品团队升级（布尔型）且队伍当前有此升级时，阻止购买
         else if (this.category == "upgrade" && this.format == "item" && this.team.teamUpgrades[this.id]) {
-            BedwarsSystem.warnPlayer(player, { translate: `message.alreadyGotItem` });
+            warnPlayer(player, { translate: `message.alreadyGotItem` });
             return void 0;
         }
         // 如果是陷阱且陷阱排满，阻止购买
         else if (this.category == "trap" && this.team.traps.length >= 3) {
-            BedwarsSystem.warnPlayer(player, { translate: `message.trapQueueFull` });
+            warnPlayer(player, { translate: `message.trapQueueFull` });
             return void 0;
         }
         // 如果玩家资源不足，返回还需要多少资源
         else if (this.getResourceNeeded() > 0) {
-            BedwarsSystem.warnPlayer(player, {
+            warnPlayer(player, {
                 translate: `message.resourceNotEnough`,
                 with: [this.resourceName, this.resourceName, `${this.resourceNeeded}`],
             });
@@ -3498,7 +3332,7 @@ class BedwarsUpgradeShopitem extends BedwarsShopitem {
                 ? player.addLevels(-this.resourceAmount)
                 : lib.ItemUtils.removeItem(player, this.resourceTypeId, -1, this.resourceAmount);
             this.team.players.forEach(playerData =>
-                BedwarsSystem.informPlayer(playerData.player, {
+                informPlayer(playerData.player, {
                     translate: `message.purchaseTeamUpgradeSuccessfully`,
                     with: { rawtext: [{ text: `${player.name}` }, { translate: `message.${this.shopitemId}` }] },
                 }),
@@ -3636,8 +3470,8 @@ class BedwarsTrader {
         // 检查该商人是否已经被交互过，如果已经被交互过（例如同时交互）则立刻移除并终止代码运行
         if (this.isTrading) {
             this.system.mode.map.removeTrader(trader);
-            BedwarsSystem.warnPlayer(this.player, "§c有其他玩家打开了你正在使用的商店UI，请重新选择商人交易！");
-            BedwarsSystem.warnPlayer(player, "§c你不能打开其他玩家正在使用的商店UI，请重新选择商人交易！");
+            warnPlayer(this.player, "§c有其他玩家打开了你正在使用的商店UI，请重新选择商人交易！");
+            warnPlayer(player, "§c你不能打开其他玩家正在使用的商店UI，请重新选择商人交易！");
             return;
         }
 
@@ -3678,7 +3512,7 @@ class BedwarsTrader {
     /** 当玩家接近时，将玩家传送出去 */
     teleportNearbyPlayer() {
         lib.PlayerUtils.getNearby(this.location, 1).forEach(player => {
-            BedwarsSystem.warnPlayer(player, { translate: "message.areaNotAllowed" });
+            warnPlayer(player, { translate: "message.areaNotAllowed" });
             if (this.teleportNearbyPlayerLocation)
                 player.teleport(lib.Vector3Utils.center(this.teleportNearbyPlayerLocation), { facingLocation: this.location });
         });
@@ -4310,14 +4144,13 @@ class BedwarsMap {
         const minPlayerPerTeam = Math.floor(playerAmount / this.teamCount);
 
         // ===== (1) 为主动旁观的玩家先改为旁观 =====
-        // 为启用了主动旁观的玩家先改为旁观模式，然后将仅下局旁观的玩家的标签去掉
-        if (settings.spectatorMode.spectateActivelyEnabled) {
-            lib.PlayerUtils.getAll({ tags: ["spectatorMode:nextGame"] }).forEach(player => {
+        // 为已选择主动旁观的玩家先改为旁观模式，然后清除「仅下局旁观」的状态
+        if (optOutSpectate.isEnabled) {
+            lib.PlayerUtils.getAll().forEach(player => {
+                const state = optOutSpectate.get(player);
+                if (state === OptOutSpectateState.None) return;
                 this.addSpectator(player);
-                player.removeTag("spectatorMode:nextGame");
-            });
-            lib.PlayerUtils.getAll({ tags: ["spectatorMode:always"] }).forEach(player => {
-                this.addSpectator(player);
+                if (state === OptOutSpectateState.NextGame) optOutSpectate.set(player, OptOutSpectateState.None);
             });
         }
 
@@ -4428,42 +4261,8 @@ class BedwarsMap {
      * @param {BedwarsTeam} team 被破坏床的队伍
      * @param {BedwarsPlayer} breakerData 破坏者的起床战争信息
      */
-    informBedDestroyed(team: BedwarsTeam, breakerData: any) {
-        // 对于被破坏床的队伍
-        team.players.forEach((playerData: BedwarsPlayer) => {
-            const player = playerData.player;
-            if (!player.isValid) return;
-            lib.PlayerUtils.notify(player, { translate: "title.bedDestroyed" }, { translate: "subtitle.bedDestroyed" });
-            player.playSound("mob.wither.death");
-            player.sendMessage([
-                "\n",
-                {
-                    translate: `message.bedDestroyed.${breakerData.killStyle}`,
-                    with: { rawtext: [{ translate: `message.selfBed` }, { text: breakerData.player.nameTag }] },
-                },
-                "\n ",
-            ]);
-        });
-
-        // 对于其他队伍和旁观玩家
-        this.getAllPlayerData({ excludeTeams: [team.id] }).forEach(playerData => {
-            const player = playerData.player;
-            if (!player.isValid) return; // 在 2025.12.04的一次测试中遇到退出游戏的玩家导致这里报错的问题
-            player.playSound("mob.enderdragon.growl", { location: lib.Vector3Utils.add(player.location, 0, 12, 0) }); // 末影龙的麦很炸，所以提高 12 格
-            player.sendMessage([
-                "\n",
-                {
-                    translate: `message.bedDestroyed.${breakerData.killStyle}`,
-                    with: {
-                        rawtext: [
-                            { translate: `message.otherBed`, with: { rawtext: [{ translate: `team.${team.id}` }] } },
-                            { text: breakerData.player.nameTag },
-                        ],
-                    },
-                },
-                "\n ",
-            ]);
-        });
+    informBedDestroyed(team: BedwarsTeam, breakerData: BedwarsPlayer) {
+        killStyleManager.get(breakerData.player).showBedDestroyMessage(breakerData, team);
     }
 
     /** 弹射物是否越界，如果越界则移除之，返回该弹射物是否越界
@@ -4748,7 +4547,7 @@ class BedwarsMap {
  *
  * 队伍规定了当前的队伍状态。这些玩家的信息可以通过地图的队伍信息（BedwarsMap.teams）读取。
  */
-class BedwarsTeam {
+export class BedwarsTeam {
     /** 游戏系统 */
     system: BedwarsSystem;
 
@@ -4756,7 +4555,7 @@ class BedwarsTeam {
     map: BedwarsMap;
 
     /** ID，代表一个独一无二的队伍 */
-    id = "" as data.BedwarsTeamType;
+    id = "" as TeamType;
 
     /** 床的位置 */
     bedLocation: minecraft.Vector3 = { x: 0, y: 0, z: 0 };
@@ -4912,7 +4711,7 @@ class BedwarsTeam {
         const bedwarsPlayer = new BedwarsPlayer(this.system, {
             team: this,
             player: player,
-            killStyle: data.getKillStyleByNumberId(player),
+            killStyle: killStyleManager.get(player).id,
         });
         this.players.push(bedwarsPlayer);
         if (this.bedIsExist) this.alivePlayers.push(bedwarsPlayer); // 防止在该队伍淘汰后将玩家添加到存活玩家名单中
@@ -4970,28 +4769,28 @@ class BedwarsTeam {
     /** 获取本队的队伍颜色代码 */
     getTeamColor() {
         switch (this.id) {
-            case data.BedwarsTeamType.Red:
+            case TeamType.Red:
             default:
                 return "§c";
-            case data.BedwarsTeamType.Blue:
+            case TeamType.Blue:
                 return "§9";
-            case data.BedwarsTeamType.Yellow:
+            case TeamType.Yellow:
                 return "§e";
-            case data.BedwarsTeamType.Green:
+            case TeamType.Green:
                 return "§a";
-            case data.BedwarsTeamType.White:
+            case TeamType.White:
                 return "§f";
-            case data.BedwarsTeamType.Cyan:
+            case TeamType.Cyan:
                 return "§3";
-            case data.BedwarsTeamType.Pink:
+            case TeamType.Pink:
                 return "§d";
-            case data.BedwarsTeamType.Gray:
+            case TeamType.Gray:
                 return "§7";
-            case data.BedwarsTeamType.Orange:
+            case TeamType.Orange:
                 return "§6";
-            case data.BedwarsTeamType.Brown:
+            case TeamType.Brown:
                 return "§n";
-            case data.BedwarsTeamType.Purple:
+            case TeamType.Purple:
                 return "§5";
         }
     }
@@ -4999,27 +4798,27 @@ class BedwarsTeam {
     /** 获取本队的队伍名 */
     getTeamName() {
         switch (this.id) {
-            case data.BedwarsTeamType.Red:
+            case TeamType.Red:
                 return "红";
-            case data.BedwarsTeamType.Blue:
+            case TeamType.Blue:
                 return "蓝";
-            case data.BedwarsTeamType.Yellow:
+            case TeamType.Yellow:
                 return "黄";
-            case data.BedwarsTeamType.Green:
+            case TeamType.Green:
                 return "绿";
-            case data.BedwarsTeamType.White:
+            case TeamType.White:
                 return "白";
-            case data.BedwarsTeamType.Cyan:
+            case TeamType.Cyan:
                 return "青";
-            case data.BedwarsTeamType.Pink:
+            case TeamType.Pink:
                 return "粉";
-            case data.BedwarsTeamType.Gray:
+            case TeamType.Gray:
                 return "灰";
-            case data.BedwarsTeamType.Orange:
+            case TeamType.Orange:
                 return "橙";
-            case data.BedwarsTeamType.Brown:
+            case TeamType.Brown:
                 return "棕";
-            case data.BedwarsTeamType.Purple:
+            case TeamType.Purple:
             default:
                 return "紫";
         }
@@ -5052,7 +4851,7 @@ class BedwarsTeam {
                         with: { rawtext: [{ translate: `message.bedwars:upgrade_${trapIdSnakeCase}` }] },
                     },
                 );
-                BedwarsSystem.warnPlayer(player.player, {
+                warnPlayer(player.player, {
                     translate: "message.trapTriggered",
                     with: { rawtext: [{ translate: `message.bedwars:upgrade_${trapIdSnakeCase}` }] },
                 });
@@ -5104,7 +4903,7 @@ class BedwarsTeam {
                             with: [`${invader.team.getTeamNameWithColor()}`, `${invader.player.nameTag}`],
                         },
                     );
-                    BedwarsSystem.warnPlayer(player.player, {
+                    warnPlayer(player.player, {
                         translate: "message.trapTriggered.revealTrap",
                         with: [`${invader.team.getTeamNameWithColor()}`, `${invader.player.nameTag}`],
                     });
@@ -5142,7 +4941,7 @@ export class BedwarsPlayer {
     player: minecraft.Player;
 
     /** 该玩家的击杀样式 */
-    killStyle: string = data.killStyle.default.id;
+    killStyle: string = "default";
 
     /** 玩家是否已死亡 */
     isDead = false;
@@ -5246,8 +5045,7 @@ export class BedwarsPlayer {
             this.isDead = true;
             this.isEliminated = true;
             this.isSpectator = true;
-            if (settings.spectatorMode.headUpTeleportEnabled)
-                this.player.sendMessage({ translate: "§c抬头以选择传送到哪位玩家附近！" });
+            this.player.sendMessage({ translate: "§c抬头以选择传送到哪位玩家附近！" });
         }
     }
 
@@ -5304,16 +5102,11 @@ export class BedwarsPlayer {
         };
 
         /** 被其他玩家击杀样式，同时给予击杀者奖励
-         * @param {"beKilled"|"beKilledVoid"|"beShot"|"beKilledFall"|"beKilledGolem"} type 触发的消息样式
-         * @param {BedwarsPlayer} killerData 击杀者的起床战争信息
+         * @param deathType 触发的消息样式
+         * @param killerData 击杀者的起床战争信息
          */
-        const killedByOthers = (type: string, killerData: any) => {
-            const killer = killerData.player;
-            if (showMessage !== false)
-                minecraft.world.sendMessage([
-                    { translate: `message.kill.${type}.${killerData.killStyle}`, with: [this.player.nameTag, killer.nameTag] },
-                    { translate: isFinalKill },
-                ]);
+        const killedByOthers = (deathType: DeathType, killerData: BedwarsPlayer) => {
+            if (showMessage !== false) killStyleManager.get(killerData.player).showKillPlayerMessage(killerData, this, deathType);
             killerData.getBonus(this);
         };
 
@@ -5325,31 +5118,32 @@ export class BedwarsPlayer {
             if (!killerData || !killerData.team)
                 defaultDeath(); // 如果击杀者起床信息不存在，或击杀者起床信息的队伍不存在，则触发普通死亡样式（虽然实际运行过程中应该不太可能，但万一呢？）
             else if (this.deathType == "projectile")
-                killedByOthers("beShot", killerData); // 被射杀
-            else killedByOthers("beKilled", killerData); // 其他
+                killedByOthers(DeathType.BeShot, killerData); // 被射杀
+            else killedByOthers(DeathType.BeKilled, killerData); // 其他
         }
         // 当玩家被其他实体（例如蠹虫或铁傀儡）当场击杀时
         else if (killer) {
             // 获取该实体是否拥有主人信息
-
             const owner: minecraft.Player | undefined = killer.owner;
-            const ownerData = this.system.mode.map.getPlayerData(owner);
+            const ownerData = owner ? this.system.mode.map.getPlayerData(owner) : undefined;
 
-            if (!owner)
-                defaultDeath(); // 如果不存在主人（比如万一是个僵尸呢），触发普通死亡样式
-            else killedByOthers("beKilledGolem", ownerData); // 否则，是被其主人的傀儡击杀，给予其主人奖励
+            if (!ownerData)
+                defaultDeath(); // 如果不存在主人（比如万一是个僵尸呢），或主人的信息不在本局中，触发普通死亡样式
+            else killedByOthers(DeathType.BeKilledGolem, ownerData); // 否则，是被其主人的傀儡击杀，给予其主人奖励
         }
         // 当玩家未被实际存在的实体击杀，但是有上一次攻击的玩家时
         else if (this.lastAttacker) {
             /** 上一个攻击者的起床战争信息 */
             const attackerData = this.system.mode.map.getPlayerData(this.lastAttacker);
 
-            if (this.deathType == "entityExplosion")
-                killedByOthers("beKilled", attackerData); // 被其他玩家活活炸死（例如用火焰弹不断爆破）
+            if (!attackerData)
+                defaultDeath(); // 如果攻击者已经离开本局，触发普通死亡样式
+            else if (this.deathType == "entityExplosion")
+                killedByOthers(DeathType.BeKilled, attackerData); // 被其他玩家活活炸死（例如用火焰弹不断爆破）
             else if (this.deathType == "fall")
-                killedByOthers("beKilledFall", attackerData); // 被其他玩家扔下去摔死
+                killedByOthers(DeathType.BeKilledFall, attackerData); // 被其他玩家扔下去摔死
             else if (this.deathType == "void")
-                killedByOthers("beKilledVoid", attackerData); // 被其他玩家扔到虚空
+                killedByOthers(DeathType.BeKilledVoid, attackerData); // 被其他玩家扔到虚空
             else defaultDeath();
         } else if (this.deathType == "void")
             defaultDeath("fellIntoVoid"); // 如果自走虚空
@@ -5384,7 +5178,7 @@ export class BedwarsPlayer {
 
         // 通知该玩家已淘汰
         this.player.sendMessage({ translate: "message.eliminated" });
-        if (settings.spectatorMode.headUpTeleportEnabled) this.player.sendMessage({ translate: "§c抬头以选择传送到哪位玩家附近！" });
+        this.player.sendMessage({ translate: "§c抬头以选择传送到哪位玩家附近！" });
 
         // 将该玩家从该队伍的存活名单中移除出去
         this.team!.alivePlayers = this.team!.alivePlayers!.filter(alivePlayerData => alivePlayerData.player.id != this.player.id)!;
@@ -5965,13 +5759,13 @@ class BedwarsCaptureMode extends BedwarsMode {
                 // 在玩家破坏床后，按照以下几种情况讨论：
                 // 1. 如果是杂玩家、旁观玩家，则还原床，警告无权限破坏床
                 if (!breakerData || !breakerData.team) {
-                    BedwarsSystem.warnPlayer(breaker, { translate: "message.invalidPlayer.breakingBed" });
+                    warnPlayer(breaker, { translate: "message.invalidPlayer.breakingBed" });
                     team.placeBed();
                     return;
                 }
                 // 2. 如果是自家玩家，则还原床，警告不能破坏自家床
                 if (breakerData.team.id == team.id) {
-                    BedwarsSystem.warnPlayer(breaker, { translate: "message.selfTeamPlayer.breakingBed" });
+                    warnPlayer(breaker, { translate: "message.selfTeamPlayer.breakingBed" });
                     team.placeBed();
                     return;
                 }
@@ -6314,7 +6108,7 @@ class BedwarsCaptureMap extends BedwarsMap {
     /** 获取特定队伍和其他队伍的床数
      * @param {string} teamId
      */
-    getBedCount(teamId: data.BedwarsTeamType) {
+    getBedCount(teamId: TeamType) {
         const thisTeamBedCount = this.validBeds.filter(validBed => validBed.team?.id == teamId).length;
         const otherTeamBedCount = this.validBeds.filter(validBed => validBed.team?.id !== void 0 && validBed.team.id != teamId).length;
         return {
@@ -6793,10 +6587,10 @@ class BedwarsRushMode extends BedwarsMode {
             if (!swords.includes(itemStack.typeId)) return;
             if (player.hasTag("bridgeMode")) {
                 player.removeTag("bridgeMode");
-                BedwarsSystem.informPlayer(player, "§a已禁用搭桥模式");
+                informPlayer(player, "§a已禁用搭桥模式");
             } else {
                 player.addTag("bridgeMode");
-                BedwarsSystem.informPlayer(player, "§a已启用搭桥模式");
+                informPlayer(player, "§a已启用搭桥模式");
             }
         });
     }

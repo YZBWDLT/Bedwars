@@ -3,7 +3,8 @@
 
 import * as lib from "../lib";
 import { world, type Player } from "@minecraft/server";
-import { informPlayer } from "./bedwarsLib";
+import type { BedwarsSystem } from "../main";
+import { informAllPlayers, informPlayer } from "./bedwarsLib";
 
 // ===== 玩家设置 =====
 
@@ -21,7 +22,10 @@ export enum OptOutSpectateState {
 
 /** 代表一个起床战争的主动旁观管理器，控制和主动旁观相关的各种设置。 */
 class optOutSpectateManager {
-    constructor() {}
+    constructor() {
+        // 读取地图保存的主动旁观启用设置（本管理器在加载世界后才创建，此时世界数据已就绪）
+        this.isEnabled = (world.getDynamicProperty("bedwars:optOutSpectateEnabled") as boolean | undefined) ?? true;
+    }
 
     /** 是否启用了主动旁观。
      * - 如果启用（默认），在所有玩家的设置中都可以调整主动旁观设置；
@@ -37,12 +41,47 @@ class optOutSpectateManager {
     /** 获取玩家的主动旁观状态。 */
     get(player: Player): OptOutSpectateState {
         if (!this.isEnabled) return OptOutSpectateState.None;
-        return (player.getDynamicProperty("bedwars:optOutSpectate") as OptOutSpectateState) ?? OptOutSpectateState.None;
+        return this.getSaved(player);
+    }
+
+    /** 获取玩家已保存的主动旁观状态，不受「是否启用」影响。 */
+    private getSaved(player: Player): OptOutSpectateState {
+        return (player.getDynamicProperty("bedwars:optOutSpectate") as OptOutSpectateState | undefined) ?? OptOutSpectateState.None;
     }
 
     /** 对玩家展示主动旁观设置 UI。 */
-    show(player: Player) {
-        // [TODO] 将 showSpectatorModeUI 按照本文件架构重新组织新增一个 UI
+    show(player: Player, system: BedwarsSystem): void {
+        /** 所有可选的旁观状态及其显示名称。 */
+        const stateList = [
+            { state: OptOutSpectateState.None, name: "不旁观" },
+            { state: OptOutSpectateState.NextGame, name: "仅下局旁观" },
+            { state: OptOutSpectateState.Always, name: "之后的所有游戏都旁观" },
+        ];
+
+        // 玩家当前的状态
+        const currentState = this.get(player);
+        const currentStateName = stateList.find(item => item.state === currentState)?.name ?? stateList[0].name;
+        const form = new lib.CustomForm(player, "旁观模式设置", "action");
+        form.header("旁观模式设置")
+            .label("选择之后的游戏是否主动观战，选择的结果会对所有玩家公告。")
+            .label("§7在选择了主动观战后，你将不能自主选队，当前已有的选队信息也将移除。")
+            .label(`当前使用的设置：§a${currentStateName}`)
+            .divider();
+
+        // 每个状态对应一个按钮，点击后立即生效并公告
+        stateList.forEach(({ name, state }) => {
+            form.button(name, () => {
+                form.close();
+
+                this.set(player, state);
+                const selectedStateName = stateList.find(item => item.state === state)?.name ?? stateList[0].name;
+                informAllPlayers(`§6${player.name}§a已选择旁观模式：§6${selectedStateName}`);
+                // 如果玩家开启了主动观战，则移除玩家的选队信息
+                if (state !== OptOutSpectateState.None) system.mode.removeSelectedTeam(player, true);
+            });
+        });
+
+        form.show();
     }
 
     /** 对玩家展示管理员设置 UI，可调控主动旁观设置。 */
@@ -69,9 +108,10 @@ class optOutSpectateManager {
             // 提示开启了主动旁观的玩家
             if (!this.isEnabled)
                 lib.PlayerUtils.getAll().forEach(player => {
-                    if (optOutSpectate.get(player) === OptOutSpectateState.NextGame)
+                    const savedState = this.getSaved(player);
+                    if (savedState === OptOutSpectateState.NextGame)
                         informPlayer(player, "§c房主已关闭主动旁观。请注意，你将参加下一局的游戏！");
-                    else if (optOutSpectate.get(player) === OptOutSpectateState.Always)
+                    else if (savedState === OptOutSpectateState.Always)
                         informPlayer(player, "§c房主已关闭主动旁观。请注意，你将参加之后的游戏！");
                 });
 
@@ -83,4 +123,8 @@ class optOutSpectateManager {
 }
 
 /** 起床战争的主动旁观管理器，控制和主动旁观相关的各种设置。 */
-export const optOutSpectate = new optOutSpectateManager();
+export let optOutSpectate: optOutSpectateManager;
+
+world.afterEvents.worldLoad.subscribe(event => {
+    optOutSpectate = new optOutSpectateManager();
+});

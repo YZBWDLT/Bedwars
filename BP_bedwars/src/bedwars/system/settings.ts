@@ -8,26 +8,7 @@ import * as lib from "../lib";
 import * as data from "../data";
 import type { BedwarsSystem } from "../main";
 import { optOutSpectate } from "./optOutSpectate";
-
-// ===== 常用方法 =====
-
-/** 警告玩家并播放音效（原 BedwarsSystem.warnPlayer） */
-function warnPlayer(player: Player, message: string | minecraft.RawMessage): void {
-    lib.PlayerUtils.notify(player, {
-        message,
-        sound: "mob.shulker.teleport",
-        soundOptions: { pitch: 0.5, location: player.location },
-    });
-}
-
-/** 通知玩家并播放音效（原 BedwarsSystem.informPlayer） */
-function informPlayer(player: Player, message: string | minecraft.RawMessage): void {
-    lib.PlayerUtils.notify(player, {
-        message,
-        sound: "note.pling",
-        soundOptions: { pitch: 2, location: player.location },
-    });
-}
+import { warnPlayer } from "./bedwarsLib";
 
 // ===== 全局设置 =====
 

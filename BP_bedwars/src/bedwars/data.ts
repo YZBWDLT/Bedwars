@@ -5,6 +5,7 @@
 
 import * as lib from "./lib.js";
 import * as minecraft from "@minecraft/server";
+import { TeamType } from "./system/team.js";
 
 // ===== enum 定义 =====
 
@@ -18,24 +19,6 @@ export const BedwarsModeType = {
 
 /** 所有起床战争模式的联合类型 */
 export type BedwarsModeType = (typeof BedwarsModeType)[keyof typeof BedwarsModeType];
-
-/** 所有可用的队伍 */
-export const BedwarsTeamType = {
-    Red: "red",
-    Blue: "blue",
-    Yellow: "yellow",
-    Green: "green",
-    Pink: "pink",
-    Cyan: "cyan",
-    White: "white",
-    Gray: "gray",
-    Purple: "purple",
-    Brown: "brown",
-    Orange: "orange",
-} as const;
-
-/** 所有可用队伍的联合类型 */
-export type BedwarsTeamType = (typeof BedwarsTeamType)[keyof typeof BedwarsTeamType];
 
 /** 商店物品类型 */
 export const BedwarsItemShopitemCategory = {
@@ -221,7 +204,7 @@ export interface BedwarsMapCaptureModeComponent {
 /** 队伍数据 */
 export interface TeamData {
     /** 定义该队伍的 ID */
-    id: BedwarsTeamType;
+    id: TeamType;
     /** 定义该队伍的床的信息 */
     bed: BedData;
     /** 定义该队伍的资源点的位置，若为分散式生成资源应选取中心点 */
@@ -283,7 +266,7 @@ export interface ValidBedData {
     /** 床的位置 */
     location: minecraft.Vector3;
     /** 该床归何队伍所有 */
-    teamId?: BedwarsTeamType;
+    teamId?: TeamType;
 }
 
 /** 所有地图数据 */
@@ -314,7 +297,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: 2, y: 77, z: 73 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 2, y: 78, z: 90 },
                                 spawnpointLocation: { x: 2, y: 78, z: 85 },
@@ -327,7 +310,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: 2, y: 77, z: -73 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 2, y: 78, z: -90 },
                                 spawnpointLocation: { x: 2, y: 78, z: -85 },
@@ -392,7 +375,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: 0, y: 72, z: 59 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 0, y: 72, z: 75 },
                                 spawnpointLocation: { x: 0, y: 72, z: 70 },
@@ -404,7 +387,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: 0, y: 72, z: -59 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 0, y: 72, z: -75 },
                                 spawnpointLocation: { x: 0, y: 72, z: -70 },
@@ -462,7 +445,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: 79, y: 77, z: 0 } },
                                 resourceLocation: { x: 98, y: 79, z: 0 },
                                 spawnpointLocation: { x: 94, y: 79, z: 0 },
@@ -475,7 +458,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: -79, y: 77, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -98, y: 79, z: 0 },
                                 spawnpointLocation: { x: -94, y: 79, z: 0 },
@@ -536,7 +519,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: -2, y: 73, z: 58 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: -2, y: 75, z: 78 },
                                 spawnpointLocation: { x: -2, y: 75, z: 73 },
@@ -549,7 +532,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: -2, y: 73, z: -58 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: -2, y: 75, z: -78 },
                                 spawnpointLocation: { x: -2, y: 75, z: -73 },
@@ -609,7 +592,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: 0, y: 65, z: -62 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 0, y: 64, z: -78 },
                                 spawnpointLocation: { x: 0, y: 64, z: -74 },
@@ -622,7 +605,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: 0, y: 65, z: 61 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 0, y: 64, z: 77 },
                                 spawnpointLocation: { x: 0, y: 64, z: 73 },
@@ -681,7 +664,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: -4, y: 71, z: -64 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 0, y: 72, z: -82 },
                                 spawnpointLocation: { x: 0, y: 72, z: -78 },
@@ -694,7 +677,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: 4, y: 71, z: 64 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 0, y: 72, z: 82 },
                                 spawnpointLocation: { x: 0, y: 72, z: 78 },
@@ -758,7 +741,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: 0, y: 87, z: -48 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 0, y: 87, z: -64 },
                                 spawnpointLocation: { x: 0, y: 87, z: -58 },
@@ -771,7 +754,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: 48, y: 87, z: 0 } },
                                 resourceLocation: { x: 64, y: 87, z: 0 },
                                 spawnpointLocation: { x: 58, y: 87, z: 0 },
@@ -784,7 +767,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Green,
+                                id: TeamType.Green,
                                 bed: { location: { x: 0, y: 87, z: 48 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 0, y: 87, z: 64 },
                                 spawnpointLocation: { x: 0, y: 87, z: 58 },
@@ -797,7 +780,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Yellow,
+                                id: TeamType.Yellow,
                                 bed: { location: { x: -48, y: 87, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -64, y: 87, z: 0 },
                                 spawnpointLocation: { x: -58, y: 87, z: 0 },
@@ -862,7 +845,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: -15, y: 66, z: -66 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: -14, y: 65, z: -79 },
                                 spawnpointLocation: { x: -14, y: 65, z: -75 },
@@ -875,7 +858,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: 66, y: 66, z: -15 } },
                                 resourceLocation: { x: 79, y: 65, z: -14 },
                                 spawnpointLocation: { x: 75, y: 65, z: -14 },
@@ -888,7 +871,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Green,
+                                id: TeamType.Green,
                                 bed: { location: { x: 15, y: 66, z: 66 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 14, y: 65, z: 79 },
                                 spawnpointLocation: { x: 14, y: 65, z: 75 },
@@ -901,7 +884,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Yellow,
+                                id: TeamType.Yellow,
                                 bed: { location: { x: -66, y: 66, z: 15 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -79, y: 65, z: 14 },
                                 spawnpointLocation: { x: -75, y: 65, z: 14 },
@@ -965,7 +948,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: 0, y: 64, z: -65 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 chestLocation: { x: 3, y: 63, z: -76 },
                                 flagLocation: { from: { x: -10, y: 66, z: -66 }, to: { x: 8, y: 78, z: -76 } },
@@ -978,7 +961,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: 66, y: 64, z: 1 }, rotation: minecraft.StructureRotation.None },
                                 chestLocation: { x: 77, y: 63, z: 4 },
                                 flagLocation: { from: { x: 67, y: 66, z: -9 }, to: { x: 77, y: 78, z: 9 } },
@@ -991,7 +974,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Green,
+                                id: TeamType.Green,
                                 bed: { location: { x: 0, y: 64, z: 67 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 chestLocation: { x: -3, y: 63, z: 78 },
                                 flagLocation: { from: { x: 10, y: 66, z: 68 }, to: { x: -8, y: 78, z: 78 } },
@@ -1004,7 +987,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Yellow,
+                                id: TeamType.Yellow,
                                 bed: { location: { x: -66, y: 64, z: 1 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 chestLocation: { x: -77, y: 63, z: -2 },
                                 flagLocation: { from: { x: -67, y: 66, z: 11 }, to: { x: -77, y: 78, z: -7 } },
@@ -1067,7 +1050,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: 0, y: 69, z: 66 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 0, y: 68, z: 82 },
                                 spawnpointLocation: { x: 0, y: 68, z: 78 },
@@ -1080,7 +1063,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: -68, y: 69, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -84, y: 68, z: 0 },
                                 spawnpointLocation: { x: -80, y: 68, z: 0 },
@@ -1093,7 +1076,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Green,
+                                id: TeamType.Green,
                                 bed: { location: { x: -2, y: 69, z: -68 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: -2, y: 68, z: -84 },
                                 spawnpointLocation: { x: -2, y: 68, z: -80 },
@@ -1106,7 +1089,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Yellow,
+                                id: TeamType.Yellow,
                                 bed: { location: { x: 66, y: 69, z: -2 } },
                                 resourceLocation: { x: 82, y: 68, z: -2 },
                                 spawnpointLocation: { x: 78, y: 68, z: -2 },
@@ -1172,7 +1155,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: 0, y: 66, z: -48 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 0, y: 66, z: -64 },
                                 spawnpointLocation: { x: 0, y: 66, z: -58 },
@@ -1185,7 +1168,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: 48, y: 66, z: 0 } },
                                 resourceLocation: { x: 64, y: 66, z: 0 },
                                 spawnpointLocation: { x: 58, y: 66, z: 0 },
@@ -1198,7 +1181,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Green,
+                                id: TeamType.Green,
                                 bed: { location: { x: 0, y: 66, z: 48 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 0, y: 66, z: 64 },
                                 spawnpointLocation: { x: 0, y: 66, z: 58 },
@@ -1211,7 +1194,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Yellow,
+                                id: TeamType.Yellow,
                                 bed: { location: { x: -48, y: 66, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -64, y: 66, z: 0 },
                                 spawnpointLocation: { x: -58, y: 66, z: 0 },
@@ -1274,7 +1257,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: 69, y: 65, z: 0 } },
                                 resourceLocation: { x: 86, y: 64, z: 0 },
                                 spawnpointLocation: { x: 81, y: 64, z: 0 },
@@ -1287,7 +1270,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: 0, y: 65, z: 69 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 0, y: 64, z: 86 },
                                 spawnpointLocation: { x: 0, y: 64, z: 81 },
@@ -1300,7 +1283,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Green,
+                                id: TeamType.Green,
                                 bed: { location: { x: -69, y: 65, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -86, y: 64, z: 0 },
                                 spawnpointLocation: { x: -81, y: 64, z: 0 },
@@ -1313,7 +1296,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Yellow,
+                                id: TeamType.Yellow,
                                 bed: { location: { x: 0, y: 65, z: -69 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 0, y: 64, z: -86 },
                                 spawnpointLocation: { x: 0, y: 64, z: -81 },
@@ -1376,7 +1359,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: 55, y: 66, z: 0 } },
                                 resourceLocation: { x: 70, y: 66, z: 0 },
                                 spawnpointLocation: { x: 66, y: 66, z: 0 },
@@ -1389,7 +1372,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: 0, y: 66, z: 55 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 0, y: 66, z: 70 },
                                 spawnpointLocation: { x: 0, y: 66, z: 66 },
@@ -1402,7 +1385,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Green,
+                                id: TeamType.Green,
                                 bed: { location: { x: -55, y: 66, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -70, y: 66, z: 0 },
                                 spawnpointLocation: { x: -66, y: 66, z: 0 },
@@ -1415,7 +1398,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Yellow,
+                                id: TeamType.Yellow,
                                 bed: { location: { x: 0, y: 66, z: -55 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 0, y: 66, z: -70 },
                                 spawnpointLocation: { x: 0, y: 66, z: -66 },
@@ -1479,7 +1462,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: 39, y: 94, z: -39 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 chestLocation: { x: 46, y: 94, z: -42 },
                                 flagLocation: { from: { x: 28, y: 77, z: -68 }, to: { x: 68, y: 110, z: -28 } },
@@ -1492,7 +1475,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: 39, y: 94, z: 39 }, rotation: minecraft.StructureRotation.None },
                                 chestLocation: { x: 42, y: 94, z: 46 },
                                 flagLocation: { from: { x: 68, y: 77, z: 28 }, to: { x: 28, y: 110, z: 68 } },
@@ -1505,7 +1488,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Green,
+                                id: TeamType.Green,
                                 bed: { location: { x: -39, y: 94, z: 39 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 chestLocation: { x: -46, y: 94, z: 42 },
                                 flagLocation: { from: { x: -28, y: 77, z: 68 }, to: { x: -68, y: 110, z: 28 } },
@@ -1518,7 +1501,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Yellow,
+                                id: TeamType.Yellow,
                                 bed: { location: { x: -39, y: 94, z: -39 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 chestLocation: { x: -42, y: 94, z: -46 },
                                 flagLocation: { from: { x: -68, y: 77, z: -28 }, to: { x: -28, y: 110, z: -68 } },
@@ -1582,7 +1565,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: -40, y: 66, z: -42 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 chestLocation: { x: -49, y: 66, z: -52 },
                                 flagLocation: { from: { x: -43, y: 66, z: -44 }, to: { x: -52, y: 82, z: -53 } },
@@ -1595,7 +1578,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: 42, y: 66, z: -40 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 chestLocation: { x: 52, y: 66, z: -49 },
                                 flagLocation: { from: { x: 44, y: 66, z: -43 }, to: { x: 53, y: 82, z: -52 } },
@@ -1608,7 +1591,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Green,
+                                id: TeamType.Green,
                                 bed: { location: { x: 40, y: 66, z: 42 } },
                                 chestLocation: { x: 49, y: 66, z: 52 },
                                 flagLocation: { from: { x: 43, y: 66, z: 44 }, to: { x: 52, y: 82, z: 53 } },
@@ -1621,7 +1604,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Yellow,
+                                id: TeamType.Yellow,
                                 bed: { location: { x: -42, y: 66, z: 40 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 chestLocation: { x: -52, y: 66, z: 49 },
                                 flagLocation: { from: { x: -44, y: 66, z: 43 }, to: { x: -53, y: 82, z: 52 } },
@@ -1686,7 +1669,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: 0, y: 74, z: -75 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 0, y: 73, z: -88 },
                                 spawnpointLocation: { x: 0, y: 74, z: -85 },
@@ -1709,7 +1692,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: 75, y: 74, z: 0 } },
                                 resourceLocation: { x: 88, y: 73, z: 0 },
                                 spawnpointLocation: { x: 85, y: 74, z: 0 },
@@ -1732,7 +1715,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Green,
+                                id: TeamType.Green,
                                 bed: { location: { x: 0, y: 74, z: 75 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 0, y: 73, z: 88 },
                                 spawnpointLocation: { x: 0, y: 74, z: 85 },
@@ -1755,7 +1738,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Yellow,
+                                id: TeamType.Yellow,
                                 bed: { location: { x: -75, y: 74, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -88, y: 73, z: 0 },
                                 spawnpointLocation: { x: -85, y: 74, z: 0 },
@@ -1829,7 +1812,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: 41, y: 71, z: -50 } },
                                 resourceLocation: { x: 62, y: 71, z: -50 },
                                 spawnpointLocation: { x: 58, y: 71, z: -49 },
@@ -1852,7 +1835,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: 41, y: 71, z: 50 } },
                                 resourceLocation: { x: 62, y: 71, z: 50 },
                                 spawnpointLocation: { x: 58, y: 71, z: 49 },
@@ -1875,7 +1858,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Green,
+                                id: TeamType.Green,
                                 bed: { location: { x: -41, y: 71, z: 50 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -62, y: 71, z: 50 },
                                 spawnpointLocation: { x: -58, y: 71, z: 49 },
@@ -1898,7 +1881,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Yellow,
+                                id: TeamType.Yellow,
                                 bed: { location: { x: -41, y: 71, z: -50 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -62, y: 71, z: -50 },
                                 spawnpointLocation: { x: -58, y: 71, z: -49 },
@@ -1986,7 +1969,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: 66, y: 67, z: 0 } },
                                 resourceLocation: { x: 82, y: 66, z: 0 },
                                 spawnpointLocation: { x: 78, y: 66, z: 0 },
@@ -1999,7 +1982,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: 0, y: 67, z: 66 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 0, y: 66, z: 82 },
                                 spawnpointLocation: { x: 0, y: 66, z: 78 },
@@ -2012,7 +1995,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Green,
+                                id: TeamType.Green,
                                 bed: { location: { x: -66, y: 67, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -82, y: 66, z: 0 },
                                 spawnpointLocation: { x: -78, y: 66, z: 0 },
@@ -2025,7 +2008,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Yellow,
+                                id: TeamType.Yellow,
                                 bed: { location: { x: 0, y: 67, z: -66 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 0, y: 66, z: -82 },
                                 spawnpointLocation: { x: 0, y: 66, z: -78 },
@@ -2088,7 +2071,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: 0, y: 40, z: -66 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 chestLocation: { x: 4, y: 41, z: -75 },
                                 flagLocation: { from: { x: -12, y: 47, z: -72 }, to: { x: 12, y: 81, z: -88 } },
@@ -2101,7 +2084,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: 66, y: 40, z: 0 } },
                                 chestLocation: { x: 75, y: 41, z: 4 },
                                 flagLocation: { from: { x: 72, y: 47, z: -12 }, to: { x: 88, y: 81, z: 12 } },
@@ -2114,7 +2097,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Green,
+                                id: TeamType.Green,
                                 bed: { location: { x: 0, y: 40, z: 66 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 chestLocation: { x: -4, y: 41, z: 75 },
                                 flagLocation: { from: { x: 12, y: 47, z: 72 }, to: { x: -12, y: 81, z: 88 } },
@@ -2127,7 +2110,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Yellow,
+                                id: TeamType.Yellow,
                                 bed: { location: { x: -66, y: 40, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 chestLocation: { x: -75, y: 41, z: -4 },
                                 flagLocation: { from: { x: -72, y: 47, z: 12 }, to: { x: -88, y: 81, z: -12 } },
@@ -2190,7 +2173,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: 0, y: 66, z: -70 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 0, y: 64, z: -90 },
                                 spawnpointLocation: { x: 0, y: 64, z: -85 },
@@ -2203,7 +2186,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: 70, y: 66, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: 90, y: 64, z: 0 },
                                 spawnpointLocation: { x: 85, y: 64, z: 0 },
@@ -2216,7 +2199,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Green,
+                                id: TeamType.Green,
                                 bed: { location: { x: 0, y: 66, z: 70 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 0, y: 64, z: 90 },
                                 spawnpointLocation: { x: 0, y: 64, z: 85 },
@@ -2229,7 +2212,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Yellow,
+                                id: TeamType.Yellow,
                                 bed: { location: { x: -70, y: 66, z: 0 } },
                                 resourceLocation: { x: -90, y: 64, z: 0 },
                                 spawnpointLocation: { x: -85, y: 64, z: 0 },
@@ -2300,7 +2283,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: -33, y: 65, z: -80 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: -33, y: 65, z: -100 },
                                 spawnpointLocation: { x: -33, y: 65, z: -95 },
@@ -2313,7 +2296,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: 33, y: 65, z: -80 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 33, y: 65, z: -100 },
                                 spawnpointLocation: { x: 33, y: 65, z: -95 },
@@ -2326,7 +2309,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Green,
+                                id: TeamType.Green,
                                 bed: { location: { x: 80, y: 65, z: -33 } },
                                 resourceLocation: { x: 100, y: 65, z: -33 },
                                 spawnpointLocation: { x: 95, y: 65, z: -33 },
@@ -2343,7 +2326,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Yellow,
+                                id: TeamType.Yellow,
                                 bed: { location: { x: 80, y: 65, z: 33 } },
                                 resourceLocation: { x: 100, y: 65, z: 33 },
                                 spawnpointLocation: { x: 95, y: 65, z: 33 },
@@ -2360,7 +2343,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Cyan,
+                                id: TeamType.Cyan,
                                 bed: { location: { x: 33, y: 65, z: 80 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 33, y: 65, z: 100 },
                                 spawnpointLocation: { x: 33, y: 65, z: 95 },
@@ -2373,7 +2356,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.White,
+                                id: TeamType.White,
                                 bed: { location: { x: -33, y: 65, z: 80 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: -33, y: 65, z: 100 },
                                 spawnpointLocation: { x: -33, y: 65, z: 95 },
@@ -2385,7 +2368,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Pink,
+                                id: TeamType.Pink,
                                 bed: { location: { x: -80, y: 65, z: 33 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -100, y: 65, z: 33 },
                                 spawnpointLocation: { x: -95, y: 65, z: 33 },
@@ -2402,7 +2385,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Gray,
+                                id: TeamType.Gray,
                                 bed: { location: { x: -80, y: 65, z: -33 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -100, y: 65, z: -33 },
                                 spawnpointLocation: { x: -95, y: 65, z: -33 },
@@ -2484,7 +2467,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: -30, y: 64, z: -82 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: -30, y: 66, z: -99 },
                                 spawnpointLocation: { x: -30, y: 66, z: -94 },
@@ -2497,7 +2480,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: 30, y: 64, z: -82 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 30, y: 66, z: -99 },
                                 spawnpointLocation: { x: 30, y: 66, z: -94 },
@@ -2510,7 +2493,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Green,
+                                id: TeamType.Green,
                                 bed: { location: { x: 82, y: 64, z: -30 } },
                                 resourceLocation: { x: 99, y: 66, z: -30 },
                                 spawnpointLocation: { x: 94, y: 66, z: -30 },
@@ -2527,7 +2510,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Yellow,
+                                id: TeamType.Yellow,
                                 bed: { location: { x: 82, y: 64, z: 30 } },
                                 resourceLocation: { x: 99, y: 66, z: 30 },
                                 spawnpointLocation: { x: 94, y: 66, z: 30 },
@@ -2544,7 +2527,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Cyan,
+                                id: TeamType.Cyan,
                                 bed: { location: { x: 30, y: 64, z: 82 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 30, y: 66, z: 99 },
                                 spawnpointLocation: { x: 30, y: 66, z: 94 },
@@ -2557,7 +2540,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.White,
+                                id: TeamType.White,
                                 bed: { location: { x: -30, y: 64, z: 82 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: -30, y: 66, z: 99 },
                                 spawnpointLocation: { x: -30, y: 66, z: 94 },
@@ -2569,7 +2552,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Pink,
+                                id: TeamType.Pink,
                                 bed: { location: { x: -82, y: 64, z: 30 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -99, y: 66, z: 30 },
                                 spawnpointLocation: { x: -94, y: 66, z: 30 },
@@ -2586,7 +2569,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Gray,
+                                id: TeamType.Gray,
                                 bed: { location: { x: -82, y: 64, z: -30 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -99, y: 66, z: -30 },
                                 spawnpointLocation: { x: -94, y: 66, z: -30 },
@@ -2674,7 +2657,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: -32, y: 81, z: -65 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: -32, y: 81, z: -86 },
                                 spawnpointLocation: { x: -32, y: 81, z: -80 },
@@ -2687,7 +2670,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: 32, y: 81, z: -65 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 32, y: 81, z: -86 },
                                 spawnpointLocation: { x: 32, y: 81, z: -80 },
@@ -2700,7 +2683,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Green,
+                                id: TeamType.Green,
                                 bed: { location: { x: 65, y: 81, z: -32 } },
                                 resourceLocation: { x: 86, y: 81, z: -32 },
                                 spawnpointLocation: { x: 80, y: 81, z: -32 },
@@ -2717,7 +2700,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Yellow,
+                                id: TeamType.Yellow,
                                 bed: { location: { x: 65, y: 81, z: 32 } },
                                 resourceLocation: { x: 86, y: 81, z: 32 },
                                 spawnpointLocation: { x: 80, y: 81, z: 32 },
@@ -2734,7 +2717,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Cyan,
+                                id: TeamType.Cyan,
                                 bed: { location: { x: 32, y: 81, z: 65 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 32, y: 81, z: 86 },
                                 spawnpointLocation: { x: 32, y: 81, z: 80 },
@@ -2747,7 +2730,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.White,
+                                id: TeamType.White,
                                 bed: { location: { x: -32, y: 81, z: 65 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: -32, y: 81, z: 86 },
                                 spawnpointLocation: { x: -32, y: 81, z: 80 },
@@ -2759,7 +2742,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Pink,
+                                id: TeamType.Pink,
                                 bed: { location: { x: -65, y: 81, z: 32 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -86, y: 81, z: 32 },
                                 spawnpointLocation: { x: -80, y: 81, z: 32 },
@@ -2776,7 +2759,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Gray,
+                                id: TeamType.Gray,
                                 bed: { location: { x: -65, y: 81, z: -32 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -86, y: 81, z: -32 },
                                 spawnpointLocation: { x: -80, y: 81, z: -32 },
@@ -2844,7 +2827,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: -23, y: 66, z: -75 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: -23, y: 65, z: -91 },
                                 spawnpointLocation: { x: -23, y: 65, z: -87 },
@@ -2857,7 +2840,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: 29, y: 66, z: -75 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 29, y: 65, z: -91 },
                                 spawnpointLocation: { x: 29, y: 65, z: -87 },
@@ -2870,7 +2853,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Green,
+                                id: TeamType.Green,
                                 bed: { location: { x: 78, y: 66, z: -26 } },
                                 resourceLocation: { x: 94, y: 65, z: -26 },
                                 spawnpointLocation: { x: 90, y: 65, z: -26 },
@@ -2883,7 +2866,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Yellow,
+                                id: TeamType.Yellow,
                                 bed: { location: { x: 78, y: 66, z: 26 } },
                                 resourceLocation: { x: 94, y: 65, z: 26 },
                                 spawnpointLocation: { x: 90, y: 65, z: 26 },
@@ -2896,7 +2879,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Cyan,
+                                id: TeamType.Cyan,
                                 bed: { location: { x: 29, y: 66, z: 75 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 29, y: 65, z: 91 },
                                 spawnpointLocation: { x: 29, y: 65, z: 87 },
@@ -2909,7 +2892,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.White,
+                                id: TeamType.White,
                                 bed: { location: { x: -23, y: 66, z: 75 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: -23, y: 65, z: 91 },
                                 spawnpointLocation: { x: -23, y: 65, z: 87 },
@@ -2921,7 +2904,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Pink,
+                                id: TeamType.Pink,
                                 bed: { location: { x: -72, y: 66, z: 26 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -88, y: 65, z: 26 },
                                 spawnpointLocation: { x: -84, y: 65, z: 26 },
@@ -2934,7 +2917,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Gray,
+                                id: TeamType.Gray,
                                 bed: { location: { x: -72, y: 66, z: -26 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -88, y: 65, z: -26 },
                                 spawnpointLocation: { x: -84, y: 65, z: -26 },
@@ -3012,7 +2995,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: -38, y: 62, z: -80 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: -38, y: 62, z: -97 },
                                 spawnpointLocation: { x: -38, y: 62, z: -92 },
@@ -3025,7 +3008,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: 38, y: 62, z: -80 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 38, y: 62, z: -97 },
                                 spawnpointLocation: { x: 38, y: 62, z: -92 },
@@ -3038,7 +3021,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Green,
+                                id: TeamType.Green,
                                 bed: { location: { x: 80, y: 62, z: -38 } },
                                 resourceLocation: { x: 97, y: 62, z: -38 },
                                 spawnpointLocation: { x: 92, y: 62, z: -38 },
@@ -3055,7 +3038,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Yellow,
+                                id: TeamType.Yellow,
                                 bed: { location: { x: 80, y: 62, z: 38 } },
                                 resourceLocation: { x: 97, y: 62, z: 38 },
                                 spawnpointLocation: { x: 92, y: 62, z: 38 },
@@ -3072,7 +3055,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Cyan,
+                                id: TeamType.Cyan,
                                 bed: { location: { x: 38, y: 62, z: 80 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 38, y: 62, z: 97 },
                                 spawnpointLocation: { x: 38, y: 62, z: 92 },
@@ -3085,7 +3068,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.White,
+                                id: TeamType.White,
                                 bed: { location: { x: -38, y: 62, z: 80 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: -38, y: 62, z: 97 },
                                 spawnpointLocation: { x: -38, y: 62, z: 92 },
@@ -3097,7 +3080,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Pink,
+                                id: TeamType.Pink,
                                 bed: { location: { x: -80, y: 62, z: 38 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -97, y: 62, z: 38 },
                                 spawnpointLocation: { x: -92, y: 62, z: 38 },
@@ -3114,7 +3097,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Gray,
+                                id: TeamType.Gray,
                                 bed: { location: { x: -80, y: 62, z: -38 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -97, y: 62, z: -38 },
                                 spawnpointLocation: { x: -92, y: 62, z: -38 },
@@ -3198,7 +3181,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: -34, y: 66, z: -79 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: -34, y: 66, z: -96 },
                                 spawnpointLocation: { x: -34, y: 66, z: -89 },
@@ -3211,7 +3194,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: 34, y: 66, z: -79 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 34, y: 66, z: -96 },
                                 spawnpointLocation: { x: 34, y: 66, z: -89 },
@@ -3224,7 +3207,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Green,
+                                id: TeamType.Green,
                                 bed: { location: { x: 79, y: 66, z: -34 } },
                                 resourceLocation: { x: 96, y: 66, z: -34 },
                                 spawnpointLocation: { x: 89, y: 66, z: -34 },
@@ -3241,7 +3224,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Yellow,
+                                id: TeamType.Yellow,
                                 bed: { location: { x: 79, y: 66, z: 34 } },
                                 resourceLocation: { x: 96, y: 66, z: 34 },
                                 spawnpointLocation: { x: 89, y: 66, z: 34 },
@@ -3258,7 +3241,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Cyan,
+                                id: TeamType.Cyan,
                                 bed: { location: { x: 34, y: 66, z: 79 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 34, y: 66, z: 96 },
                                 spawnpointLocation: { x: 34, y: 66, z: 89 },
@@ -3271,7 +3254,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.White,
+                                id: TeamType.White,
                                 bed: { location: { x: -34, y: 66, z: 79 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: -34, y: 66, z: 96 },
                                 spawnpointLocation: { x: -34, y: 66, z: 89 },
@@ -3283,7 +3266,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Pink,
+                                id: TeamType.Pink,
                                 bed: { location: { x: -79, y: 66, z: 34 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -96, y: 66, z: 34 },
                                 spawnpointLocation: { x: -89, y: 66, z: 34 },
@@ -3300,7 +3283,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Gray,
+                                id: TeamType.Gray,
                                 bed: { location: { x: -79, y: 66, z: -34 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -96, y: 66, z: -34 },
                                 spawnpointLocation: { x: -89, y: 66, z: -34 },
@@ -3379,7 +3362,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: -33, y: 66, z: -64 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: -34, y: 66, z: -77 },
                                 spawnpointLocation: { x: -34, y: 66, z: -74 },
@@ -3392,7 +3375,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: 33, y: 66, z: -64 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 32, y: 66, z: -77 },
                                 spawnpointLocation: { x: 32, y: 66, z: -74 },
@@ -3405,7 +3388,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Green,
+                                id: TeamType.Green,
                                 bed: { location: { x: 64, y: 66, z: -33 } },
                                 resourceLocation: { x: 77, y: 66, z: -34 },
                                 spawnpointLocation: { x: 74, y: 66, z: -34 },
@@ -3418,7 +3401,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Yellow,
+                                id: TeamType.Yellow,
                                 bed: { location: { x: 64, y: 66, z: 33 } },
                                 resourceLocation: { x: 77, y: 66, z: 32 },
                                 spawnpointLocation: { x: 74, y: 66, z: 32 },
@@ -3431,7 +3414,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Cyan,
+                                id: TeamType.Cyan,
                                 bed: { location: { x: 33, y: 66, z: 64 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 34, y: 66, z: 77 },
                                 spawnpointLocation: { x: 34, y: 66, z: 74 },
@@ -3444,7 +3427,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.White,
+                                id: TeamType.White,
                                 bed: { location: { x: -33, y: 66, z: 64 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: -32, y: 66, z: 77 },
                                 spawnpointLocation: { x: -32, y: 66, z: 74 },
@@ -3456,7 +3439,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Pink,
+                                id: TeamType.Pink,
                                 bed: { location: { x: -64, y: 66, z: 33 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -77, y: 66, z: 34 },
                                 spawnpointLocation: { x: -74, y: 66, z: 34 },
@@ -3469,7 +3452,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Gray,
+                                id: TeamType.Gray,
                                 bed: { location: { x: -64, y: 66, z: -33 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -77, y: 66, z: -32 },
                                 spawnpointLocation: { x: -74, y: 66, z: -32 },
@@ -3529,8 +3512,8 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 components: {
                     capture: {
                         validBeds: [
-                            { location: { x: 0, y: 64, z: -63 }, teamId: BedwarsTeamType.Red },
-                            { location: { x: 0, y: 64, z: 61 }, teamId: BedwarsTeamType.Blue },
+                            { location: { x: 0, y: 64, z: -63 }, teamId: TeamType.Red },
+                            { location: { x: 0, y: 64, z: 61 }, teamId: TeamType.Blue },
                             { location: { x: 48, y: 64, z: 10 } },
                             { location: { x: 0, y: 64, z: -1 } },
                             { location: { x: -48, y: 64, z: -11 } },
@@ -3553,7 +3536,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     team: {
                         teamData: [
                             {
-                                id: BedwarsTeamType.Red,
+                                id: TeamType.Red,
                                 bed: { location: { x: 0, y: 64, z: -63 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 0, y: 63, z: -78 },
                                 spawnpointLocation: { x: 0, y: 63, z: -74 },
@@ -3566,7 +3549,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 ],
                             },
                             {
-                                id: BedwarsTeamType.Blue,
+                                id: TeamType.Blue,
                                 bed: { location: { x: 0, y: 64, z: 61 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 0, y: 63, z: 77 },
                                 spawnpointLocation: { x: 0, y: 63, z: 73 },

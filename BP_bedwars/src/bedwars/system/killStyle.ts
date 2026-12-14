@@ -1,19 +1,30 @@
 // *-*-*-*-*-*-* 击杀样式 *-*-*-*-*-*-*
 // 定义击杀样式，并储存一个玩家的击杀样式管理器。
 
-import type { Player, RawMessage } from "@minecraft/server";
-import type { BedwarsPlayer } from "../main";
+import { world, type Player, type RawMessage } from "@minecraft/server";
+import * as lib from "../lib";
+import type { BedwarsPlayer, BedwarsTeam } from "../main";
+import { killStyles } from "../registry/killStyle";
+import { informPlayer, DeathType } from "./bedwarsLib";
+import { TeamType } from "./team";
 
 /** 代表击杀样式的数据。 */
 export interface KillStyleData {
+    /** 击杀样式的 ID。 */
+    id: string;
+
     /** 击杀样式的名称，应指定为语言文件键名。 */
     name: string;
 }
 
+/** 默认的击杀样式，为注册表中的第一项。 */
+export const defaultKillStyle: KillStyleData = killStyles[0];
+
 /** 代表一种击杀样式。 */
 class KillStyle {
-    constructor(id: string, data: KillStyleData) {
-        this.id = id;
+    constructor(data: KillStyleData) {
+        this.id = data.id;
+        this.name = data.name;
     }
 
     /** 击杀样式的 ID。 */
@@ -25,29 +36,64 @@ class KillStyle {
     // ===== 击杀玩家的消息 =====
 
     /** 获取击杀玩家的消息。 */
-    getKillPlayerMessage(killer: BedwarsPlayer, victim: BedwarsPlayer): RawMessage {
-        // [TODO] 根据两位玩家的队伍，只返回一个 RawMessage，用于其他函数调用
-        // 需要从 main.ts 迁移过来
+    getKillPlayerMessage(killerName: string, victimName: string, deathType: DeathType, hasBed = true): RawMessage | RawMessage[] {
+        const killMessage: RawMessage = { translate: `message.kill.${deathType}.${this.id}`, with: [victimName, killerName] };
+        // 被击杀的队伍已经没有床时，本次击杀为最终击杀
+        if (!hasBed) return [killMessage, { translate: "message.finalKill" }];
+        return killMessage;
     }
 
     /** 显示击杀玩家的消息。 */
-    showKillPlayerMessage(killer: BedwarsPlayer, victim: BedwarsPlayer) {
-        // [TODO] 根据两位玩家的队伍，对世界播放特有的击杀消息
-        // 需要从 main.ts 迁移过来
+    showKillPlayerMessage(killer: BedwarsPlayer, victim: BedwarsPlayer, deathType: DeathType): void {
+        world.sendMessage(this.getKillPlayerMessage(killer.player.nameTag, victim.player.nameTag, deathType, victim.team?.bedIsExist));
     }
 
     // ===== 破坏床的消息 =====
 
-    /** 获取破坏床的消息。 */
-    getBedDestroyMessage(breaker: BedwarsPlayer): RawMessage {
-        // [TODO] 根据破坏者的队伍，只返回一个 RawMessage，用于其他函数调用
-        // 需要从 main.ts 迁移过来
+    /** 获取破坏床的消息。
+     * @param isSelfBed 是否为该队伍自己的床，如果是的话则返回「你的床 XXX」而非「X 队的床 XXX」。
+     */
+    getBedDestroyMessage(breakerName: string, team: TeamType, isSelfBed = false): RawMessage {
+        if (isSelfBed)
+            return {
+                translate: `message.bedDestroyed.${this.id}`,
+                with: { rawtext: [{ translate: "message.selfBed" }, { text: breakerName }] },
+            };
+        return {
+            translate: `message.bedDestroyed.${this.id}`,
+            with: {
+                rawtext: [
+                    { translate: "message.otherBed", with: { rawtext: [{ translate: `team.${team}` }] } },
+                    { text: breakerName },
+                ],
+            },
+        };
     }
 
     /** 显示破坏床的消息。 */
-    showBedDestroyMessage(breaker: BedwarsPlayer) {
-        // [TODO] 根据破坏者的队伍，对世界播放特有的破坏床的消息
-        // 需要从 main.ts 迁移过来
+    showBedDestroyMessage(breaker: BedwarsPlayer, team: BedwarsTeam): void {
+        // 对于被破坏床的队伍：提示标题，播放凋灵死亡音效，并显示自己的床被破坏的消息
+        team.players.forEach(playerData => {
+            const player = playerData.player;
+            if (!player.isValid) return;
+            lib.PlayerUtils.notify(player, {
+                title: { translate: "title.bedDestroyed" },
+                subtitle: { translate: "subtitle.bedDestroyed" },
+                sound: "mob.wither.death",
+                message: ["\n", this.getBedDestroyMessage(breaker.player.nameTag, team.id, true), "\n "],
+            });
+        });
+
+        // 对于其他队伍和旁观玩家：播放末影龙音效（末影龙的音量很大，因此提高 12 格），并显示其他队伍的床被破坏的消息
+        breaker.system.mode.map.getAllPlayerData({ excludeTeams: [team.id] }).forEach(playerData => {
+            const player = playerData.player;
+            if (!player.isValid) return;
+            lib.PlayerUtils.notify(player, {
+                sound: "mob.enderdragon.growl",
+                soundOptions: { location: lib.Vector3Utils.add(player.location, 0, 12, 0) },
+                message: ["\n", this.getBedDestroyMessage(breaker.player.nameTag, team.id), "\n "],
+            });
+        });
     }
 }
 
@@ -58,28 +104,88 @@ class KillStyleManager {
     /** 击杀样式数据，键名代表玩家 ID，值为玩家使用的击杀样式。 */
     private readonly currentData: Map<string, KillStyle> = new Map();
 
-    /** 设置玩家的击杀样式。 */
-    set(player: Player, killStyleId: string) {
-        player.setDynamicProperty("bedwars:killStyle", killStyleId);
+    /** 获取击杀样式数据。传入无效 ID 时回退为默认样式。 */
+    private getData(killStyleId?: string): KillStyleData {
+        return killStyles.find(killStyle => killStyle.id === killStyleId) ?? defaultKillStyle;
+    }
 
-        // [TODO] 这里首先需要判定保存的设置是否是注册表中的有效设置，
-        // 如果不是的话则需要使用默认设置 default（这个可以保证一定存在）并保存
-        // 如果存在的话则向玩家的 "bedwars:killStyle" 动态属性中保存击杀样式 ID
+    /** 设置玩家的击杀样式。传入无效 ID 时回退为默认样式。 */
+    set(player: Player, killStyleId?: string): KillStyle {
+        // 校验是否为注册表中的有效设置，无效时使用默认样式
+        const killStyleData = this.getData(killStyleId);
+        player.setDynamicProperty("bedwars:killStyle", killStyleData.id);
+        const killStyle = new KillStyle(killStyleData);
+        this.currentData.set(player.id, killStyle);
+        return killStyle;
     }
 
     /** 获取玩家的击杀样式。 */
     get(player: Player): KillStyle {
-        // [TODO] 首先查询 currentData 中有没有玩家的设置：
-        // - 如果有：直接返回这个 KillStyle；
-        // - 如果没有，获取玩家的 "bedwars:killStyle" 动态属性，检查玩家保存的击杀样式是否有效
-        //     - 如果没有已保存的动态属性，或者已保存的动态属性不是注册表中的有效设置，
-        //       set 一个 default 的击杀样式，然后向 currentData 新增设置，最后返回这个设置
-        //     - 如果有已保存的有效设置，向 currentData 新增这个设置，最后返回这个设置
+        // 优先使用已缓存的设置
+        const cachedKillStyle = this.currentData.get(player.id);
+        if (cachedKillStyle) return cachedKillStyle;
+
+        // 没有缓存时，查询玩家保存的设置，然后直接应用之
+        const savedId = player.getDynamicProperty("bedwars:killStyle") as string | undefined;
+        return this.set(player, savedId);
     }
 
     /** 对玩家展示设置 UI。 */
-    show(player: Player) {
-        // [TODO] 将 showKillStyleUI 按照本文件架构重新组织新增一个 UI
+    show(player: Player): void {
+        /** 当前使用的击杀样式。 */
+        const currentStyle = this.get(player);
+
+        /** 显示指定击杀样式的效果预览页。 */
+        const previewPage = async (killStyleId: string, killStyleName: string) => {
+            const previewForm = new lib.CustomForm(player, `${killStyleName} 效果预览`, "action");
+            previewForm
+                .header(`${killStyleName} 效果预览`)
+                .button(
+                    "确认",
+                    () => {
+                        this.set(player, killStyleId);
+                        informPlayer(player, { translate: "message.killStyle.success", with: [killStyleName] });
+                    },
+                    { imageDetails: { imageSrc: "textures/ui/confirm" } },
+                )
+                .divider();
+
+            // 挨个预览各类死亡消息
+            const killStyle = new KillStyle(this.getData(killStyleId));
+            const deathTypes: DeathType[] = [
+                DeathType.BeKilled,
+                DeathType.BeKilledVoid,
+                DeathType.BeShot,
+                DeathType.BeKilledFall,
+                DeathType.BeKilledGolem,
+            ];
+            deathTypes.forEach(deathType => {
+                previewForm.label(killStyle.getKillPlayerMessage(player.name, "§c玩家", deathType) as RawMessage);
+            });
+            previewForm.label(killStyle.getBedDestroyMessage(`§9${player.name}`, TeamType.Red));
+
+            const reason = await previewForm.show();
+            // 未确认即关闭时，回到样式选择页
+            if (reason !== lib.ScreenClosedReason.UserBusy) this.show(player);
+        };
+
+        const mainForm = new lib.CustomForm(player, "击杀样式设置", "action");
+        mainForm
+            .header("击杀样式设置")
+            .label("当你击杀玩家或破坏床时，都会显示一条独特的击杀信息！")
+            .label("§7点击任意样式，可以预览这些击杀信息。")
+            .label(`当前使用的样式：§a${currentStyle.name}`)
+            .divider();
+
+        // 每个击杀样式对应一个按钮，点击后进入效果预览页
+        killStyles.forEach(style => {
+            mainForm.button(style.id === currentStyle.id ? `${style.name}（当前）` : style.name, () => {
+                mainForm.close();
+                previewPage(style.id, style.name);
+            });
+        });
+
+        mainForm.show();
     }
 }
 

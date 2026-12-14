@@ -19,7 +19,7 @@ RP_bedwars/sync.ffs_db
 BP_bedwars_bak/
 RP_bedwars_bak/
 BP_bedwars/scripts.bak-1.1.6/
-BP_bedwars/.workbuddy/
+.workbuddy/
 BP_bedwars/.tmp-*
 BP_bedwars/.err.txt
 *.log

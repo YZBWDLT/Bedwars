@@ -3051,7 +3051,7 @@ class BedwarsMode {
                     const damager = event.damageSource.damagingEntity;
                     const damagerData = this.map.getPlayerData(damager);
                     if (!damagerData) {
-                        if (["bedwars:iron_golem", "minecraft:silverfish"].includes(damager?.typeId)) playerData.removeInvisibilityEffect();
+                        if (["bedwars:iron_golem", "minecraft:silverfish"].includes(damager.typeId)) playerData.removeInvisibilityEffect();
                         return;
                     }
                     // 如果伤害者没有队伍归属，终止运行

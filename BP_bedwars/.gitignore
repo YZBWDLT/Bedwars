@@ -1,0 +1,12 @@
+# 依赖与构建产物
+node_modules/
+dist/
+
+# 系统 / 同步工具残留
+.DS_Store
+Thumbs.db
+sync.ffs_db
+*.ffs_db
+
+# 日志
+*.log

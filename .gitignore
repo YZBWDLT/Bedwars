@@ -1,0 +1,36 @@
+# ===== 系统文件 =====
+Desktop.ini
+.DS_Store
+Thumbs.db
+
+# ===== 依赖与构建产物 =====
+BP_bedwars/node_modules/
+BP_bedwars/package.json
+BP_bedwars/package-lock.json
+BP_bedwars/dist/
+
+# ===== 同步工具残留（已改用目录联接，不再需要） =====
+AutoSyncProgram.ffs_batch
+AutoSyncProgram.ffs_real
+BP_bedwars/sync.ffs_db
+RP_bedwars/sync.ffs_db
+
+# ===== 本地备份与临时产物 =====
+BP_bedwars_bak/
+RP_bedwars_bak/
+BP_bedwars/scripts.bak-1.1.6/
+BP_bedwars/.workbuddy/
+BP_bedwars/.tmp-*
+BP_bedwars/.err.txt
+*.log
+
+# ===== Bridge =====
+!.bridge/
+.bridge/*
+!.bridge/compiler/
+!.bridge/extensions
+
+# ===== 其他 =====
+builds/
+config.json
+deno.json

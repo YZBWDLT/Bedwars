@@ -1,0 +1,55 @@
+{
+    // Visit https://aka.ms/tsconfig to read more about this file
+    "compilerOptions": {
+        // File Layout
+        "rootDir": "./src",
+        // 迁移期先输出到 dist，避免误覆盖正在运行的 scripts/。
+        // TS 全量转写验证通过后，可改回 "./scripts"（入口 scripts/bedwars/main.js 路径不变）。
+        "outDir": "./dist",
+
+        // Environment Settings
+        // See also https://aka.ms/tsconfig/module
+        "module": "es2020",
+        "moduleResolution": "bundler",
+        "target": "esnext",
+        "types": [],
+        // For nodejs:
+        // "lib": ["esnext"],
+        // "types": ["node"],
+        // and npm install -D @types/node
+
+        // Other Outputs
+        "sourceMap": false,
+        "declaration": false,
+        "declarationMap": false,
+
+        // Stricter Typechecking Options
+        // 迁移期关闭：14k 行代码里大量 array[i] 访问，开启后会产生数百条噪音，
+        // 掩盖真正需要关注的类型问题。转写完成、测试通过后再单独一轮开启收紧。
+        "noUncheckedIndexedAccess": false,
+        "exactOptionalPropertyTypes": false,
+        // 类字段声明后由构造函数赋值（原 JS 写法），因此不强制初始化检查
+        "strictPropertyInitialization": false,
+
+        // Style Options
+        // "noImplicitReturns": true,
+        // "noImplicitOverride": true,
+        // "noUnusedLocals": true,
+        // "noUnusedParameters": true,
+        // "noFallthroughCasesInSwitch": true,
+        // "noPropertyAccessFromIndexSignature": true,
+
+        // Recommended Options
+        "strict": true,
+        "jsx": "react-jsx",
+        "verbatimModuleSyntax": true,
+        "isolatedModules": true,
+        "noUncheckedSideEffectImports": true,
+        "moduleDetection": "force",
+        "skipLibCheck": true,
+
+        // Json options
+        "resolveJsonModule": true
+    },
+    "include": ["src/**/*"]
+}

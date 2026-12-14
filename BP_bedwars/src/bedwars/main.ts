@@ -619,897 +619,912 @@ class BedwarsSettings {
         const settings = system.settings;
 
         /** 游戏前设置 - 地图重置设置
-         * @param {minecraft.Player} player
-         * @param {lib.ActionUIData} parentForm
+         * @param player 要显示设置的玩家
+         * @param back 返回上一页的回调
          */
-        const reloadSettings = (player: minecraft.Player, parentForm: lib.UIData) => {
-            const getCurrentClearSpeed = (() => {
-                switch (settings.beforeGaming.reload.clearSpeed) {
-                    case 0: return "非常慢";
-                    case 1: return "较慢";
-                    case 2: return "慢";
-                    case 3: return "中等";
-                    case 4: return "较快";
-                    case 5: return "快";
-                    case 6: default: return "非常快";
-                }
-            })();
-            const getCurrentLoadSpeed = (() => {
-                switch (settings.beforeGaming.reload.loadSpeed) {
-                    case 0: return "非常慢";
-                    case 1: return "较慢";
-                    case 2: return "慢";
-                    case 3: return "中等";
-                    case 4: return "较快";
-                    case 5: return "快";
-                    case 6: default: return "非常快";
-                };
-            })();
-            lib.UIUtils.createModal(
-player,
-{
-                    type: "modal",
-                    parentForm: parentForm,
-                    submitButton: "确认",
-                    components: [
-                        { type: "header" as const, text: "地图重置设置" },
-                        { type: "label" as const, text: "控制地图的清空速度和加载速度。" },
-                        { type: "label" as const, text: "§7按下右上角的「x」以返回上一页。", },
-                        { type: "divider" as const, },
-                        { type: "dropdown" as const, description: "地图清除速度", tipText: `重置地图时清除地图的速度。§c注意！速度越快对性能的负担越大。如果您的设备性能低，请选择较慢的速度。§f当前值：§a${getCurrentClearSpeed}`, items: ["非常慢", "慢", "较慢", "中等", "较快", "快", "非常快"], default: settings.beforeGaming.reload.clearSpeed },
-                        { type: "dropdown" as const, description: "地图加载速度", tipText: `重置地图时加载地图的速度。§c注意！速度越快对性能的负担越大。如果您的设备性能低，请选择较慢的速度。§f当前值：§a${getCurrentLoadSpeed}`, items: ["非常慢", "慢", "较慢", "中等", "较快", "快", "非常快"], default: settings.beforeGaming.reload.loadSpeed },
-                        { type: "toggle" as const, description: "恢复默认设置", tipText: "将上述选项设置为我们预设的默认设置。", default: false, },
-                    ],
-                    onSubmit: {
-                        openParentForm: true,
-                        callback: (values: any[]) => {
-                            // 若启用默认设置，则设置为默认设置
-                            if (values[values.length - 1]) settings.beforeGaming.reload = new BedwarsSettings().beforeGaming.reload;
-                            // 否则，应用这些设置
-                            else {
-                                settings.beforeGaming.reload.clearSpeed = values[4];
-                                settings.beforeGaming.reload.loadSpeed = values[5];
-                            };
-                            // 若当前正在清除地图中，重新注册时间线
-                            if (system.gameStage == 0) {
-                                lib.gameSystem.unsubscribeTimeline("clearMap");
-                                system.mode.timelineClearMap();
-                            }
-                            // 若当前正在加载地图中，提示玩家在下次生效
-                            if (system.gameStage == 1) {
-                                player.sendMessage("地图加载速度的设置将在加载下一个结构时生效，信息板的预计加载时间可能会显示异常")
-                            }
-                            // 备份设置
-                            this.backup(system);
-                        },
+        const reloadSettings = async (player: minecraft.Player, back: () => void) => {
+            const reload = settings.beforeGaming.reload;
+            /** 下拉栏的七个速度档位 */
+            const speedLabels = ["非常慢", "慢", "较慢", "中等", "较快", "快", "非常快"];
+            const speedItems = (current: number) =>
+                speedLabels.map((label, value) => ({ label, value, isDefault: value === current }));
+
+            const form = new lib.CustomForm(player, "地图重置设置", "modal");
+            form
+                .header("地图重置设置")
+                .label("控制地图的清空速度和加载速度。")
+                .label("§7按下右上角的「x」以返回上一页。")
+                .divider()
+                .dropdown(
+                    "地图清除速度",
+                    value => { reload.clearSpeed = value; },
+                    speedItems(reload.clearSpeed),
+                    {
+                        tooltip: `重置地图时清除地图的速度。§c注意！速度越快对性能的负担越大。如果您的设备性能低，请选择较慢的速度。§f当前值：§a${speedLabels[reload.clearSpeed]}`,
                     },
-                    onCancel: {
-                        openParentForm: true,
-                    }
-                },
-);
+                )
+                .dropdown(
+                    "地图加载速度",
+                    value => { reload.loadSpeed = value; },
+                    speedItems(reload.loadSpeed),
+                    {
+                        tooltip: `重置地图时加载地图的速度。§c注意！速度越快对性能的负担越大。如果您的设备性能低，请选择较慢的速度。§f当前值：§a${speedLabels[reload.loadSpeed]}`,
+                    },
+                )
+                .toggle(
+                    "恢复默认设置",
+                    value => { if (value) settings.beforeGaming.reload = new BedwarsSettings().beforeGaming.reload; },
+                    { tooltip: "将上述选项设置为我们预设的默认设置。", default: false },
+                );
+
+            const reason = await form.show();
+
+            // 提交后统一处理
+            if (reason === lib.ScreenClosedReason.ServerClosed) {
+                // 若当前正在清除地图中，重新注册时间线
+                if (system.gameStage == 0) {
+                    lib.gameSystem.unsubscribeTimeline("clearMap");
+                    system.mode.timelineClearMap();
+                }
+                // 若当前正在加载地图中，提示玩家在下次生效
+                if (system.gameStage == 1) {
+                    player.sendMessage("地图加载速度的设置将在加载下一个结构时生效，信息板的预计加载时间可能会显示异常");
+                }
+                // 备份设置
+                this.backup(system);
+            }
+            // 玩家主动关闭时返回上一页
+            if (reason === lib.ScreenClosedReason.ClientClosed) back();
         };
 
         /** 游戏前设置 - 等待设置
          * @param {minecraft.Player} player
          * @param {lib.ActionUIData} parentForm
          */
-        const waitingSettings = (player: minecraft.Player, parentForm: lib.UIData) => {
-            lib.UIUtils.createModal(
-player,
-{
-                    type: "modal",
-                    parentForm: parentForm,
-                    submitButton: "确认",
-                    components: [
-                        { type: "header" as const, text: "等待设置" },
-                        { type: "label" as const, text: "控制游戏允许的最小人数、最大人数和等待所需的时间。" },
-                        { type: "label" as const, text: "§7按下右上角的「x」以返回上一页。", },
-                        { type: "divider" as const, },
-                        { type: "slider" as const, description: "玩家人数下限", tipText: `至少需要多少玩家才可开始游戏。当前值：§a${settings.beforeGaming.waiting.minPlayerCount}`, min: 2, max: 16, step: 1, default: settings.beforeGaming.waiting.minPlayerCount },
-                        { type: "slider" as const, description: "玩家人数上限", tipText: `本局至多多少玩家能够参与游戏。当前值：§a${settings.beforeGaming.waiting.maxPlayerCount}`, min: 8, max: 80, step: 8, default: settings.beforeGaming.waiting.maxPlayerCount },
-                        { type: "slider" as const, description: "开始游戏的等待时间", tipText: `玩家达到规定数目后，多久后开始游戏。单位：秒。当前值：§a${settings.beforeGaming.waiting.gameStartWaitingTime}`, min: 5, max: 180, step: 5, default: settings.beforeGaming.waiting.gameStartWaitingTime },
-                        { type: "toggle" as const, description: "恢复默认设置", tipText: "将上述选项设置为我们预设的默认设置。", default: false, },
-                    ],
-                    onSubmit: {
-                        openParentForm: true,
-                        callback: (values: any[]) => {
-                            // 若启用默认设置，则设置为默认设置
-                            if (values[values.length - 1]) settings.beforeGaming.waiting = new BedwarsSettings().beforeGaming.waiting;
-                            // 否则，应用这些设置
-                            else {
-                                settings.beforeGaming.waiting.minPlayerCount = values[4];
-                                settings.beforeGaming.waiting.maxPlayerCount = values[5];
-                                settings.beforeGaming.waiting.gameStartWaitingTime = values[6];
-                            };
-                            system.mode.gameStartCountdown = values[6];
-                            // 备份设置
-                            this.backup(system);
-                        },
+        /** 游戏前设置 - 等待设置
+         * @param player 要显示设置的玩家
+         * @param back 返回上一页的回调
+         */
+        const waitingSettings = async (player: minecraft.Player, back: () => void) => {
+            const waiting = settings.beforeGaming.waiting;
+
+            const form = new lib.CustomForm(player, "等待设置", "modal");
+            form
+                .header("等待设置")
+                .label("控制游戏允许的最小人数、最大人数和等待所需的时间。")
+                .label("§7按下右上角的「x」以返回上一页。")
+                .divider()
+                .slider(
+                    "玩家人数下限",
+                    value => { waiting.minPlayerCount = value; },
+                    2, 16,
+                    {
+                        step: 1,
+                        default: waiting.minPlayerCount,
+                        tooltip: `至少需要多少玩家才可开始游戏。当前值：§a${waiting.minPlayerCount}`,
                     },
-                    onCancel: {
-                        openParentForm: true,
-                    }
-                },
-);
+                )
+                .slider(
+                    "玩家人数上限",
+                    value => { waiting.maxPlayerCount = value; },
+                    8, 80,
+                    {
+                        step: 8,
+                        default: waiting.maxPlayerCount,
+                        tooltip: `本局至多多少玩家能够参与游戏。当前值：§a${waiting.maxPlayerCount}`,
+                    },
+                )
+                .slider(
+                    "开始游戏的等待时间",
+                    value => { waiting.gameStartWaitingTime = value; },
+                    5, 180,
+                    {
+                        step: 5,
+                        default: waiting.gameStartWaitingTime,
+                        tooltip: `玩家达到规定数目后，多久后开始游戏。单位：秒。当前值：§a${waiting.gameStartWaitingTime}`,
+                    },
+                )
+                .toggle(
+                    "恢复默认设置",
+                    value => { if (value) settings.beforeGaming.waiting = new BedwarsSettings().beforeGaming.waiting; },
+                    { tooltip: "将上述选项设置为我们预设的默认设置。", default: false },
+                );
+
+            const reason = await form.show();
+
+            if (reason === lib.ScreenClosedReason.ServerClosed) {
+                // 同步本局的开始倒计时，使其立即符合新的等待时间
+                system.mode.gameStartCountdown = settings.beforeGaming.waiting.gameStartWaitingTime;
+                this.backup(system);
+            }
+            if (reason === lib.ScreenClosedReason.ClientClosed) back();
         };
 
         /** 游戏前设置 - 组队设置
-         * @param {minecraft.Player} player
-         * @param {lib.ActionUIData} parentForm
+         * @param player 要显示设置的玩家
+         * @param back 返回上一页的回调
          */
-        const assignTeamSettings = (player: minecraft.Player, parentForm: lib.UIData) => {
-            const modeName = (() => {
-                switch (settings.beforeGaming.teamAssign.mode) {
-                    case 0: return "标准组队";
-                    case 1: return "随机组队";
-                    case 2: default: return "胜率组队";
+        const assignTeamSettings = async (player: minecraft.Player, back: () => void) => {
+            /** 组队模式的可选项 */
+            const modeLabels = [
+                "标准组队（随机平均分队，排列靠前的队伍人多）",
+                "随机组队（随机平均分队，何队人多不定）",
+                "胜率组队（按照胜率平均分队）",
+            ];
+            const teamAssign = () => settings.beforeGaming.teamAssign;
+
+            const form = new lib.CustomForm(player, "组队设置", "modal");
+            form
+                .header("组队设置")
+                .label("控制开始游戏时系统如何组队，以及是否允许玩家自己选择队伍。")
+                .label("§7按下右上角的「x」以返回上一页。")
+                .divider()
+                .dropdown(
+                    "组队模式",
+                    value => { teamAssign().mode = value; },
+                    modeLabels.map((label, value) => ({ label, value, isDefault: value === teamAssign().mode })),
+                    {
+                        tooltip: `如何为各个队伍分配玩家。§c目前未实装胜率组队的功能。§f当前值：§a${modeLabels[teamAssign().mode]}`,
+                    },
+                )
+                .toggle(
+                    "开始前组队",
+                    value => { teamAssign().assignBeforeGaming = value; },
+                    {
+                        default: teamAssign().assignBeforeGaming,
+                        tooltip: `游戏将在开始前就随机组队，而非开始后随机组队。§c暂时未实装此功能。§f当前值：§a${teamAssign().assignBeforeGaming}`,
+                    },
+                )
+                .toggle(
+                    "玩家自主选队",
+                    value => { teamAssign().playerSelectEnabled = value; },
+                    {
+                        default: teamAssign().playerSelectEnabled,
+                        tooltip: `玩家是否能够自主选择队伍。未选择队伍的玩家按照组队模式的方法分配队伍。当前值：§a${teamAssign().playerSelectEnabled}`,
+                    },
+                )
+                .toggle(
+                    "恢复默认设置",
+                    value => { if (value) settings.beforeGaming.teamAssign = new BedwarsSettings().beforeGaming.teamAssign; },
+                    { tooltip: "将上述选项设置为我们预设的默认设置。", default: false },
+                );
+
+            const reason = await form.show();
+
+            if (reason === lib.ScreenClosedReason.ServerClosed) {
+                // 根据是否允许自主选队，注册或移除选队时间线与商人实体
+                if (settings.beforeGaming.teamAssign.playerSelectEnabled) system.mode.timelineSelectTeam();
+                else if (system.gameStage <= 2) {
+                    lib.gameSystem.unsubscribeTimeline("selectTeam");
+                    lib.EntityUtils.getNearby("bedwars:trader", { x: 4, y: 120, z: 0 }, 3).forEach(npc => npc.remove());
                 }
-            })();
-            lib.UIUtils.createModal(
-player,
-{
-                    type: "modal",
-                    parentForm: parentForm,
-                    submitButton: "确认",
-                    components: [
-                        { type: "header" as const, text: "组队设置" },
-                        { type: "label" as const, text: "控制开始游戏时系统如何组队，以及是否允许玩家自己选择队伍。" },
-                        { type: "label" as const, text: "§7按下右上角的「x」以返回上一页。", },
-                        { type: "divider" as const, },
-                        { type: "dropdown" as const, description: "组队模式", tipText: `如何为各个队伍分配玩家。§c目前未实装胜率组队的功能。§f当前值：§a${modeName}`, items: ["标准组队（随机平均分队，排列靠前的队伍人多）", "随机组队（随机平均分队，何队人多不定）", "胜率组队（按照胜率平均分队）"], default: settings.beforeGaming.teamAssign.mode },
-                        { type: "toggle" as const, description: "开始前组队", tipText: `游戏将在开始前就随机组队，而非开始后随机组队。§c暂时未实装此功能。§f当前值：§a${settings.beforeGaming.teamAssign.assignBeforeGaming}`, default: settings.beforeGaming.teamAssign.assignBeforeGaming },
-                        { type: "toggle" as const, description: "玩家自主选队", tipText: `玩家是否能够自主选择队伍。未选择队伍的玩家按照组队模式的方法分配队伍。当前值：§a${settings.beforeGaming.teamAssign.playerSelectEnabled}`, default: settings.beforeGaming.teamAssign.playerSelectEnabled },
-                        { type: "toggle" as const, description: "恢复默认设置", tipText: "将上述选项设置为我们预设的默认设置。", default: false, },
-                    ],
-                    onSubmit: {
-                        openParentForm: true,
-                        callback: (values: any[]) => {
-                            // 若启用默认设置，则设置为默认设置
-                            if (values[values.length - 1]) settings.beforeGaming.teamAssign = new BedwarsSettings().beforeGaming.teamAssign;
-                            // 否则，应用这些设置
-                            else {
-                                settings.beforeGaming.teamAssign.mode = values[4];
-                                settings.beforeGaming.teamAssign.assignBeforeGaming = values[5];
-                                settings.beforeGaming.teamAssign.playerSelectEnabled = values[6];
-                            };
-                            if (settings.beforeGaming.teamAssign.playerSelectEnabled) system.mode.timelineSelectTeam();
-                            else if (system.gameStage <= 2) {
-                                lib.gameSystem.unsubscribeTimeline("selectTeam");
-                                lib.EntityUtils.getNearby("bedwars:trader", { x: 4, y: 120, z: 0 }, 3).forEach(npc => npc.remove());
-                            }
-                            // 备份设置
-                            this.backup(system);
-                        },
-                    },
-                    onCancel: {
-                        openParentForm: true,
-                    }
-                },
-);
+                this.backup(system);
+            }
+            if (reason === lib.ScreenClosedReason.ClientClosed) back();
         };
 
-        /** 游戏前设置 - 旁观模式设置
-         * @param {minecraft.Player} player
-         * @param {lib.ActionUIData} parentForm
+                /** 游戏前设置 - 旁观模式设置
+         * @param player 要显示设置的玩家
+         * @param back 返回上一页的回调
          */
-        const spectatorModeSettings = (player: minecraft.Player, parentForm: lib.UIData) => {
-            lib.UIUtils.createModal(
-player,
-{
-                    type: "modal",
-                    parentForm: parentForm,
-                    submitButton: "确认",
-                    components: [
-                        { type: "header" as const, text: "旁观模式设置" },
-                        { type: "label" as const, text: "控制开始游戏前是否允许玩家选择主动观战。" },
-                        { type: "label" as const, text: "§7按下右上角的「x」以返回上一页。", },
-                        { type: "divider" as const, },
-                        { type: "toggle" as const, description: "启用主动旁观", tipText: `开始游戏前是否允许玩家选择主动观战。当前值：§a${settings.gaming.spectatorMode.spectateActivelyEnabled}`, default: settings.gaming.spectatorMode.spectateActivelyEnabled },
-                        { type: "toggle" as const, description: "启用旁观传送", tipText: `旁观者（包括已被淘汰的玩家）是否可以通过抬头打开传送 UI，并传送到某位玩家附近。当前值：§a${settings.gaming.spectatorMode.headUpTeleportEnabled}`, default: settings.gaming.spectatorMode.headUpTeleportEnabled },
-                        { type: "toggle" as const, description: "恢复默认设置", tipText: "将上述选项设置为我们预设的默认设置。", default: false, },
-                    ],
-                    onSubmit: {
-                        openParentForm: true,
-                        callback: (values: any[]) => {
-                            // 若启用默认设置，则设置为默认设置
-                            if (values[values.length - 1]) settings.gaming.spectatorMode = new BedwarsSettings().gaming.spectatorMode;
-                            // 否则，应用这些设置
-                            else {
-                                settings.gaming.spectatorMode.spectateActivelyEnabled = values[4];
-                                settings.gaming.spectatorMode.headUpTeleportEnabled = values[5];
-                            };
-                            // 如果玩家关闭了旁观模式设置，则移除玩家的物品
-                            if (!settings.gaming.spectatorMode.spectateActivelyEnabled) {
-                                lib.ItemUtils.removeItem(player, "bedwars:spectator_mode");
-                                lib.PlayerUtils.getAll({ tags: ["spectatorMode:nextGame"] }).forEach(player => BedwarsSystem.informPlayer(player, "§c房主已关闭主动旁观。请注意，你将参加下一局的游戏！"));
-                                lib.PlayerUtils.getAll({ tags: ["spectatorMode:always"] }).forEach(player => BedwarsSystem.informPlayer(player, "§c房主已关闭主动旁观。请注意，你将参加之后的游戏！"));
-                            };
-                            // 如果开启了旁观传送机制，则尝试添加时间线，否则尝试移除
-                            if (settings.gaming.spectatorMode.headUpTeleportEnabled) system.mode.timelineSpectatorHeadUpTeleport();
-                            else lib.gameSystem.unsubscribeTimeline("spectatorHeadUpTeleport");
-                            // 备份设置
-                            this.backup(system);
-                        },
-                    },
-                    onCancel: {
-                        openParentForm: true,
-                    }
-                },
-);
-        };
+        const spectatorModeSettings = async (player: minecraft.Player, back: () => void) => {
+            /** 始终取当前的旁观模式设置对象，避免「恢复默认」替换对象后写入旧引用 */
+            const spectator = () => settings.gaming.spectatorMode;
 
+            const form = new lib.CustomForm(player, "旁观模式设置", "modal");
+            form
+                .header("旁观模式设置")
+                .label("控制开始游戏前是否允许玩家选择主动观战。")
+                .label("§7按下右上角的「x」以返回上一页。")
+                .divider()
+                .toggle(
+                    "启用主动旁观",
+                    v => { spectator().spectateActivelyEnabled = v; },
+                    {
+                        default: spectator().spectateActivelyEnabled,
+                        tooltip: `开始游戏前是否允许玩家选择主动观战。当前值：§a${spectator().spectateActivelyEnabled}`,
+                    },
+                )
+                .toggle(
+                    "启用旁观传送",
+                    v => { spectator().headUpTeleportEnabled = v; },
+                    {
+                        default: spectator().headUpTeleportEnabled,
+                        tooltip: `旁观者（包括已被淘汰的玩家）是否可以通过抬头打开传送 UI，并传送到某位玩家附近。当前值：§a${spectator().headUpTeleportEnabled}`,
+                    },
+                )
+                .toggle(
+                    "恢复默认设置",
+                    v => { if (v) settings.gaming.spectatorMode = new BedwarsSettings().gaming.spectatorMode; },
+                    { tooltip: "将上述选项设置为我们预设的默认设置。", default: false },
+                );
+
+            const reason = await form.show();
+
+            if (reason === lib.ScreenClosedReason.ServerClosed) {
+                // 如果关闭了主动旁观，移除相关玩家的旁观模式物品并提示
+                if (!settings.gaming.spectatorMode.spectateActivelyEnabled) {
+                    lib.ItemUtils.removeItem(player, "bedwars:spectator_mode");
+                    lib.PlayerUtils.getAll({ tags: ["spectatorMode:nextGame"] }).forEach(p => BedwarsSystem.informPlayer(p, "§c房主已关闭主动旁观。请注意，你将参加下一局的游戏！"));
+                    lib.PlayerUtils.getAll({ tags: ["spectatorMode:always"] }).forEach(p => BedwarsSystem.informPlayer(p, "§c房主已关闭主动旁观。请注意，你将参加之后的游戏！"));
+                }
+                // 根据是否开启旁观传送，注册或移除对应时间线
+                if (settings.gaming.spectatorMode.headUpTeleportEnabled) system.mode.timelineSpectatorHeadUpTeleport();
+                else lib.gameSystem.unsubscribeTimeline("spectatorHeadUpTeleport");
+                this.backup(system);
+            }
+            if (reason !== lib.ScreenClosedReason.UserBusy) back();
+        };
         /** 游戏内设置 - 资源设置
-         * @param {minecraft.Player} player
-         * @param {lib.ActionUIData} parentForm
+         * @param player 要显示设置的玩家
+         * @param back 返回上一页的回调
          */
-        const resourceSettings = (player: minecraft.Player, parentForm: lib.UIData) => {
-            lib.UIUtils.createModal(
-player,
-{
-                    type: "modal",
-                    parentForm: parentForm,
-                    submitButton: "确认",
-                    components: [
-                        /** 0 */ { type: "header" as const, text: "资源设置" },
-                        /** 1 */ { type: "label" as const, text: "控制各类资源在游戏内的表现。" },
-                        /** 2 */ { type: "label" as const, text: "§7按下右上角的「x」以返回上一页。", },
-                        /** 3 */ { type: "divider" as const, },
-                        /** 4 */ { type: "label" as const, text: "§l资源设置" },
-                        /** 5 */ { type: "slider" as const, description: "铁锭上限", tipText: `当前值：§a${settings.gaming.resource.ironLimit}`, min: 8, max: 400, step: 8, default: settings.gaming.resource.ironLimit },
-                        /** 6 */ { type: "slider" as const, description: "金锭上限", tipText: `当前值：§a${settings.gaming.resource.goldLimit}`, min: 1, max: 50, step: 1, default: settings.gaming.resource.goldLimit },
-                        /** 7 */ { type: "slider" as const, description: "钻石上限", tipText: `当前值：§a${settings.gaming.resource.diamondLimit}`, min: 1, max: 50, step: 1, default: settings.gaming.resource.diamondLimit },
-                        /** 8 */ { type: "slider" as const, description: "绿宝石上限", tipText: `当前值：§a${settings.gaming.resource.emeraldLimit}`, min: 1, max: 50, step: 1, default: settings.gaming.resource.emeraldLimit },
-                        /** 9 */ { type: "divider" as const, },
-                        /** 10 */ { type: "label" as const, text: "§l资源生成间隔设置" },
-                        /** 11 */ { type: "slider" as const, description: "铁锭间隔（x0.05秒）", tipText: `在标准模式没有任何加成时，平均每个铁锭所需要的生成时间，单位：*0.05秒。当前值：§a${settings.gaming.resource.ironInterval}`, min: 2, max: 40, step: 2, default: settings.gaming.resource.ironInterval },
-                        /** 12 */ { type: "label" as const, text: "§7在不同地图下，一次可能生成多个铁，总时长会成倍延长，但平均生成铁的时间不变。\n例如，该值设置为10时，则平均每10*0.05=0.5秒生成1个铁。", },
-                        /** 13 */ { type: "slider" as const, description: "金锭间隔（x0.05秒）", tipText: `在标准模式没有任何加成时，每个金锭所需要的生成时间，单位：*0.05秒。当前值：§a${settings.gaming.resource.goldInterval}`, min: 20, max: 300, step: 5, default: settings.gaming.resource.goldInterval },
-                        /** 14 */ { type: "slider" as const, description: "钻石间隔（秒）", tipText: `在标准模式没有任何加成时，每个钻石所需要的生成时间，单位：秒。当前值：§a${settings.gaming.resource.diamondInterval - 10}`, min: 25, max: 60, step: 5, default: settings.gaming.resource.diamondInterval - 10 }, // debug 这里-10是因为原始数值是0级的数值，但是实际上最低等级是1级，下文同理
-                        /** 15 */ { type: "slider" as const, description: "绿宝石间隔（秒）", tipText: `在标准模式没有任何加成时，每个绿宝石所需要的生成时间，单位：秒。当前值：§a${settings.gaming.resource.emeraldInterval - 10}`, min: 30, max: 90, step: 5, default: settings.gaming.resource.emeraldInterval - 10 },
-                        /** 16 */ { type: "divider" as const, },
-                        /** 17 */ { type: "label" as const, text: "§l经验模式资源价值设置" },
-                        /** 18 */ { type: "slider" as const, description: "铁锭价值", tipText: `在经验模式下，获得1个铁锭得到的经验。当前值：§a${settings.gaming.resource.ironValue}`, min: 1, max: 10, step: 1, default: settings.gaming.resource.ironValue },
-                        /** 19 */ { type: "slider" as const, description: "金锭价值", tipText: `在经验模式下，获得1个金锭得到的经验。当前值：§a${settings.gaming.resource.goldValue}`, min: 5, max: 50, step: 5, default: settings.gaming.resource.goldValue },
-                        /** 20 */ { type: "slider" as const, description: "绿宝石价值", tipText: `在经验模式下，获得1个绿宝石得到的经验。当前值：§a${settings.gaming.resource.emeraldValue}`, min: 50, max: 500, step: 50, default: settings.gaming.resource.emeraldValue },
-                        /** 21 */ { type: "slider" as const, description: "铁锭价格", tipText: `在经验模式下，在经典模式下花费1个铁锭需对应花费的经验。当前值：§a${settings.gaming.resource.ironPrice}`, min: 1, max: 10, step: 1, default: settings.gaming.resource.ironPrice },
-                        /** 22 */ { type: "slider" as const, description: "金锭价格", tipText: `在经验模式下，在经典模式下花费1个金锭需对应花费的经验。当前值：§a${settings.gaming.resource.goldPrice}`, min: 5, max: 50, step: 5, default: settings.gaming.resource.goldPrice },
-                        /** 23 */ { type: "slider" as const, description: "绿宝石价格", tipText: `在经验模式下，在经典模式下花费1个绿宝石需对应花费的经验。当前值：§a${settings.gaming.resource.emeraldPrice}`, min: 50, max: 500, step: 50, default: settings.gaming.resource.emeraldPrice },
-                        /** 24 */ { type: "divider" as const, },
-                        /** 25 */ { type: "label" as const, text: "§l资源生成速度设置" },
-                        /** 26 */ { type: "slider" as const, description: "单挑模式生成速度倍率（x0.1）", tipText: `在单挑模式下相比于非单挑模式的生成速率，只影响铁锭和金锭的生成，单位：*0.1。当前值：§a${settings.gaming.resource.soloSpeedMultiplier * 10}`, min: 1, max: 20, step: 1, default: settings.gaming.resource.soloSpeedMultiplier * 10 },
-                        /** 27 */ { type: "label" as const, text: "§7例如，该值设置为6时，则铁锭和金锭的生成速度只有非单挑模式下的0.1*6*100%%=60%%。", },
-                        /** 28 */ { type: "slider" as const, description: "疾速模式生成速度倍率（x0.1）", tipText: `在疾速模式下相比于经典模式的生成速率，只影响铁锭和金锭的生成，单位：*0.1。当前值：§a${settings.gaming.resource.rushSpeedMultiplier * 10}`, min: 1, max: 20, step: 1, default: settings.gaming.resource.rushSpeedMultiplier * 10 },
-                        /** 29 */ { type: "slider" as const, description: "经验模式生成队伍岛资源速度倍率（x0.1）", tipText: `在经验模式下相比于经典模式的生成速率，只影响铁锭和金锭的生成，单位：*0.1。当前值：§a${settings.gaming.resource.experienceTeamResourceSpeedMultiplier * 10}`, min: 1, max: 20, step: 1, default: settings.gaming.resource.experienceTeamResourceSpeedMultiplier * 10 },
-                        /** 30 */ { type: "slider" as const, description: "经验模式生成绿宝石速度倍率（x0.1）", tipText: `在经验模式下相比于经典模式的生成速率，只影响绿宝石的生成，单位：*0.1。当前值：§a${settings.gaming.resource.experienceEmeraldSpeedMultiplier * 10}`, min: 5, max: 100, step: 5, default: settings.gaming.resource.experienceEmeraldSpeedMultiplier * 10 },
-                        /** 31 */ { type: "divider" as const, },
-                        /** 32 */ { type: "label" as const, text: "§l其他设置" },
-                        /** 33 */ { type: "toggle" as const, description: "队伍资源生成点共享资源", tipText: `若启用，则在队伍资源生成点的所有玩家都能获得资源，否则所有玩家需相互抢夺资源。§c目前未实装。§r当前值：§a${settings.gaming.resource.allowSharedTeamResourceGenerator}`, default: settings.gaming.resource.allowSharedTeamResourceGenerator },
-                        /** 34 */ { type: "dropdown" as const, description: "经验模式损失资源", tipText: `在经验模式下，玩家死亡后损失多少经验，损失的经验将给予击杀者。当前值：§a${settings.gaming.resource.loseLevelTier}`, items: ["不损失经验", "损失一半经验", "损失全部经验"], default: settings.gaming.resource.loseLevelTier },
-                        /** 35 */ { type: "toggle" as const, description: "恢复默认设置", tipText: "将上述选项设置为我们预设的默认设置。", default: false, },
-                    ],
-                    onSubmit: {
-                        openParentForm: true,
-                        callback: (values: any[]) => {
-                            // 若启用默认设置，则设置为默认设置
-                            if (values[values.length - 1]) settings.gaming.resource = new BedwarsSettings().gaming.resource;
-                            // 否则，应用这些设置
-                            else {
-                                settings.gaming.resource.ironLimit = values[5];
-                                settings.gaming.resource.goldLimit = values[6];
-                                settings.gaming.resource.diamondLimit = values[7];
-                                settings.gaming.resource.emeraldLimit = values[8];
+        const resourceSettings = async (player: minecraft.Player, back: () => void) => {
+            /** 始终取当前的资源设置对象，避免「恢复默认」替换对象后写入旧引用 */
+            const resource = () => settings.gaming.resource;
 
-                                settings.gaming.resource.ironInterval = values[11];
-                                settings.gaming.resource.goldInterval = values[13];
-                                settings.gaming.resource.diamondInterval = values[14] + 10;
-                                settings.gaming.resource.emeraldInterval = values[15] + 10;
+            const form = new lib.CustomForm(player, "资源设置", "modal");
+            form
+                .header("资源设置")
+                .label("控制各类资源在游戏内的表现。")
+                .label("§7按下右上角的「x」以返回上一页。")
+                .divider()
+                .label("§l资源设置")
+                .slider("铁锭上限", v => { resource().ironLimit = v; }, 8, 400, { step: 8, default: resource().ironLimit, tooltip: `当前值：§a${resource().ironLimit}` })
+                .slider("金锭上限", v => { resource().goldLimit = v; }, 1, 50, { step: 1, default: resource().goldLimit, tooltip: `当前值：§a${resource().goldLimit}` })
+                .slider("钻石上限", v => { resource().diamondLimit = v; }, 1, 50, { step: 1, default: resource().diamondLimit, tooltip: `当前值：§a${resource().diamondLimit}` })
+                .slider("绿宝石上限", v => { resource().emeraldLimit = v; }, 1, 50, { step: 1, default: resource().emeraldLimit, tooltip: `当前值：§a${resource().emeraldLimit}` })
+                .divider()
+                .label("§l资源生成间隔设置")
+                .slider("铁锭间隔（x0.05秒）", v => { resource().ironInterval = v; }, 2, 40, { step: 2, default: resource().ironInterval, tooltip: `在标准模式没有任何加成时，平均每个铁锭所需要的生成时间，单位：*0.05秒。当前值：§a${resource().ironInterval}` })
+                .label("§7在不同地图下，一次可能生成多个铁，总时长会成倍延长，但平均生成铁的时间不变。\n例如，该值设置为10时，则平均每10*0.05=0.5秒生成1个铁。")
+                .slider("金锭间隔（x0.05秒）", v => { resource().goldInterval = v; }, 20, 300, { step: 5, default: resource().goldInterval, tooltip: `在标准模式没有任何加成时，每个金锭所需要的生成时间，单位：*0.05秒。当前值：§a${resource().goldInterval}` })
+                // 原始数值是 0 级的数值，但实际最低等级是 1 级，故显示时 -10
+                .slider("钻石间隔（秒）", v => { resource().diamondInterval = v + 10; }, 25, 60, { step: 5, default: resource().diamondInterval - 10, tooltip: `在标准模式没有任何加成时，每个钻石所需要的生成时间，单位：秒。当前值：§a${resource().diamondInterval - 10}` })
+                .slider("绿宝石间隔（秒）", v => { resource().emeraldInterval = v + 10; }, 30, 90, { step: 5, default: resource().emeraldInterval - 10, tooltip: `在标准模式没有任何加成时，每个绿宝石所需要的生成时间，单位：秒。当前值：§a${resource().emeraldInterval - 10}` })
+                .divider()
+                .label("§l经验模式资源价值设置")
+                .slider("铁锭价值", v => { resource().ironValue = v; }, 1, 10, { step: 1, default: resource().ironValue, tooltip: `在经验模式下，获得1个铁锭得到的经验。当前值：§a${resource().ironValue}` })
+                .slider("金锭价值", v => { resource().goldValue = v; }, 5, 50, { step: 5, default: resource().goldValue, tooltip: `在经验模式下，获得1个金锭得到的经验。当前值：§a${resource().goldValue}` })
+                .slider("绿宝石价值", v => { resource().emeraldValue = v; }, 50, 500, { step: 50, default: resource().emeraldValue, tooltip: `在经验模式下，获得1个绿宝石得到的经验。当前值：§a${resource().emeraldValue}` })
+                .slider("铁锭价格", v => { resource().ironPrice = v; }, 1, 10, { step: 1, default: resource().ironPrice, tooltip: `在经验模式下，在经典模式下花费1个铁锭需对应花费的经验。当前值：§a${resource().ironPrice}` })
+                .slider("金锭价格", v => { resource().goldPrice = v; }, 5, 50, { step: 5, default: resource().goldPrice, tooltip: `在经验模式下，在经典模式下花费1个金锭需对应花费的经验。当前值：§a${resource().goldPrice}` })
+                .slider("绿宝石价格", v => { resource().emeraldPrice = v; }, 50, 500, { step: 50, default: resource().emeraldPrice, tooltip: `在经验模式下，在经典模式下花费1个绿宝石需对应花费的经验。当前值：§a${resource().emeraldPrice}` })
+                .divider()
+                .label("§l资源生成速度设置")
+                .slider("单挑模式生成速度倍率（x0.1）", v => { resource().soloSpeedMultiplier = lib.JSUtils.number.limitDecimal(v / 10, 1); }, 1, 20, { step: 1, default: resource().soloSpeedMultiplier * 10, tooltip: `在单挑模式下相比于非单挑模式的生成速率，只影响铁锭和金锭的生成，单位：*0.1。当前值：§a${resource().soloSpeedMultiplier * 10}` })
+                .label("§7例如，该值设置为6时，则铁锭和金锭的生成速度只有非单挑模式下的0.1*6*100%%=60%%。")
+                .slider("疾速模式生成速度倍率（x0.1）", v => { resource().rushSpeedMultiplier = lib.JSUtils.number.limitDecimal(v / 10, 1); }, 1, 20, { step: 1, default: resource().rushSpeedMultiplier * 10, tooltip: `在疾速模式下相比于经典模式的生成速率，只影响铁锭和金锭的生成，单位：*0.1。当前值：§a${resource().rushSpeedMultiplier * 10}` })
+                .slider("经验模式生成队伍岛资源速度倍率（x0.1）", v => { resource().experienceTeamResourceSpeedMultiplier = lib.JSUtils.number.limitDecimal(v / 10, 1); }, 1, 20, { step: 1, default: resource().experienceTeamResourceSpeedMultiplier * 10, tooltip: `在经验模式下相比于经典模式的生成速率，只影响铁锭和金锭的生成，单位：*0.1。当前值：§a${resource().experienceTeamResourceSpeedMultiplier * 10}` })
+                .slider("经验模式生成绿宝石速度倍率（x0.1）", v => { resource().experienceEmeraldSpeedMultiplier = lib.JSUtils.number.limitDecimal(v / 10, 1); }, 5, 100, { step: 5, default: resource().experienceEmeraldSpeedMultiplier * 10, tooltip: `在经验模式下相比于经典模式的生成速率，只影响绿宝石的生成，单位：*0.1。当前值：§a${resource().experienceEmeraldSpeedMultiplier * 10}` })
+                .divider()
+                .label("§l其他设置")
+                .toggle("队伍资源生成点共享资源", v => { resource().allowSharedTeamResourceGenerator = v; }, { default: resource().allowSharedTeamResourceGenerator, tooltip: `若启用，则在队伍资源生成点的所有玩家都能获得资源，否则所有玩家需相互抢夺资源。§c目前未实装。§r当前值：§a${resource().allowSharedTeamResourceGenerator}` })
+                .dropdown("经验模式损失资源", v => { resource().loseLevelTier = v; }, ["不损失经验", "损失一半经验", "损失全部经验"].map((label, value) => ({ label, value, isDefault: value === resource().loseLevelTier })), { tooltip: `在经验模式下，玩家死亡后损失多少经验，损失的经验将给予击杀者。当前值：§a${resource().loseLevelTier}` })
+                .toggle("恢复默认设置", v => { if (v) settings.gaming.resource = new BedwarsSettings().gaming.resource; }, { tooltip: "将上述选项设置为我们预设的默认设置。", default: false });
 
-                                settings.gaming.resource.ironValue = values[18];
-                                settings.gaming.resource.goldValue = values[19];
-                                settings.gaming.resource.emeraldValue = values[20];
-                                settings.gaming.resource.ironPrice = values[21];
-                                settings.gaming.resource.goldPrice = values[22];
-                                settings.gaming.resource.emeraldPrice = values[23];
+            const reason = await form.show();
 
-                                settings.gaming.resource.soloSpeedMultiplier = lib.JSUtils.number.limitDecimal(values[26] / 10, 1);
-                                settings.gaming.resource.rushSpeedMultiplier = lib.JSUtils.number.limitDecimal(values[28] / 10, 1);
-                                settings.gaming.resource.experienceTeamResourceSpeedMultiplier = lib.JSUtils.number.limitDecimal(values[29] / 10, 1);
-                                settings.gaming.resource.experienceEmeraldSpeedMultiplier = lib.JSUtils.number.limitDecimal(values[30] / 10, 1);
-
-                                settings.gaming.resource.allowSharedTeamResourceGenerator = values[33];
-                                settings.gaming.resource.loseLevelTier = values[34];
-                            };
-                            // 重新应用此设置
-                            const map = system.mode.map;
-                            map.teamResourceSpawnSpeed = (() => {
-                                let result = 1;
-                                if (map.isSolo) result *= settings.gaming.resource.soloSpeedMultiplier;
-                                if (map.mode == data.BedwarsModeType.Experience) result *= settings.gaming.resource.experienceTeamResourceSpeedMultiplier;
-                                if (map.mode == data.BedwarsModeType.Rush) result *= settings.gaming.resource.rushSpeedMultiplier;
-                                return result;
-                            })();
-                            map.emeraldSpawnerInfo.speed = (() => {
-                                let result = 1;
-                                if (map.mode == data.BedwarsModeType.Experience) result *= settings.gaming.resource.experienceEmeraldSpeedMultiplier;
-                                return result;
-                            })();
-                            // 备份设置
-                            this.backup(system);
-                        },
-                    },
-                    onCancel: {
-                        openParentForm: true,
-                    }
-                },
-);
+            if (reason === lib.ScreenClosedReason.ServerClosed) {
+                // 重新应用资源生成速度到当前地图
+                const map = system.mode.map;
+                map.teamResourceSpawnSpeed = (() => {
+                    let result = 1;
+                    if (map.isSolo) result *= settings.gaming.resource.soloSpeedMultiplier;
+                    if (map.mode == data.BedwarsModeType.Experience) result *= settings.gaming.resource.experienceTeamResourceSpeedMultiplier;
+                    if (map.mode == data.BedwarsModeType.Rush) result *= settings.gaming.resource.rushSpeedMultiplier;
+                    return result;
+                })();
+                map.emeraldSpawnerInfo.speed = (() => {
+                    let result = 1;
+                    if (map.mode == data.BedwarsModeType.Experience) result *= settings.gaming.resource.experienceEmeraldSpeedMultiplier;
+                    return result;
+                })();
+                this.backup(system);
+            }
+            if (reason === lib.ScreenClosedReason.ClientClosed) back();
         };
 
-        /** 游戏内设置 - 重生时间设置
-         * @param {minecraft.Player} player
-         * @param {lib.ActionUIData} parentForm
+                /** 游戏内设置 - 重生时间设置
+         * @param player 要显示设置的玩家
+         * @param back 返回上一页的回调
          */
-        const respawnTimeSettings = (player: minecraft.Player, parentForm: lib.UIData) => {
-            lib.UIUtils.createModal(
-player,
-{
-                    type: "modal",
-                    parentForm: parentForm,
-                    submitButton: "确认",
-                    components: [
-                        { type: "header" as const, text: "重生时间设置" },
-                        { type: "label" as const, text: "控制普通玩家和重新进入游戏的玩家的重生时间。" },
-                        { type: "label" as const, text: "§7按下右上角的「x」以返回上一页。", },
-                        { type: "divider" as const, },
-                        { type: "slider" as const, description: "普通玩家", tipText: `当玩家死亡后，需要多长时间重生。单位：秒。当前值：§a${settings.gaming.respawnTime.normalPlayers - 1}`, min: 0, max: 30, step: 1, default: settings.gaming.respawnTime.normalPlayers - 1 }, // 这里，比预期的时间（例如 5 秒）要 +1 秒，防止玩家一开始看到 4 秒倒计时，不完整
-                        { type: "slider" as const, description: "退出重进玩家", tipText: `当玩家退出重进后，需要多长时间重生。单位：秒。当前值：§a${settings.gaming.respawnTime.rejoinedPlayers - 1}`, min: 0, max: 30, step: 1, default: settings.gaming.respawnTime.rejoinedPlayers - 1 },
-                        { type: "toggle" as const, description: "恢复默认设置", tipText: "将上述选项设置为我们预设的默认设置。", default: false, },
-                    ],
-                    onSubmit: {
-                        openParentForm: true,
-                        callback: (values: any[]) => {
-                            // 若启用默认设置，则设置为默认设置
-                            if (values[values.length - 1]) settings.gaming.respawnTime = new BedwarsSettings().gaming.respawnTime;
-                            // 否则，应用这些设置
-                            else {
-                                settings.gaming.respawnTime.normalPlayers = values[4] + 1;
-                                settings.gaming.respawnTime.rejoinedPlayers = values[5] + 1;
-                            };
-                            // 备份设置
-                            this.backup(system);
-                        },
+        const respawnTimeSettings = async (player: minecraft.Player, back: () => void) => {
+            /** 始终取当前的重生时间设置对象 */
+            const respawn = () => settings.gaming.respawnTime;
+
+            const form = new lib.CustomForm(player, "重生时间设置", "modal");
+            form
+                .header("重生时间设置")
+                .label("控制普通玩家和重新进入游戏的玩家的重生时间。")
+                .label("§7按下右上角的「x」以返回上一页。")
+                .divider()
+                // 显示值比实际值少 1，避免玩家一开始就看到 4 秒倒计时
+                .slider(
+                    "普通玩家",
+                    v => { respawn().normalPlayers = v + 1; },
+                    0, 30,
+                    {
+                        step: 1,
+                        default: respawn().normalPlayers - 1,
+                        tooltip: `当玩家死亡后，需要多长时间重生。单位：秒。当前值：§a${respawn().normalPlayers - 1}`,
                     },
-                    onCancel: {
-                        openParentForm: true,
-                    }
-                },
-);
-        };
-
-        /** 游戏内设置 - 击杀样式设置
-         * @param {minecraft.Player} player
-         * @param {lib.ActionUIData} parentForm
-         */
-        const killStyleSettings = (player: minecraft.Player, parentForm: lib.UIData) => {
-            lib.UIUtils.createModal(
-player,
-{
-                    type: "modal",
-                    parentForm: parentForm,
-                    submitButton: "确认",
-                    components: [
-                        { type: "header" as const, text: "击杀样式设置" },
-                        { type: "label" as const, text: "控制玩家在击杀玩家和破坏床后的设置。" },
-                        { type: "label" as const, text: "§7按下右上角的「x」以返回上一页。", },
-                        { type: "divider" as const, },
-                        { type: "toggle" as const, description: "启用击杀样式", tipText: `启用后，在击杀玩家、破坏床后能够使用不同的击杀样式。玩家能够在开始游戏前获得一个物品以调整自己的击杀样式。当前值：§a${settings.gaming.killStyle.isEnabled}`, default: settings.gaming.killStyle.isEnabled, },
-                        { type: "toggle" as const, description: "随机击杀样式", tipText: `启用后，每局将为所有玩家随机分配击杀样式。启用后，玩家不再能在开始游戏前设置自己的击杀样式。当前值：§a${settings.gaming.killStyle.randomKillStyle}`, default: settings.gaming.killStyle.randomKillStyle, },
-                        { type: "toggle" as const, description: "恢复默认设置", tipText: "将上述选项设置为我们预设的默认设置。", default: false, },
-                    ],
-                    onSubmit: {
-                        openParentForm: true,
-                        callback: (values: any[]) => {
-                            // 若启用默认设置，则设置为默认设置
-                            if (values[values.length - 1]) settings.gaming.killStyle = new BedwarsSettings().gaming.killStyle;
-                            // 否则，应用这些设置
-                            else {
-                                settings.gaming.killStyle.isEnabled = values[4];
-                                settings.gaming.killStyle.randomKillStyle = values[5];
-                            };
-                            // 如果玩家关闭了击杀样式，或启用了随机击杀样式，则移除玩家的物品
-                            if (!settings.gaming.killStyle.isEnabled || settings.gaming.killStyle.randomKillStyle) lib.ItemUtils.removeItem(player, "bedwars:kill_style");
-                            // 备份设置
-                            this.backup(system);
-                        },
+                )
+                .slider(
+                    "退出重进玩家",
+                    v => { respawn().rejoinedPlayers = v + 1; },
+                    0, 30,
+                    {
+                        step: 1,
+                        default: respawn().rejoinedPlayers - 1,
+                        tooltip: `当玩家退出重进后，需要多长时间重生。单位：秒。当前值：§a${respawn().rejoinedPlayers - 1}`,
                     },
-                    onCancel: {
-                        openParentForm: true,
-                    }
-                },
-);
-        };
+                )
+                .toggle(
+                    "恢复默认设置",
+                    v => { if (v) settings.gaming.respawnTime = new BedwarsSettings().gaming.respawnTime; },
+                    { tooltip: "将上述选项设置为我们预设的默认设置。", default: false },
+                );
 
-        /** 游戏内设置 - 无效队伍设置
-         * @param {minecraft.Player} player
-         * @param {lib.ActionUIData} parentForm
+            const reason = await form.show();
+
+            if (reason === lib.ScreenClosedReason.ServerClosed) this.backup(system);
+            if (reason !== lib.ScreenClosedReason.UserBusy) back();
+        };
+                /** 游戏内设置 - 击杀样式设置
+         * @param player 要显示设置的玩家
+         * @param back 返回上一页的回调
          */
-        const invalidTeamSettings = (player: minecraft.Player, parentForm: lib.UIData) => {
-            lib.UIUtils.createModal(
-player,
-{
-                    type: "modal",
-                    parentForm: parentForm,
-                    submitButton: "确认",
-                    components: [
-                        { type: "header" as const, text: "无效队伍设置" },
-                        { type: "label" as const, text: "控制一开始未分配到玩家的队伍如何运行。" },
-                        { type: "label" as const, text: "§7按下右上角的「x」以返回上一页。", },
-                        { type: "divider" as const, },
-                        { type: "toggle" as const, description: "无效队伍检测", tipText: `启用后，若在开始游戏后队伍未分配到玩家，则淘汰该队伍并设置为无效队伍。当前值：§a${settings.gaming.invalidTeam.enableTest}`, default: settings.gaming.invalidTeam.enableTest, },
-                        { type: "toggle" as const, description: "无效队伍生成资源", tipText: `启用后，若该队伍为无效队伍，是否在该队伍岛屿生成资源。当前值：§a${settings.gaming.invalidTeam.spawnResources}`, default: settings.gaming.invalidTeam.spawnResources, },
-                        { type: "toggle" as const, description: "无效队伍生成商人", tipText: `启用后，若该队伍为无效队伍，是否在该队伍岛屿生成商人。§c目前未实装功能。§f当前值：§a${settings.gaming.invalidTeam.spawnTraders}`, default: settings.gaming.invalidTeam.spawnTraders, },
-                        { type: "toggle" as const, description: "恢复默认设置", tipText: "将上述选项设置为我们预设的默认设置。", default: false, },
-                    ],
-                    onSubmit: {
-                        openParentForm: true,
-                        callback: (values: any[]) => {
-                            // 若启用默认设置，则设置为默认设置
-                            if (values[values.length - 1]) settings.gaming.invalidTeam = new BedwarsSettings().gaming.invalidTeam;
-                            // 否则，应用这些设置
-                            else {
-                                settings.gaming.invalidTeam.enableTest = values[4];
-                                settings.gaming.invalidTeam.spawnResources = values[5];
-                                settings.gaming.invalidTeam.spawnTraders = values[6];
-                            };
-                            // 备份设置
-                            this.backup(system);
-                        },
+        const killStyleSettings = async (player: minecraft.Player, back: () => void) => {
+            /** 始终取当前的击杀样式设置对象 */
+            const killStyle = () => settings.gaming.killStyle;
+
+            const form = new lib.CustomForm(player, "击杀样式设置", "modal");
+            form
+                .header("击杀样式设置")
+                .label("控制玩家在击杀玩家和破坏床后的设置。")
+                .label("§7按下右上角的「x」以返回上一页。")
+                .divider()
+                .toggle(
+                    "启用击杀样式",
+                    v => { killStyle().isEnabled = v; },
+                    {
+                        default: killStyle().isEnabled,
+                        tooltip: `启用后，在击杀玩家、破坏床后能够使用不同的击杀样式。玩家能够在开始游戏前获得一个物品以调整自己的击杀样式。当前值：§a${killStyle().isEnabled}`,
                     },
-                    onCancel: {
-                        openParentForm: true,
-                    }
-                },
-);
-        };
-
-        /** 地图启用设置
-         * @param {minecraft.Player} player
-         * @param {lib.ActionUIData} parentForm
-         */
-        const mapEnabledSettings = (player: minecraft.Player, parentForm: lib.UIData) => {
-            lib.UIUtils.createModal(
-player,
-{
-                    type: "modal",
-                    parentForm: parentForm,
-                    submitButton: "确认",
-                    components: [
-                        { type: "header" as const, text: "地图启用设置" },
-                        { type: "label" as const, text: "控制系统启用何种模式的地图。" },
-                        { type: "label" as const, text: "§7按下右上角的「x」以返回上一页。", },
-                        { type: "divider" as const, },
-                        { type: "toggle" as const, description: "启用经典2队模式地图", tipText: `当前值：§a${settings.mapEnabled.classicTwoTeamsEnabled}`, default: settings.mapEnabled.classicTwoTeamsEnabled },
-                        { type: "toggle" as const, description: "启用经典4队模式地图", tipText: `当前值：§a${settings.mapEnabled.classicFourTeamsEnabled}`, default: settings.mapEnabled.classicFourTeamsEnabled },
-                        { type: "toggle" as const, description: "启用经典8队模式地图", tipText: `当前值：§a${settings.mapEnabled.classicEightTeamsEnabled}`, default: settings.mapEnabled.classicEightTeamsEnabled },
-                        { type: "toggle" as const, description: "启用经验2队模式地图", tipText: `当前值：§a${settings.mapEnabled.experienceTwoTeamsEnabled}`, default: settings.mapEnabled.experienceTwoTeamsEnabled },
-                        { type: "toggle" as const, description: "启用经验4队模式地图", tipText: `当前值：§a${settings.mapEnabled.experienceFourTeamsEnabled}`, default: settings.mapEnabled.experienceFourTeamsEnabled },
-                        { type: "toggle" as const, description: "启用经验8队模式地图", tipText: `当前值：§a${settings.mapEnabled.experienceEightTeamsEnabled}`, default: settings.mapEnabled.experienceEightTeamsEnabled },
-                        { type: "toggle" as const, description: "启用疾速2队模式地图", tipText: `当前值：§a${settings.mapEnabled.rushTwoTeamsEnabled}`, default: settings.mapEnabled.rushTwoTeamsEnabled },
-                        { type: "toggle" as const, description: "启用疾速4队模式地图", tipText: `当前值：§a${settings.mapEnabled.rushFourTeamsEnabled}`, default: settings.mapEnabled.rushFourTeamsEnabled },
-                        { type: "toggle" as const, description: "启用疾速8队模式地图", tipText: `当前值：§a${settings.mapEnabled.rushEightTeamsEnabled}`, default: settings.mapEnabled.rushEightTeamsEnabled },
-                        { type: "toggle" as const, description: "启用夺点2队模式地图", tipText: `当前值：§a${settings.mapEnabled.captureTwoTeamsEnabled}`, default: settings.mapEnabled.captureTwoTeamsEnabled },
-                        { type: "toggle" as const, description: "恢复默认设置", tipText: "将上述选项设置为我们预设的默认设置。", default: false, },
-                    ],
-                    onSubmit: {
-                        openParentForm: true,
-                        callback: (values: any[]) => {
-                            // 若启用默认设置，则设置为默认设置
-                            if (values[values.length - 1]) settings.mapEnabled = new BedwarsSettings().mapEnabled;
-                            // 否则，应用这些设置
-                            else {
-                                if (values.filter(value => typeof value === "boolean").every(value => value === false)) {
-                                    BedwarsSystem.warnPlayer(player, { translate: "message.settings.warning.allModesDisabled" });
-                                    return;
-                                };
-                                settings.mapEnabled.classicTwoTeamsEnabled = values[4];
-                                settings.mapEnabled.classicFourTeamsEnabled = values[5];
-                                settings.mapEnabled.classicEightTeamsEnabled = values[6];
-                                settings.mapEnabled.experienceTwoTeamsEnabled = values[7];
-                                settings.mapEnabled.experienceFourTeamsEnabled = values[8];
-                                settings.mapEnabled.experienceEightTeamsEnabled = values[9];
-                                settings.mapEnabled.rushTwoTeamsEnabled = values[10];
-                                settings.mapEnabled.rushFourTeamsEnabled = values[11];
-                                settings.mapEnabled.rushEightTeamsEnabled = values[12];
-                                settings.mapEnabled.captureTwoTeamsEnabled = values[13];
-                            };
-                            // 备份设置
-                            this.backup(system);
-                        },
+                )
+                .toggle(
+                    "随机击杀样式",
+                    v => { killStyle().randomKillStyle = v; },
+                    {
+                        default: killStyle().randomKillStyle,
+                        tooltip: `启用后，每局将为所有玩家随机分配击杀样式。启用后，玩家不再能在开始游戏前设置自己的击杀样式。当前值：§a${killStyle().randomKillStyle}`,
                     },
-                    onCancel: {
-                        openParentForm: true,
-                    }
-                },
-);
+                )
+                .toggle(
+                    "恢复默认设置",
+                    v => { if (v) settings.gaming.killStyle = new BedwarsSettings().gaming.killStyle; },
+                    { tooltip: "将上述选项设置为我们预设的默认设置。", default: false },
+                );
+
+            const reason = await form.show();
+
+            if (reason === lib.ScreenClosedReason.ServerClosed) {
+                // 关闭击杀样式或启用随机样式后，收回玩家手中的样式物品
+                if (!settings.gaming.killStyle.isEnabled || settings.gaming.killStyle.randomKillStyle) {
+                    lib.ItemUtils.removeItem(player, "bedwars:kill_style");
+                }
+                this.backup(system);
+            }
+            if (reason !== lib.ScreenClosedReason.UserBusy) back();
         };
-
-        /** 生成地图
-         * @param {minecraft.Player} player
-         * @param {lib.ActionUIData} parentForm
+                /** 游戏内设置 - 无效队伍设置
+         * @param player 要显示设置的玩家
+         * @param back 返回上一页的回调
          */
-        const regenerateMapSettings = (player: minecraft.Player, parentForm: lib.UIData) => {
+        const invalidTeamSettings = async (player: minecraft.Player, back: () => void) => {
+            /** 始终取当前的无效队伍设置对象 */
+            const invalidTeam = () => settings.gaming.invalidTeam;
 
-            // 默认：允许随机生成地图
-            
-            const components: (lib.FormLabelComponent | lib.FormButtonComponent)[] = [
-                {
-                    type: "button" as const,
-                    text: "随机生成地图",
-                    onClick: () => {
-                            if (system.gameStage == 1) {
-                                BedwarsSystem.warnPlayer(player, { translate: "message.settings.warning.regenerateMapWhenLoading" });
-                                return;
-                            }
-                            const map = system.resetMap();
-                            lib.PlayerUtils.broadcast(`即将生成地图 ${map.description.name}§7（随机生成）`);
-                        }
-                },
-                { type: "label" as const, text: "§7在已启用的地图中随机生成一张地图。" },
+            const form = new lib.CustomForm(player, "无效队伍设置", "modal");
+            form
+                .header("无效队伍设置")
+                .label("控制一开始未分配到玩家的队伍如何运行。")
+                .label("§7按下右上角的「x」以返回上一页。")
+                .divider()
+                .toggle(
+                    "无效队伍检测",
+                    v => { invalidTeam().enableTest = v; },
+                    {
+                        default: invalidTeam().enableTest,
+                        tooltip: `启用后，若在开始游戏后队伍未分配到玩家，则淘汰该队伍并设置为无效队伍。当前值：§a${invalidTeam().enableTest}`,
+                    },
+                )
+                .toggle(
+                    "无效队伍生成资源",
+                    v => { invalidTeam().spawnResources = v; },
+                    {
+                        default: invalidTeam().spawnResources,
+                        tooltip: `启用后，若该队伍为无效队伍，是否在该队伍岛屿生成资源。当前值：§a${invalidTeam().spawnResources}`,
+                    },
+                )
+                .toggle(
+                    "无效队伍生成商人",
+                    v => { invalidTeam().spawnTraders = v; },
+                    {
+                        default: invalidTeam().spawnTraders,
+                        tooltip: `启用后，若该队伍为无效队伍，是否在该队伍岛屿生成商人。§c目前未实装功能。§f当前值：§a${invalidTeam().spawnTraders}`,
+                    },
+                )
+                .toggle(
+                    "恢复默认设置",
+                    v => { if (v) settings.gaming.invalidTeam = new BedwarsSettings().gaming.invalidTeam; },
+                    { tooltip: "将上述选项设置为我们预设的默认设置。", default: false },
+                );
+
+            const reason = await form.show();
+
+            if (reason === lib.ScreenClosedReason.ServerClosed) this.backup(system);
+            if (reason !== lib.ScreenClosedReason.UserBusy) back();
+        };
+                /** 地图启用设置
+         * @param player 要显示设置的玩家
+         * @param back 返回上一页的回调
+         */
+        const mapEnabledSettings = async (player: minecraft.Player, back: () => void) => {
+            /** 始终取当前的地图启用设置对象 */
+            const mapEnabled = () => settings.mapEnabled;
+            /** 各模式地图的启用开关描述 */
+            const switches: { key: keyof BedwarsSettings["mapEnabled"]; label: string }[] = [
+                { key: "classicTwoTeamsEnabled", label: "启用经典2队模式地图" },
+                { key: "classicFourTeamsEnabled", label: "启用经典4队模式地图" },
+                { key: "classicEightTeamsEnabled", label: "启用经典8队模式地图" },
+                { key: "experienceTwoTeamsEnabled", label: "启用经验2队模式地图" },
+                { key: "experienceFourTeamsEnabled", label: "启用经验4队模式地图" },
+                { key: "experienceEightTeamsEnabled", label: "启用经验8队模式地图" },
+                { key: "rushTwoTeamsEnabled", label: "启用疾速2队模式地图" },
+                { key: "rushFourTeamsEnabled", label: "启用疾速4队模式地图" },
+                { key: "rushEightTeamsEnabled", label: "启用疾速8队模式地图" },
+                { key: "captureTwoTeamsEnabled", label: "启用夺点2队模式地图" },
             ];
 
-            /** 添加 UI 按钮
-             * @param {data.BedwarsMapData[]} maps 地图列表
-             * @param {string} modeName 模式名称，例如“2 队经典”
-             */
-            const newButton = (maps: data.BedwarsMapData[], modeName: string) => {
-                const mapNames = maps.map((mapData: data.BedwarsMapData) => mapData.description.name);
-                components.push(
+            const form = new lib.CustomForm(player, "地图启用设置", "modal");
+            form
+                .header("地图启用设置")
+                .label("控制系统启用何种模式的地图。")
+                .label("§7按下右上角的「x」以返回上一页。")
+                .divider();
+
+            for (const item of switches) {
+                form.toggle(
+                    item.label,
+                    v => { (settings.mapEnabled as any)[item.key] = v; },
                     {
-                        type: "button" as const,
-                        text: `生成 ${modeName}地图`,
-                        onClick: () => ({ childForm: {
-                                type: "modal",
-                                components: [
-                                    { type: "header" as const, text: `生成 ${modeName}地图`, },
-                                    { type: "label" as const, text: `立刻生成一张 ${modeName}模式的地图。`, },
-                                    { type: "label" as const, text: "§7按下右上角的「x」以返回上一页。", },
-                                    { type: "divider" as const, },
-                                    { type: "dropdown" as const, description: "地图", items: mapNames, default: 0 }
-                                ],
-                                onCancel: {
-                                    openParentForm: true,
-                                },
-                                onSubmit: {
-                                    callback: (result) => {
-                                        // 若处于加载地图阶段，阻止之
-                                        if (system.gameStage == 1) {
-                                            BedwarsSystem.warnPlayer(player, { translate: "message.settings.warning.regenerateMapWhenLoading" });
-                                            return;
-                                        };
-                                        const map = system.resetMap(maps[result[4] as number]);
-                                        lib.PlayerUtils.broadcast(`即将生成地图 ${map.description.name}（${modeName}）`);
-                                    },
-                                },
-                            }, openForm: "childForm" }),
+                        default: settings.mapEnabled[item.key] as boolean,
+                        tooltip: `当前值：§a${settings.mapEnabled[item.key]}`,
                     },
-                    { type: "label" as const, text: `§7在所有 ${modeName}模式的地图中选择一张生成。` },
                 );
+            }
+
+            form.toggle(
+                "恢复默认设置",
+                v => { if (v) settings.mapEnabled = new BedwarsSettings().mapEnabled; },
+                { tooltip: "将上述选项设置为我们预设的默认设置。", default: false },
+            );
+
+            const reason = await form.show();
+
+            if (reason === lib.ScreenClosedReason.ServerClosed) {
+                // 所有模式都被禁用时，提示并回滚为默认启用状态
+                const flags = switches.map(item => settings.mapEnabled[item.key] as boolean);
+                if (flags.every(flag => flag === false)) {
+                    BedwarsSystem.warnPlayer(player, { translate: "message.settings.warning.allModesDisabled" });
+                    settings.mapEnabled = new BedwarsSettings().mapEnabled;
+                    return;
+                }
+                this.backup(system);
+            }
+            if (reason !== lib.ScreenClosedReason.UserBusy) back();
+        };
+                /** 生成地图
+         * @param player 要显示设置的玩家
+         * @param back 返回上一页的回调
+         */
+        const regenerateMapSettings = async (player: minecraft.Player, back: () => void) => {
+            /** 打开指定模式的地图选择页
+             * @param maps 该模式下可用的地图
+             * @param modeName 模式名称，例如“2 队经典”
+             */
+            const openMapPicker = async (maps: data.BedwarsMapData[], modeName: string) => {
+                let selected = 0;
+
+                const picker = new lib.CustomForm(player, `生成 ${modeName}地图`, "modal");
+                picker
+                    .header(`生成 ${modeName}地图`)
+                    .label(`立刻生成一张 ${modeName}模式的地图。`)
+                    .label("§7按下右上角的「x」以返回上一页。")
+                    .divider()
+                    .dropdown(
+                        "地图",
+                        value => { selected = value; },
+                        maps.map((mapData, value) => ({ label: mapData.description.name, value, isDefault: value === 0 })),
+                    );
+
+                const reason = await picker.show();
+                if (reason === lib.ScreenClosedReason.ServerClosed) {
+                    // 若处于加载地图阶段，阻止生成
+                    if (system.gameStage == 1) {
+                        BedwarsSystem.warnPlayer(player, { translate: "message.settings.warning.regenerateMapWhenLoading" });
+                    } else {
+                        const map = system.resetMap(maps[selected]);
+                        lib.PlayerUtils.broadcast({ message: `即将生成地图 ${map.description.name}（${modeName}）` });
+                    }
+                }
+                // 返回生成地图页
+                if (reason !== lib.ScreenClosedReason.UserBusy) regenerateMapSettings(player, back);
+            };
+
+            const form = new lib.CustomForm(player, "生成地图", "action");
+            form
+                .header("生成地图")
+                .label("立刻生成一张确定的、或随机的新地图。")
+                .label("§7按下右上角的「x」以返回上一页。")
+                .divider()
+                .button("随机生成地图", () => {
+                    // 若处于加载地图阶段，阻止生成
+                    if (system.gameStage == 1) {
+                        BedwarsSystem.warnPlayer(player, { translate: "message.settings.warning.regenerateMapWhenLoading" });
+                        return;
+                    }
+                    const map = system.resetMap();
+                    lib.PlayerUtils.broadcast({ message: `即将生成地图 ${map.description.name}§7（随机生成）` });
+                })
+                .label("§7在已启用的地图中随机生成一张地图。");
+
+            /** 为某个模式添加生成按钮
+             * @param maps 该模式下可用的地图
+             * @param modeName 模式名称，例如“2 队经典”
+             */
+            const addModeButton = (maps: data.BedwarsMapData[], modeName: string) => {
+                form
+                    .button(`生成 ${modeName}地图`, () => {
+                        form.close();
+                        openMapPicker(maps, modeName);
+                    })
+                    .label(`§7在所有 ${modeName}模式的地图中选择一张生成。`);
             };
 
             // 当对应模式启用时，添加对应模式的按钮选项
-            if (settings.mapEnabled.classicTwoTeamsEnabled) newButton(BedwarsClassicMap.getMapData(system, "twoTeams"), "2 队经典");
-            if (settings.mapEnabled.classicFourTeamsEnabled) newButton(BedwarsClassicMap.getMapData(system, "fourTeams"), "4 队经典");
-            if (settings.mapEnabled.classicEightTeamsEnabled) newButton(BedwarsClassicMap.getMapData(system, "eightTeams"), "8 队经典");
-            if (settings.mapEnabled.experienceTwoTeamsEnabled) newButton(BedwarsExperienceMap.getMapData(system, "twoTeams"), "2 队经验");
-            if (settings.mapEnabled.experienceFourTeamsEnabled) newButton(BedwarsExperienceMap.getMapData(system, "fourTeams"), "4 队经验");
-            if (settings.mapEnabled.experienceEightTeamsEnabled) newButton(BedwarsExperienceMap.getMapData(system, "eightTeams"), "8 队经验");
-            if (settings.mapEnabled.rushTwoTeamsEnabled) newButton(BedwarsRushMap.getMapData(system, "twoTeams"), "2 队疾速");
-            if (settings.mapEnabled.rushFourTeamsEnabled) newButton(BedwarsRushMap.getMapData(system, "fourTeams"), "4 队疾速");
-            if (settings.mapEnabled.rushEightTeamsEnabled) newButton(BedwarsRushMap.getMapData(system, "eightTeams"), "8 队疾速");
-            if (settings.mapEnabled.captureTwoTeamsEnabled) newButton(BedwarsCaptureMap.getMapData(system, "twoTeams"), "2 队夺点");
+            if (settings.mapEnabled.classicTwoTeamsEnabled) addModeButton(BedwarsClassicMap.getMapData(system, "twoTeams"), "2 队经典");
+            if (settings.mapEnabled.classicFourTeamsEnabled) addModeButton(BedwarsClassicMap.getMapData(system, "fourTeams"), "4 队经典");
+            if (settings.mapEnabled.classicEightTeamsEnabled) addModeButton(BedwarsClassicMap.getMapData(system, "eightTeams"), "8 队经典");
+            if (settings.mapEnabled.experienceTwoTeamsEnabled) addModeButton(BedwarsExperienceMap.getMapData(system, "twoTeams"), "2 队经验");
+            if (settings.mapEnabled.experienceFourTeamsEnabled) addModeButton(BedwarsExperienceMap.getMapData(system, "fourTeams"), "4 队经验");
+            if (settings.mapEnabled.experienceEightTeamsEnabled) addModeButton(BedwarsExperienceMap.getMapData(system, "eightTeams"), "8 队经验");
+            if (settings.mapEnabled.rushTwoTeamsEnabled) addModeButton(BedwarsRushMap.getMapData(system, "twoTeams"), "2 队疾速");
+            if (settings.mapEnabled.rushFourTeamsEnabled) addModeButton(BedwarsRushMap.getMapData(system, "fourTeams"), "4 队疾速");
+            if (settings.mapEnabled.rushEightTeamsEnabled) addModeButton(BedwarsRushMap.getMapData(system, "eightTeams"), "8 队疾速");
+            if (settings.mapEnabled.captureTwoTeamsEnabled) addModeButton(BedwarsCaptureMap.getMapData(system, "twoTeams"), "2 队夺点");
 
-            // 显示 UI
-            lib.UIUtils.createAction(
-player,
-{
-                    type: "action",
-                    parentForm: parentForm,
-                    components: [
-                        { type: "header" as const, text: "生成地图", },
-                        { type: "label" as const, text: "立刻生成一张确定的、或随机的新地图。", },
-                        { type: "label" as const, text: "§7按下右上角的「x」以返回上一页。", },
-                        { type: "divider" as const, },
-                        ...components,
-                    ],
-                    onCancel: {
-                        openParentForm: true,
-                    }
-                },
-);
+            const reason = await form.show();
+            if (reason !== lib.ScreenClosedReason.UserBusy) back();
         };
-
-        /** 杂项设置
-         * @param {minecraft.Player} player
-         * @param {lib.ActionUIData} parentForm
+                /** 杂项设置
+         * @param player 要显示设置的玩家
+         * @param back 返回上一页的回调
          */
-        const miscellaneousSettings = (player: minecraft.Player, parentForm: lib.UIData) => {
-            lib.UIUtils.createModal(
-player,
-{
-                    type: "modal",
-                    parentForm: parentForm,
-                    submitButton: "确认",
-                    components: [
-                        { type: "header" as const, text: "杂项设置" },
-                        { type: "label" as const, text: "控制一些杂项设置。" },
-                        { type: "label" as const, text: "§7按下右上角的「x」以返回上一页。", },
-                        { type: "divider" as const, },
-                        { type: "toggle" as const, description: "破坏原版方块", tipText: `创造模式的管理员玩家能否破坏原版方块。当前值：§a${settings.miscellaneous.adminCanBreakBlocks}`, default: settings.miscellaneous.adminCanBreakBlocks },
-                        { type: "toggle" as const, description: "虚空可扔物品", tipText: `在虚空中掉落的玩家是否允许扔出物品。当前值：§a${settings.miscellaneous.playerCanThrowItemsInVoid}`, default: settings.miscellaneous.playerCanThrowItemsInVoid },
-                        { type: "toggle" as const, description: "备份与恢复设置", tipText: `在每次应用设置时备份，并在地图重新加载或/reload后自动恢复上一次的设置。当前值：§a${settings.miscellaneous.backupAndRecoverSettings}`, default: settings.miscellaneous.backupAndRecoverSettings },
-                        { type: "slider" as const, description: "恢复饥饿值间隔", tipText: `每隔多久尝试恢复一次饥饿值。单位：秒。当前值：§a${settings.miscellaneous.saturationInterval}`, min: 1, max: 10, step: 1, default: settings.miscellaneous.saturationInterval },
-                        { type: "textField" as const, description: "信息板末行信息", tipText: `在右侧信息板的最后一行显示的内容。当前值：§a${settings.miscellaneous.infoboardLastLine}`, placeholderText: "", default: settings.miscellaneous.infoboardLastLine },
-                        { type: "toggle" as const, description: "购买物品通知", tipText: `在购买物品类物品后，是否通知玩家。当前值：§a${settings.miscellaneous.purchaseInformation}`, default: settings.miscellaneous.purchaseInformation },
-                        { type: "toggle" as const, description: "恢复默认设置", tipText: "将上述选项设置为我们预设的默认设置。", default: false, },
-                    ],
-                    onSubmit: {
-                        openParentForm: true,
-                        callback: (values: any[]) => {
-                            // 若启用默认设置，则设置为默认设置
-                            if (values[values.length - 1]) settings.miscellaneous = new BedwarsSettings().miscellaneous;
-                            // 否则，应用这些设置
-                            else {
-                                settings.miscellaneous.adminCanBreakBlocks = values[4];
-                                settings.miscellaneous.playerCanThrowItemsInVoid = values[5];
-                                settings.miscellaneous.backupAndRecoverSettings = values[6];
-                                settings.miscellaneous.saturationInterval = values[7];
-                                settings.miscellaneous.infoboardLastLine = values[8];
-                                settings.miscellaneous.purchaseInformation = values[9];
-                            };
-                            // 如果启用了虚空可扔物品，则添加时间线，否则移除之
-                            if (settings.miscellaneous.playerCanThrowItemsInVoid) system.mode.timelineStopPlayerThrowItemInVoid();
-                            else lib.gameSystem.unsubscribeTimeline("stopPlayerThrowItemInVoid");
-                            // 重新添加一次回复饥饿值时间线
-                            lib.gameSystem.unsubscribeTimeline("general");
-                            system.mode.functionGeneral();
-                            // 备份设置
-                            this.backup(system);
-                        },
-                    },
-                    onCancel: {
-                        openParentForm: true,
-                    }
-                },
-);
-        };
+        const miscellaneousSettings = async (player: minecraft.Player, back: () => void) => {
+            /** 始终取当前的杂项设置对象 */
+            const misc = () => settings.miscellaneous;
 
+            const form = new lib.CustomForm(player, "杂项设置", "modal");
+            form
+                .header("杂项设置")
+                .label("控制一些杂项设置。")
+                .label("§7按下右上角的「x」以返回上一页。")
+                .divider()
+                .toggle(
+                    "破坏原版方块",
+                    v => { misc().adminCanBreakBlocks = v; },
+                    { default: misc().adminCanBreakBlocks, tooltip: `创造模式的管理员玩家能否破坏原版方块。当前值：§a${misc().adminCanBreakBlocks}` },
+                )
+                .toggle(
+                    "虚空可扔物品",
+                    v => { misc().playerCanThrowItemsInVoid = v; },
+                    { default: misc().playerCanThrowItemsInVoid, tooltip: `在虚空中掉落的玩家是否允许扔出物品。当前值：§a${misc().playerCanThrowItemsInVoid}` },
+                )
+                .toggle(
+                    "备份与恢复设置",
+                    v => { misc().backupAndRecoverSettings = v; },
+                    { default: misc().backupAndRecoverSettings, tooltip: `在每次应用设置时备份，并在地图重新加载或/reload后自动恢复上一次的设置。当前值：§a${misc().backupAndRecoverSettings}` },
+                )
+                .slider(
+                    "恢复饥饿值间隔",
+                    v => { misc().saturationInterval = v; },
+                    1, 10,
+                    { step: 1, default: misc().saturationInterval, tooltip: `每隔多久尝试恢复一次饥饿值。单位：秒。当前值：§a${misc().saturationInterval}` },
+                )
+                .textField(
+                    "信息板末行信息",
+                    v => { misc().infoboardLastLine = v; },
+                    { default: misc().infoboardLastLine, tooltip: `在右侧信息板的最后一行显示的内容。当前值：§a${misc().infoboardLastLine}` },
+                )
+                .toggle(
+                    "购买物品通知",
+                    v => { misc().purchaseInformation = v; },
+                    { default: misc().purchaseInformation, tooltip: `在购买物品类物品后，是否通知玩家。当前值：§a${misc().purchaseInformation}` },
+                )
+                .toggle(
+                    "恢复默认设置",
+                    v => { if (v) settings.miscellaneous = new BedwarsSettings().miscellaneous; },
+                    { tooltip: "将上述选项设置为我们预设的默认设置。", default: false },
+                );
+
+            const reason = await form.show();
+
+            if (reason === lib.ScreenClosedReason.ServerClosed) {
+                // 根据虚空可扔物品开关，注册或移除对应时间线
+                if (settings.miscellaneous.playerCanThrowItemsInVoid) system.mode.timelineStopPlayerThrowItemInVoid();
+                else lib.gameSystem.unsubscribeTimeline("stopPlayerThrowItemInVoid");
+                // 饥饿值间隔变化后重建通用时间线
+                lib.gameSystem.unsubscribeTimeline("general");
+                system.mode.functionGeneral();
+                this.backup(system);
+            }
+            if (reason !== lib.ScreenClosedReason.UserBusy) back();
+        };
         /** 开发者设置
-         * @param {minecraft.Player} player
-         * @param {lib.ActionUIData} parentForm
+         * @param player 要显示设置的玩家
+         * @param back 返回上一页的回调
          */
-        const developerSettings = (player: minecraft.Player, parentForm: lib.UIData) => {
-            lib.UIUtils.createModal(
-player,
-{
-                    type: "modal",
-                    parentForm: parentForm,
-                    submitButton: "确认",
-                    components: [
-                        { type: "header" as const, text: "开发者设置" },
-                        { type: "label" as const, text: "快速设置一些开发者内容。当心！它们可能会很危险！" },
-                        { type: "label" as const, text: "§7按下右上角的「x」以返回上一页。", },
-                        { type: "divider" as const, },
-                        { type: "toggle" as const, description: "开启调试模式", tipText: `启用调试模式，这将包括：单人模式、最快的地图清除和加载速度、关闭无效队伍检测等。§c如果你不清楚这在做什么，请勿开启！§f当前值：§a${settings.developer.debugMode}`, default: settings.developer.debugMode },
-                    ],
-                    onSubmit: {
-                        openParentForm: true,
-                        callback: (values: any[]) => {
-                            settings.developer.debugMode = values[4];
-                            if (values[4] === true) {
-                                settings.beforeGaming.waiting.minPlayerCount = 1;
-                                settings.beforeGaming.reload.clearSpeed = 6;
-                                settings.beforeGaming.reload.loadSpeed = 6;
-                                settings.gaming.invalidTeam.enableTest = false;
-                                settings.beforeGaming.waiting.gameStartWaitingTime = 0;
-                            }
-                            // 若当前正在清除地图中，重新注册时间线
-                            if (system.gameStage == 0) {
-                                lib.gameSystem.unsubscribeTimeline("clearMap");
-                                system.mode.timelineClearMap();
-                            }
-                            // 备份设置
-                            this.backup(system);
-                        },
+        const developerSettings = async (player: minecraft.Player, back: () => void) => {
+            const form = new lib.CustomForm(player, "开发者设置", "modal");
+            form
+                .header("开发者设置")
+                .label("快速设置一些开发者内容。当心！它们可能会很危险！")
+                .label("§7按下右上角的「x」以返回上一页。")
+                .divider()
+                .toggle(
+                    "开启调试模式",
+                    v => { settings.developer.debugMode = v; },
+                    {
+                        default: settings.developer.debugMode,
+                        tooltip: `启用调试模式，这将包括：单人模式、最快的地图清除和加载速度、关闭无效队伍检测等。§c如果你不清楚这在做什么，请勿开启！§f当前值：§a${settings.developer.debugMode}`,
                     },
-                    onCancel: {
-                        openParentForm: true,
-                    }
-                },
-);
+                );
+
+            const reason = await form.show();
+
+            if (reason === lib.ScreenClosedReason.ServerClosed) {
+                // 开启调试模式时，一并放宽各项限制
+                if (settings.developer.debugMode === true) {
+                    settings.beforeGaming.waiting.minPlayerCount = 1;
+                    settings.beforeGaming.reload.clearSpeed = 6;
+                    settings.beforeGaming.reload.loadSpeed = 6;
+                    settings.gaming.invalidTeam.enableTest = false;
+                    settings.beforeGaming.waiting.gameStartWaitingTime = 0;
+                }
+                // 若当前正在清除地图中，重新注册时间线
+                if (system.gameStage == 0) {
+                    lib.gameSystem.unsubscribeTimeline("clearMap");
+                    system.mode.timelineClearMap();
+                }
+                this.backup(system);
+            }
+            if (reason !== lib.ScreenClosedReason.UserBusy) back();
         };
 
-        lib.UIUtils.createAction(
-player,
-{
-                type: "action",
-                components: [
-                    { type: "header" as const, text: "系统设置", },
-                    { type: "label" as const, text: "欢迎来到设置！你可以在这里设置这个附加包的方方面面，例如立刻生成一张特定地图、更改资源生成上限等。来试试吧！>wO", },
-                    { type: "label" as const, text: "§7· 更改完成后，请点击窗口下面的「确认」按钮，按右上角的「x」会使您返回上一页而不作任何更改。", },
-                    { type: "label" as const, text: "§7· 如果您需要调整回默认设置，您可以打开默认设置的开关，然后确认。", },
-                    { type: "label" as const, text: "§7· 设置物品仅限管理员可获取。请确保将您信任的玩家设置为管理员。", },
-                    { type: "divider" as const, },
-                    { // 游戏前设置
-                        type: "button" as const,
-                        text: "游戏前设置...",
-                        icon: "textures/items/clock_item",
-                        onClick: () => ({ childForm: {
-                                type: "action",
-                                components: [
-                                    { type: "header" as const, text: "游戏前设置", },
-                                    { type: "label" as const, text: "控制游戏开始前的运行逻辑。", },
-                                    { type: "label" as const, text: "§7按下右上角的「x」以返回上一页。", },
-                                    { type: "divider" as const, },
-                                    { type: "button" as const, text: "地图重置设置...", icon: "textures/ui/world_glyph_color", onClick: (selection?: any, thisForm?: any) => reloadSettings(player, thisForm), },
-                                    { type: "label" as const, text: "§7控制地图的清空速度和加载速度。", },
-                                    { type: "button" as const, text: "等待设置...", icon: "textures/items/clock_item", onClick: (selection?: any, thisForm?: any) => waitingSettings(player, thisForm), },
-                                    { type: "label" as const, text: "§7控制游戏允许的最小人数、最大人数和等待所需的时间。", },
-                                    { type: "button" as const, text: "组队设置...", icon: "textures/ui/multiplayer_glyph_color", onClick: (selection?: any, thisForm?: any) => assignTeamSettings(player, thisForm) },
-                                    { type: "label" as const, text: "§7控制开始游戏时系统如何组队，以及是否允许玩家自己选择队伍。", },
-                                ],
-                                onCancel: () => ({ openForm: "parentForm" })
-                            }, openForm: "childForm" }) },
-                    { type: "label" as const, text: "§7控制游戏开始前的运行逻辑，包括地图重置、等待、组队设置。", },
-                    { // 游戏内设置
-                        type: "button" as const,
-                        text: "游戏内设置...",
-                        icon: "textures/items/bed_red",
-                        onClick: () => ({ childForm: {
-                                type: "action",
-                                components: [
-                                    { type: "header" as const, text: "游戏内设置", },
-                                    { type: "label" as const, text: "控制游戏开始后的运行逻辑。", },
-                                    { type: "label" as const, text: "§7按下右上角的「x」以返回上一页。", },
-                                    { type: "divider" as const, },
-                                    { type: "button" as const, text: "资源设置...", icon: "textures/items/iron_ingot", onClick: (selection?: any, thisForm?: any) => resourceSettings(player, thisForm) },
-                                    { type: "label" as const, text: "§7控制各类资源在游戏内的表现。" },
-                                    { type: "button" as const, text: "重生时间设置...", icon: "textures/items/clock_item", onClick: (selection?: any, thisForm?: any) => respawnTimeSettings(player, thisForm) },
-                                    { type: "label" as const, text: "§7控制普通玩家和重新进入游戏的玩家的重生时间。" },
-                                    { type: "button" as const, text: "击杀样式设置...", icon: "textures/items/iron_sword", onClick: (selection?: any, thisForm?: any) => killStyleSettings(player, thisForm) },
-                                    { type: "label" as const, text: "§7控制玩家在击杀玩家和破坏床后的设置。" },
-                                    { type: "button" as const, text: "无效队伍设置...", icon: "textures/blocks/barrier", onClick: (selection?: any, thisForm?: any) => invalidTeamSettings(player, thisForm) },
-                                    { type: "label" as const, text: "§7控制一开始未分配到玩家的队伍如何运行。" },
-                                    { type: "button" as const, text: "旁观模式设置...", icon: "textures/items/ender_eye", onClick: (selection?: any, thisForm?: any) => spectatorModeSettings(player, thisForm) },
-                                    { type: "label" as const, text: "§7控制开始游戏前是否允许玩家选择主动观战。", },
-                                ],
-                                onCancel: () => ({ openForm: "parentForm" })
-                            }, openForm: "childForm" }) },
-                    { type: "label" as const, text: "§7控制游戏开始后的运行逻辑，包括资源生成、资源生成间隔、重生时间、击杀样式、无效队伍相关设置。", },
-                    { // 地图启用设置
-                        type: "button" as const,
-                        text: "地图启用设置...",
-                        icon: "textures/items/map_filled",
-                        onClick: (selection?: any, thisForm?: any) => mapEnabledSettings(player, thisForm)
-                    },
-                    { type: "label" as const, text: "§7控制系统启用何种模式的地图。", },
-                    { // 生成地图
-                        type: "button" as const,
-                        text: "生成地图",
-                        icon: "textures/items/map_empty",
-                        onClick: (selection?: any, thisForm?: any) => regenerateMapSettings(player, thisForm),
-                    },
-                    { type: "label" as const, text: "§7立刻生成一张确定的、或随机的新地图。", },
-                    { // 杂项设置
-                        type: "button" as const,
-                        text: "杂项设置...",
-                        icon: "textures/items/diamond_pickaxe",
-                        onClick: (selection?: any, thisForm?: any) => miscellaneousSettings(player, thisForm),
-                    },
-                    { type: "label" as const, text: "§7控制一些杂项设置。", },
-                    { // 关于
-                        type: "button" as const, text: "关于...", icon: "textures/items/spyglass",
-                        onClick: () => ({ childForm: {
-                                type: "action",
-                                components: [
-                                    { type: "header" as const, text: "关于", },
-                                    { type: "label" as const, text: "§7按下右上角的「x」以返回上一页。", },
-                                    { type: "divider" },
-                                    { type: "label" as const, text: "§l作者" },
-                                    { type: "label" as const, text: "一只卑微的量筒" },
-                                    { type: "divider" },
-                                    { type: "label" as const, text: "§l出品" },
-                                    { type: "label" as const, text: "极筑工坊" },
-                                    { type: "divider" },
-                                    { type: "label" as const, text: "§l版本" },
-                                    { type: "label" as const, text: `${system.version}` },
-                                    { type: "divider" },
-                                    { type: "label" as const, text: "§l测试员（1.0版本）" },
-                                    { type: "label" as const, text: "巴豆、星辰、龙龙、烟雨、小飞侠、文雨、火卫三、鸽子、月、硫化银、鱼周、白洲梓、lanos、Dull、小意、辉金、十三酱、小面包、鱼、虾皮、小鼠、蒙德人、祉语、帕、吴鸡哥、星空、基岩、沫尘、创哲宇、牢土、玖、小鸟、书豪、擺给、千里、han、条形马、laolu、墨、怡柔、star、闲鱼" },
-                                    { type: "divider" },
-                                    { type: "label" as const, text: "§l测试员（1.1版本）" },
-                                    { type: "label" as const, text: "巴豆、硫化银、文雨、小飞侠、鸽子、绿叶、橘子、火卫三、祉语、南瓜汁、小鼠、lanos、比翼鸟、蒙德人、星辰、抖抖抖、烟雨、龙龙、Panda、十三酱、帕、塞拉、海王星、鱼周、基岩、xsg、Cuzy、千里、墨" },
-                                    { type: "divider" },
-                                    { type: "label" as const, text: `§l特别鸣谢` },
-                                    { type: "label" as const, text: `祉语（感谢提供服务器！）` },
-                                    { type: "label" as const, text: `辉金（为我们提供了远古的测试素材！）` },
-                                    { type: "label" as const, text: `还有正在玩游戏的你 —— ${player.name}，感谢你的游玩！` },
-                                ],
-                                onCancel: () => ({ openForm: "parentForm" }),
-                            }, openForm: "childForm" })
-                    },
-                    { type: "label" as const, text: "§7查看关于我们的信息。", },
-                    { // 更新日志
-                        type: "button" as const, text: "更新日志...", icon: "textures/items/book_writable",
-                        onClick: () => ({ childForm: {
-                                type: "action",
-                                components: [
-                                    { type: "header" as const, text: "更新日志" },
-                                    { type: "label" as const, text: "查看本附加包的更新内容。" },
-                                    { type: "label" as const, text: "§7按下右上角的「x」以返回上一页。", },
-                                    { type: "divider" },
-                                    { // 1.0 版本
-                                        type: "button" as const, text: "1.0版本",
-                                        onClick: () => ({ childForm: {
-                                                type: "action",
-                                                components: [
-                                                    { type: "header" as const, text: "1.0版本更新日志" },
-                                                    { type: "label" as const, text: "§b关于本更新的更多信息，请访问 https://docs.nekoawa.com/docs/resources/bedwars/update_log/1_0 了解更多！" },
-                                                    { type: "divider" },
-                                                    ...data.updateLog.version1_0.map(text => ({ type: "label" as const, text: text })),
-                                                ],
-                                                onCancel: {
-                                                    openParentForm: true,
-                                                }
-                                            }, openForm: "childForm" })
-                                    },
-                                    { // 1.1 版本
-                                        type: "button" as const, text: "1.1版本",
-                                        onClick: () => ({ childForm: {
-                                                type: "action",
-                                                components: [
-                                                    { type: "header" as const, text: "1.1版本更新日志" },
-                                                    { type: "label" as const, text: "§b关于本更新的更多信息，请访问 https://docs.nekoawa.com/docs/resources/bedwars/update_log/1_1 了解更多！" },
-                                                    { type: "divider" },
-                                                    ...data.updateLog.version1_1.map(text => ({ type: "label" as const, text: text })),
-                                                ],
-                                                onCancel: {
-                                                    openParentForm: true,
-                                                }
-                                            }, openForm: "childForm" })
-                                    },
-                                    { // 最新测试版
-                                        type: "button" as const, text: `§c${system.version}（最新测试版）`, visible: !system.isReleaseVersion,
-                                        onClick: () => ({ childForm: {
-                                                type: "action",
-                                                components: [
-                                                    { type: "header" as const, text: `${system.version}（最新测试版）更新日志` },
-                                                    { type: "divider" },
-                                                    ...data.updateLog.versionTest.map(text => ({ type: "label" as const, text: text })),
-                                                ],
-                                                onCancel: {
-                                                    openParentForm: true,
-                                                }
-                                            }, openForm: "childForm" })
-                                    }
-                                ],
-                                onCancel: () => ({ openForm: "parentForm" }),
-                            }, openForm: "childForm" }) },
-                    { // 开发者设置
-                        type: "button" as const,
-                        text: "开发者设置...",
-                        icon: "textures/items/map_settings",
-                        visible: !system.isReleaseVersion,
-                        onClick: (selection?: any, thisForm?: any) => developerSettings(player, thisForm)
-                    },
-                    { type: "label" as const, text: "§7快速设置一些开发者内容。当心！它们可能会很危险！", visible: !system.isReleaseVersion },
-                ],
-            },
-);
+        /** 关于页面
+         * @param player 要显示的玩家
+         * @param back 返回上一页的回调
+         */
+        const aboutPage = async (player: minecraft.Player, back: () => void) => {
+            const form = new lib.CustomForm(player, "关于", "action");
+            form
+                .header("关于")
+                .label("§7按下右上角的「x」以返回上一页。")
+                .divider()
+                .label("§l作者")
+                .label("一只卑微的量筒")
+                .divider()
+                .label("§l出品")
+                .label("极筑工坊")
+                .divider()
+                .label("§l版本")
+                .label(`${system.version}`)
+                .divider()
+                .label("§l测试员（1.0版本）")
+                .label("巴豆、星辰、龙龙、烟雨、小飞侠、文雨、火卫三、鸽子、月、硫化银、鱼周、白洲梓、lanos、Dull、小意、辉金、十三酱、小面包、鱼、虾皮、小鼠、蒙德人、祉语、帕、吴鸡哥、星空、基岩、沫尘、创哲宇、牢土、玖、小鸟、书豪、擺给、千里、han、条形马、laolu、墨、怡柔、star、闲鱼")
+                .divider()
+                .label("§l测试员（1.1版本）")
+                .label("巴豆、硫化银、文雨、小飞侠、鸽子、绿叶、橘子、火卫三、祉语、南瓜汁、小鼠、lanos、比翼鸟、蒙德人、星辰、抖抖抖、烟雨、龙龙、Panda、十三酱、帕、塞拉、海王星、鱼周、基岩、xsg、Cuzy、千里、墨")
+                .divider()
+                .label("§l特别鸣谢")
+                .label("祉语（感谢提供服务器！）")
+                .label("辉金（为我们提供了远古的测试素材！）")
+                .label(`还有正在玩游戏的你 —— ${player.name}，感谢你的游玩！`);
+
+            const reason = await form.show();
+            if (reason !== lib.ScreenClosedReason.UserBusy) back();
+        };
+
+        /** 更新日志页面
+         * @param player 要显示的玩家
+         * @param back 返回上一页的回调
+         */
+        const updateLogPage = async (player: minecraft.Player, back: () => void) => {
+            /** 显示某个版本的更新日志
+             * @param title 页面标题
+             * @param entries 该版本的日志条目
+             */
+            const showVersion = (title: string, entries: string[]) => {
+                const page = new lib.CustomForm(player, title, "action");
+                page.header(title).label("§7按下右上角的「x」以返回上一页。").divider();
+                entries.forEach(text => page.label(text));
+                page.show().then(reason => {
+                    if (reason !== lib.ScreenClosedReason.UserBusy) updateLogPage(player, back);
+                });
+            };
+
+            const form = new lib.CustomForm(player, "更新日志", "action");
+            form
+                .header("更新日志")
+                .label("查看本附加包的更新内容。")
+                .label("§7按下右上角的「x」以返回上一页。")
+                .divider()
+                .button("1.0版本", () => {
+                    form.close();
+                    showVersion("1.0版本更新日志", data.updateLog.version1_0);
+                })
+                .button("1.1版本", () => {
+                    form.close();
+                    showVersion("1.1版本更新日志", data.updateLog.version1_1);
+                })
+                .button(`§c${system.version}（最新测试版）`, () => {
+                    form.close();
+                    showVersion(`${system.version}（最新测试版）更新日志`, data.updateLog.versionTest);
+                }, { visible: !system.isReleaseVersion });
+
+            const reason = await form.show();
+            if (reason !== lib.ScreenClosedReason.UserBusy) back();
+        };
+
+        /** 游戏前设置菜单
+         * @param player 要显示的玩家
+         * @param back 返回上一页的回调
+         */
+        const beforeGamingMenu = async (player: minecraft.Player, back: () => void) => {
+            const form = new lib.CustomForm(player, "游戏前设置", "action");
+            form
+                .header("游戏前设置")
+                .label("控制游戏开始前的运行逻辑。")
+                .label("§7按下右上角的「x」以返回上一页。")
+                .divider()
+                .button("地图重置设置...", () => {
+                    form.close();
+                    reloadSettings(player, () => beforeGamingMenu(player, back));
+                }, { imageDetails: { imageSrc: "textures/ui/world_glyph_color" } })
+                .label("§7控制地图的清空速度和加载速度。")
+                .button("等待设置...", () => {
+                    form.close();
+                    waitingSettings(player, () => beforeGamingMenu(player, back));
+                }, { imageDetails: { imageSrc: "textures/items/clock_item" } })
+                .label("§7控制游戏允许的最小人数、最大人数和等待所需的时间。")
+                .button("组队设置...", () => {
+                    form.close();
+                    assignTeamSettings(player, () => beforeGamingMenu(player, back));
+                }, { imageDetails: { imageSrc: "textures/ui/multiplayer_glyph_color" } })
+                .label("§7控制开始游戏时系统如何组队，以及是否允许玩家自己选择队伍。");
+
+            const reason = await form.show();
+            if (reason !== lib.ScreenClosedReason.UserBusy) back();
+        };
+
+        /** 游戏内设置菜单
+         * @param player 要显示的玩家
+         * @param back 返回上一页的回调
+         */
+        const gamingMenu = async (player: minecraft.Player, back: () => void) => {
+            const form = new lib.CustomForm(player, "游戏内设置", "action");
+            form
+                .header("游戏内设置")
+                .label("控制游戏开始后的运行逻辑。")
+                .label("§7按下右上角的「x」以返回上一页。")
+                .divider()
+                .button("资源设置...", () => {
+                    form.close();
+                    resourceSettings(player, () => gamingMenu(player, back));
+                }, { imageDetails: { imageSrc: "textures/items/iron_ingot" } })
+                .label("§7控制各类资源在游戏内的表现。")
+                .button("重生时间设置...", () => {
+                    form.close();
+                    respawnTimeSettings(player, () => gamingMenu(player, back));
+                }, { imageDetails: { imageSrc: "textures/items/clock_item" } })
+                .label("§7控制普通玩家和重新进入游戏的玩家的重生时间。")
+                .button("击杀样式设置...", () => {
+                    form.close();
+                    killStyleSettings(player, () => gamingMenu(player, back));
+                }, { imageDetails: { imageSrc: "textures/items/iron_sword" } })
+                .label("§7控制玩家在击杀玩家和破坏床后的设置。")
+                .button("无效队伍设置...", () => {
+                    form.close();
+                    invalidTeamSettings(player, () => gamingMenu(player, back));
+                }, { imageDetails: { imageSrc: "textures/blocks/barrier" } })
+                .label("§7控制一开始未分配到玩家的队伍如何运行。")
+                .button("旁观模式设置...", () => {
+                    form.close();
+                    spectatorModeSettings(player, () => gamingMenu(player, back));
+                }, { imageDetails: { imageSrc: "textures/items/ender_eye" } })
+                .label("§7控制开始游戏前是否允许玩家选择主动观战。");
+
+            const reason = await form.show();
+            if (reason !== lib.ScreenClosedReason.UserBusy) back();
+        };
+
+        /** 系统设置主菜单
+         * @param player 要显示的玩家
+         */
+        const mainSettingsMenu = async (player: minecraft.Player) => {
+            /** 重新打开主菜单，供子页面返回时调用 */
+            const reopen = () => { mainSettingsMenu(player); };
+
+            const form = new lib.CustomForm(player, "系统设置", "action");
+            form
+                .header("系统设置")
+                .label("欢迎来到设置！你可以在这里设置这个附加包的方方面面，例如立刻生成一张特定地图、更改资源生成上限等。来试试吧！>wO")
+                .label("§7· 更改完成后，请点击窗口下面的「确认」按钮，按右上角的「x」会使您返回上一页而不作任何更改。")
+                .label("§7· 如果您需要调整回默认设置，您可以打开默认设置的开关，然后确认。")
+                .label("§7· 设置物品仅限管理员可获取。请确保将您信任的玩家设置为管理员。")
+                .divider()
+                .button("游戏前设置...", () => {
+                    form.close();
+                    beforeGamingMenu(player, reopen);
+                }, { imageDetails: { imageSrc: "textures/items/clock_item" } })
+                .label("§7控制游戏开始前的运行逻辑，包括地图重置、等待、组队设置。")
+                .button("游戏内设置...", () => {
+                    form.close();
+                    gamingMenu(player, reopen);
+                }, { imageDetails: { imageSrc: "textures/items/bed_red" } })
+                .label("§7控制游戏开始后的运行逻辑，包括资源生成、资源生成间隔、重生时间、击杀样式、无效队伍相关设置。")
+                .button("地图启用设置...", () => {
+                    form.close();
+                    mapEnabledSettings(player, reopen);
+                }, { imageDetails: { imageSrc: "textures/items/map_filled" } })
+                .label("§7控制系统启用何种模式的地图。")
+                .button("生成地图", () => {
+                    form.close();
+                    regenerateMapSettings(player, reopen);
+                }, { imageDetails: { imageSrc: "textures/items/map_empty" } })
+                .label("§7立刻生成一张确定的、或随机的新地图。")
+                .button("杂项设置...", () => {
+                    form.close();
+                    miscellaneousSettings(player, reopen);
+                }, { imageDetails: { imageSrc: "textures/items/diamond_pickaxe" } })
+                .label("§7控制一些杂项设置。")
+                .button("关于...", () => {
+                    form.close();
+                    aboutPage(player, reopen);
+                }, { imageDetails: { imageSrc: "textures/items/spyglass" } })
+                .label("§7查看关于我们的信息。")
+                .button("更新日志...", () => {
+                    form.close();
+                    updateLogPage(player, reopen);
+                }, { imageDetails: { imageSrc: "textures/items/book_writable" } })
+                .button("开发者设置...", () => {
+                    form.close();
+                    developerSettings(player, reopen);
+                }, { imageDetails: { imageSrc: "textures/items/map_settings" }, visible: !system.isReleaseVersion })
+                .label("§7快速设置一些开发者内容。当心！它们可能会很危险！", { visible: !system.isReleaseVersion });
+
+            await form.show();
+        };
+
+        mainSettingsMenu(player);
 
     };
 
-    /** 对玩家显示击杀样式设置 UI
-     * @param {minecraft.Player} player 
+        /** 对玩家显示击杀样式设置 UI
+     * @param player 要显示界面的玩家
      */
     static showKillStyleSettingsUI(player: minecraft.Player) {
 
@@ -1519,74 +1534,63 @@ player,
         const killStyles = Object.values(data.killStyle);
         const killStyleNames = killStyles.map(k => k.name);
 
-        /** 预览页面
-         * @param {minecraft.Player} player 
-         * @param {lib.ModalUIData} parentForm 
-         * @param {number} selection 
+        /** 显示指定击杀样式的效果预览页
+         * @param selection 击杀样式在列表中的序号
          */
-        const previewPage = (player: minecraft.Player, parentForm: lib.UIData, selection: number) => {
+        const previewPage = async (selection: number) => {
             const killStyleId = killStyles[selection].id;
             const killStyleName = killStyles[selection].name;
-            lib.UIUtils.createAction(
-player,
-{
-                    type: "action",
-                    parentForm: parentForm,
-                    components: [
-                        { type: "header" as const, text: `${killStyleName} 效果预览` },
-                        { type: "divider" },
-                        { type: "label" as const, text: { translate: `message.kill.beKilled.${killStyleId}`, with: ["§c玩家", `§9${player.name}`] }, },
-                        { type: "label" as const, text: { translate: `message.kill.beKilledVoid.${killStyleId}`, with: ["§c玩家", `§9${player.name}`] }, },
-                        { type: "label" as const, text: { translate: `message.kill.beShot.${killStyleId}`, with: ["§c玩家", `§9${player.name}`] }, },
-                        { type: "label" as const, text: { translate: `message.kill.beKilledFall.${killStyleId}`, with: ["§c玩家", `§9${player.name}`] }, },
-                        { type: "label" as const, text: { translate: `message.kill.beKilledGolem.${killStyleId}`, with: ["§c玩家", `§9${player.name}`] }, },
-                        { type: "label" as const, text: { translate: `message.bedDestroyed.${killStyleId}`, with: ["§c红队", `§9${player.name}`] }, },
-                        { // 确认
-                            type: "button" as const,
-                            text: "确认",
-                            icon: "textures/ui/confirm",
-                            onClick: () => {
-                                    BedwarsSystem.informPlayer(player, { translate: "message.killStyle.success", with: [killStyleName] })
-                                    lib.ScoreboardUtils.player.set("killStyle", player, selection);
-                                }
-                        },
-                        { // 取消
-                            type: "button" as const,
-                            text: "取消",
-                            icon: "textures/ui/cancel",
-                            onClick: () => ({ openForm: "parentForm" })
-                        },
+            /** 玩家是否点击了「确认」；否则视为取消并返回选择页 */
+            let confirmed = false;
 
-                    ],
-                    onCancel: () => ({ openForm: "parentForm" }),
-                },
-)
+            const form = new lib.CustomForm(player, `${killStyleName} 效果预览`, "action");
+            form
+                .header(`${killStyleName} 效果预览`)
+                .divider()
+                .label({ translate: `message.kill.beKilled.${killStyleId}`, with: ["§c玩家", `§9${player.name}`] })
+                .label({ translate: `message.kill.beKilledVoid.${killStyleId}`, with: ["§c玩家", `§9${player.name}`] })
+                .label({ translate: `message.kill.beShot.${killStyleId}`, with: ["§c玩家", `§9${player.name}`] })
+                .label({ translate: `message.kill.beKilledFall.${killStyleId}`, with: ["§c玩家", `§9${player.name}`] })
+                .label({ translate: `message.kill.beKilledGolem.${killStyleId}`, with: ["§c玩家", `§9${player.name}`] })
+                .label({ translate: `message.bedDestroyed.${killStyleId}`, with: ["§c红队", `§9${player.name}`] })
+                .button("确认", () => {
+                    confirmed = true;
+                    BedwarsSystem.informPlayer(player, { translate: "message.killStyle.success", with: [killStyleName] });
+                    lib.ScoreboardUtils.player.set("killStyle", player, selection);
+                }, { imageDetails: { imageSrc: "textures/ui/confirm" } })
+                .button("取消", () => {
+                    form.close();
+                    BedwarsSettings.showKillStyleSettingsUI(player);
+                }, { imageDetails: { imageSrc: "textures/ui/cancel" } });
+
+            const reason = await form.show();
+            // 未确认即关闭时，回到样式选择页
+            if (!confirmed && reason !== lib.ScreenClosedReason.UserBusy) BedwarsSettings.showKillStyleSettingsUI(player);
         };
 
-        lib.UIUtils.createModal(
-player,
-{
-                type: "modal",
-                submitButton: "确定",
-                components: [
-                    { type: "header" as const, text: "击杀样式设置" },
-                    { type: "label" as const, text: "当你击杀玩家或破坏床时，都会显示一条独特的击杀信息！" },
-                    { type: "label" as const, text: "选择完之后点击「确定」，可以预览这些击杀信息。" },
-                    { type: "label" as const, text: `当前使用的样式：§a${killStyles[lib.ScoreboardUtils.player.getOrSetDefault("killStyle", player, 0)].name}` },
-                    { type: "divider" },
-                    { type: "dropdown" as const, description: "击杀样式", items: killStyleNames, default: 0 },
-                ],
-                onSubmit: {
-                    callback: (values: any[], thisForm) => previewPage(player, thisForm, values[5]),
-                }
-            },
-);
+        const form = new lib.CustomForm(player, "击杀样式设置", "modal");
+        let selected = 0;
+
+        form
+            .header("击杀样式设置")
+            .label("当你击杀玩家或破坏床时，都会显示一条独特的击杀信息！")
+            .label("选择完之后点击「确定」，可以预览这些击杀信息。")
+            .label(`当前使用的样式：§a${killStyles[lib.ScoreboardUtils.player.getOrSetDefault("killStyle", player, 0)].name}`)
+            .divider()
+            .dropdown(
+                "击杀样式",
+                value => { selected = value; },
+                killStyleNames.map((label, value) => ({ label, value, isDefault: value === 0 })),
+            );
+
+        form.show().then(reason => {
+            if (reason === lib.ScreenClosedReason.ServerClosed) previewPage(selected);
+        });
 
     };
-
-    /** 对玩家显示旁观模式设置 UI
-     * @param {minecraft.Player} player 
-     * @param {BedwarsSystem} system 
+        /** 对玩家显示旁观模式设置 UI
+     * @param player 要显示界面的玩家
+     * @param system 起床战争系统
      */
     static showSpectatorModeSettingsUI(player: minecraft.Player, system: BedwarsSystem) {
 
@@ -1612,10 +1616,10 @@ player,
         const currentModeTagId: "spectatorMode:none"|"spectatorMode:nextGame"|"spectatorMode:always" = player.getTags().find((tag: string) => tag.includes("spectatorMode:")) ?? "spectatorMode:none";
         const currentModeData = modeData[currentModeTagId];
 
-        // 结果处理
-
-        /** @param { 0 | 1 | 2 } result 0：不旁观，1：仅下局旁观，2：之后的所有游戏都旁观 */
-        const resolve = (result: any) => {
+        /** 处理玩家的选择结果
+         * @param result 0：不旁观，1：仅下局旁观，2：之后的所有游戏都旁观
+         */
+        const resolve = (result: 0 | 1 | 2 | number) => {
             // 移除所有标签
             Object.keys(modeData).forEach(tagId => player.removeTag(tagId));
             // 按照玩家的选择添加新标签
@@ -1627,27 +1631,26 @@ player,
         };
 
         // 对玩家显示 UI
-        lib.UIUtils.createModal(
-player,
-{
-                type: "modal",
-                submitButton: "确定",
-                components: [
-                    { type: "header" as const, text: "旁观模式设置" },
-                    { type: "label" as const, text: `选择之后的游戏是否主动观战，选择的结果会对所有玩家公告。` },
-                    { type: "label" as const, text: `在选择了主动观战后，你将不能自主选队，当前已有的选队信息也将移除。` },
-                    { type: "label" as const, text: `当前使用的设置：§a${currentModeData.name}` },
-                    { type: "divider" },
-                    { type: "dropdown" as const, description: "旁观模式", items: Object.values(modeData).map(data => data.name), default: currentModeData.id },
-                ],
-                onSubmit: {
-                    callback: (values: any[]) => resolve(values[5]),
-                }
-            },
-);
+        const form = new lib.CustomForm(player, "旁观模式设置", "modal");
+        let selected = currentModeData.id;
+
+        form
+            .header("旁观模式设置")
+            .label("选择之后的游戏是否主动观战，选择的结果会对所有玩家公告。")
+            .label("在选择了主动观战后，你将不能自主选队，当前已有的选队信息也将移除。")
+            .label(`当前使用的设置：§a${currentModeData.name}`)
+            .divider()
+            .dropdown(
+                "旁观模式",
+                value => { selected = value; },
+                Object.values(modeData).map(mode => ({ label: mode.name, value: mode.id, isDefault: mode.id === currentModeData.id })),
+            );
+
+        form.show().then(reason => {
+            if (reason === lib.ScreenClosedReason.ServerClosed) resolve(selected);
+        });
 
     };
-
 };
 
 // ===== 基础类 =====
@@ -3382,7 +3385,7 @@ class BedwarsMode {
         }, 20)
     };
 
-    /** 旁观玩家抬头传送 */
+        /** 旁观玩家抬头传送 */
     timelineSpectatorHeadUpTeleport() {
         // 非游戏阶段，阻止运行
         if (this.system.gameStage != 3) return;
@@ -3390,46 +3393,39 @@ class BedwarsMode {
         if (!this.system.settings.gaming.spectatorMode.headUpTeleportEnabled) return;
         // 除以上情况之外，尝试添加时间线
         lib.gameSystem.subscribeTimeline("spectatorHeadUpTeleport", () => {
-        this.map
-        .getAllPlayerData({ onlyIncludeEliminated: true, includeSpectator: true })
-        .map(playerData => playerData.player)
-        .forEach(player => {
-        // 检查旁观者是否抬头，若未抬头则终止运行
-        const playerRotation = player.getRotation();
-        if (playerRotation.x > -88) return;
-        // 抬头后：
-        // 1. 放平视角
-        player.teleport(player.location, { rotation: { ...playerRotation, x: 0 } });
-        // 2. 调用 UI
-        lib.UIUtils.createAction(
-        player,
-        {
-        type: "action",
-        components: this.map
-        .getAllPlayerData({ includeEliminated: false, includeSpectator: false })
-        .map(playerData => {
-                                        
-        const button: lib.FormButtonComponent = {
-        type: "button" as const,
-        text: `${playerData.team!.id == data.BedwarsTeamType.Gray ? "§8" : playerData.team!.getTeamColor()}${playerData.player.name}`,
-        onClick: (selection?: any, thisForm?: any) => {
-        if (!playerData.player.isValid) {
-        BedwarsSystem.warnPlayer(player, `§c你不能传送到一个无效的玩家附近！`);
-        return;
-        }
-        player.teleport(playerData.player.location);
-        minecraft.system.runTimeout(() => BedwarsSystem.informPlayer(player, `§a已传送到§6${playerData.player.name}§a的位置处`), 5);
-        },
-        };
-        return button;
-        }),
-        title: "传送到……"
-        },
-        );
-        });
-        }, 5)
-    };
+            this.map
+                .getAllPlayerData({ onlyIncludeEliminated: true, includeSpectator: true })
+                .map(playerData => playerData.player)
+                .forEach(player => {
+                    // 检查旁观者是否抬头，若未抬头则终止运行
+                    const playerRotation = player.getRotation();
+                    if (playerRotation.x > -88) return;
 
+                    // 抬头后：放平视角，并展示传送列表
+                    player.teleport(player.location, { rotation: { ...playerRotation, x: 0 } });
+
+                    const form = new lib.CustomForm(player, "传送到……", "action");
+                    this.map
+                        .getAllPlayerData({ includeEliminated: false, includeSpectator: false })
+                        .forEach(playerData => {
+                            const team = playerData.team!;
+                            const target = playerData.player;
+                            form.button(
+                                `${team.id == data.BedwarsTeamType.Gray ? "§8" : team.getTeamColor()}${target.name}`,
+                                () => {
+                                    if (!target.isValid) {
+                                        BedwarsSystem.warnPlayer(player, "§c你不能传送到一个无效的玩家附近！");
+                                        return;
+                                    }
+                                    player.teleport(target.location);
+                                    minecraft.system.runTimeout(() => BedwarsSystem.informPlayer(player, `§a已传送到§6${target.name}§a的位置处`), 5);
+                                },
+                            );
+                        });
+                    form.show();
+                });
+        }, 5);
+    };
     // 道具相关逻辑
 
     /** 玩家吃下金苹果事件，控制金苹果的伤害吸收效果最多维持两颗黄心

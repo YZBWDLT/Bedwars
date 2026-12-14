@@ -497,7 +497,7 @@ export class BedwarsSystem {
 
     /** 获取全部玩家，若开启了主动旁观则返回未开启主动旁观的玩家 */
     getPlayers() {
-        if (settings.gaming.spectatorMode.spectateActivelyEnabled)
+        if (settings.spectatorMode.spectateActivelyEnabled)
             return lib.PlayerUtils.getAll({ excludeTags: ["spectatorMode:nextGame", "spectatorMode:always"] });
         return lib.PlayerUtils.getAll();
     }
@@ -756,7 +756,7 @@ class BedwarsMode {
             let progressTexts = [
                 `§f清除原地图中... §7${Math.ceil((this.clearingLayer * 6) / 20 / this.getLayerClearSpeed())}秒§r`, // 清除地图状态使用
                 `§f生成地图中... §7${this.loadTimeCountdown}秒§r`, // 生成地图状态使用
-                `§f等待中...§7还需${settings.beforeGaming.waiting.minPlayerCount - this.system.getPlayerAmount()}人§r`, // 等待状态（玩家不足时）使用
+                `§f等待中...§7还需${settings.waiting.minPlayerCount - this.system.getPlayerAmount()}人§r`, // 等待状态（玩家不足时）使用
                 `§f即将开始： §a${this.gameStartCountdown}秒§r`, // 等待状态（玩家充足）使用
             ];
 
@@ -764,7 +764,7 @@ class BedwarsMode {
             if (this.system.gameStage == 0) return progressTexts[0];
             else if (this.system.gameStage == 1) return progressTexts[1];
             else {
-                if (this.system.getPlayerAmount() < settings.beforeGaming.waiting.minPlayerCount) return progressTexts[2];
+                if (this.system.getPlayerAmount() < settings.waiting.minPlayerCount) return progressTexts[2];
                 else return progressTexts[3];
             }
         })();
@@ -774,7 +774,7 @@ class BedwarsMode {
             `§8${this.system.gameId}`,
             "",
             `§f地图： §a${this.map.name}`,
-            `§f玩家： §a${this.system.getPlayerAmount()}/${settings.beforeGaming.waiting.maxPlayerCount}`,
+            `§f玩家： §a${this.system.getPlayerAmount()}/${settings.waiting.maxPlayerCount}`,
             "",
             progressText,
             "",
@@ -814,14 +814,14 @@ class BedwarsMode {
                     // 如果启用了自主选队和击杀样式（但未启用随机击杀样式），则在玩家没有对应物品时给予物品
                     if (
                         !lib.ItemUtils.inventory.hasItem(player, "bedwars:kill_style") &&
-                        settings.gaming.killStyle.isEnabled &&
-                        !settings.gaming.killStyle.randomKillStyle
+                        settings.killStyle.isEnabled &&
+                        !settings.killStyle.randomKillStyle
                     )
                         lib.ItemUtils.inventory.add(player, "bedwars:kill_style", { itemLock: minecraft.ItemLockMode.inventory });
                     // 如果启用了旁观模式，则在玩家没有对应物品时给予物品
                     if (
                         !lib.ItemUtils.inventory.hasItem(player, "bedwars:spectator_mode") &&
-                        settings.gaming.spectatorMode.spectateActivelyEnabled
+                        settings.spectatorMode.spectateActivelyEnabled
                     )
                         lib.ItemUtils.inventory.add(player, "bedwars:spectator_mode", { itemLock: minecraft.ItemLockMode.inventory });
                 });
@@ -838,7 +838,7 @@ class BedwarsMode {
         lib.gameSystem.subscribeEvent("resetSelectTeamWhenPlayerLeave", minecraft.world.beforeEvents.playerLeave, (event: any) =>
             this.removeSelectedTeam(event.player, true),
         );
-        if (settings.beforeGaming.teamAssign.playerSelectEnabled) this.timelineSelectTeam();
+        if (settings.teamAssign.playerSelectEnabled) this.timelineSelectTeam();
     }
 
     /** 选择队伍时间线 */
@@ -874,7 +874,7 @@ class BedwarsMode {
             /** 全部玩家数 */
             const playerCount = this.system.getPlayerAmount();
             /** 设置的最大允许玩家人数 */
-            const maxPlayerSettings = settings.beforeGaming.waiting.maxPlayerCount;
+            const maxPlayerSettings = settings.waiting.maxPlayerCount;
             /** 游戏内的总玩家人数，如果玩家人数大于设置的最大允许玩家人数，则使用设置值，否则使用玩家值 */
             const maxPlayerCountInGame = playerCount > maxPlayerSettings ? maxPlayerSettings : playerCount;
             /** 每队允许的最少玩家数 */
@@ -1180,7 +1180,7 @@ class BedwarsMode {
 
     /** 获取结构加载速度 */
     getLayerClearSpeed() {
-        switch (settings.beforeGaming.reload.clearSpeed) {
+        switch (settings.reload.clearSpeed) {
             case 0:
                 return 0.25;
             case 1:
@@ -1332,12 +1332,12 @@ class BedwarsMode {
 
     /** 玩家等待状态时间线 */
     timelineWaiting() {
-        this.gameStartCountdown = settings.beforeGaming.waiting.gameStartWaitingTime + 1;
+        this.gameStartCountdown = settings.waiting.gameStartWaitingTime + 1;
         lib.gameSystem.subscribeTimeline(
             "waiting",
             () => {
-                const haveEnoughPlayer = this.system.getPlayerAmount() >= settings.beforeGaming.waiting.minPlayerCount;
-                const countdownStarted = this.gameStartCountdown != settings.beforeGaming.waiting.gameStartWaitingTime + 1;
+                const haveEnoughPlayer = this.system.getPlayerAmount() >= settings.waiting.minPlayerCount;
+                const countdownStarted = this.gameStartCountdown != settings.waiting.gameStartWaitingTime + 1;
                 /** 倒计时提醒器 @param {number} countdown @param {string} messageColor @param {boolean} showTitle @param {string} titleColor */
                 const countdownMessage = (countdown: number, messageColor = "§c", showTitle = true, titleColor = "§c") => {
                     if (this.gameStartCountdown != countdown) return;
@@ -1378,7 +1378,7 @@ class BedwarsMode {
                         );
                         player.playSound("note.hat", { location: player.location });
                     });
-                    this.gameStartCountdown = settings.beforeGaming.waiting.gameStartWaitingTime + 1;
+                    this.gameStartCountdown = settings.waiting.gameStartWaitingTime + 1;
                 }
             },
             20,
@@ -1406,7 +1406,7 @@ class BedwarsMode {
         this.map.assignTeam();
 
         // 如果一个队伍没有分配到玩家，则视作无效队伍
-        if (settings.gaming.invalidTeam.enableTest)
+        if (settings.invalidTeam.enableTest)
             this.map.teams.filter(team => team.players.length == 0).forEach(team => team.setInvalid());
 
         // 如果没有 killStyle 记分板，则新增之，防止后续代码报错
@@ -1458,8 +1458,8 @@ class BedwarsMode {
 
                 // 为玩家选定击杀样式
                 let killStyles = Object.values(data.killStyle).map(killStyle => killStyle.id);
-                if (!settings.gaming.killStyle.isEnabled) playerInfo.killStyle = data.killStyle.default.id;
-                else if (settings.gaming.killStyle.randomKillStyle)
+                if (!settings.killStyle.isEnabled) playerInfo.killStyle = data.killStyle.default.id;
+                else if (settings.killStyle.randomKillStyle)
                     playerInfo.killStyle = killStyles[lib.JSUtils.number.randomInt(0, killStyles.length - 1)];
                 else playerInfo.killStyle = killStyles[lib.ScoreboardUtils.player.getOrSetDefault("killStyle", player, 0)];
 
@@ -1986,7 +1986,7 @@ class BedwarsMode {
     timelineSpawnResource() {
         lib.gameSystem.subscribeTimeline("spawnResource", () => {
             const teams = (() => {
-                if (settings.gaming.invalidTeam.spawnResources) return this.map.teams;
+                if (settings.invalidTeam.spawnResources) return this.map.teams;
                 else return this.map.teams.filter(team => team.isValid);
             })();
             teams.forEach(team => {
@@ -2019,8 +2019,6 @@ class BedwarsMode {
                             return 3;
                     }
                 })(team.teamUpgrades.forge);
-                /** 游戏设置 */
-                const gameSettings = settings.gaming;
                 /** 生成资源逻辑 @param {string} itemId */
                 const spawnResource = (itemId: string, amount = 1) => {
                     // 如果资源点附近有玩家，直接给予玩家物品
@@ -2057,33 +2055,33 @@ class BedwarsMode {
                 // 各自的倒计时结束后，尝试生成资源
                 if (ironData.countdown <= 0) {
                     // 当生成次数小于等于铁的规定最大生成次数时，生成铁
-                    if (team.ironSpawnerInfo.spawnedTimes < gameSettings.resource.ironLimit * forgeBonus) {
+                    if (team.ironSpawnerInfo.spawnedTimes < settings.resource.ironLimit * forgeBonus) {
                         spawnResource("bedwars:iron_ingot", this.map.ironSpawnTimes);
                         team.ironSpawnerInfo.spawnedTimes = team.ironSpawnerInfo.spawnedTimes + this.map.ironSpawnTimes;
                     }
                     // 重置倒计时
                     ironData.countdown = Math.floor(
-                        (gameSettings.resource.ironInterval * this.map.ironSpawnTimes) / this.map.teamResourceSpawnSpeed / forgeBonus,
+                        (settings.resource.ironInterval * this.map.ironSpawnTimes) / this.map.teamResourceSpawnSpeed / forgeBonus,
                     );
                 }
                 if (goldData.countdown <= 0) {
                     // 当生成次数小于等于金的规定最大生成次数时，生成金
-                    if (team.goldSpawnerInfo.spawnedTimes < gameSettings.resource.goldLimit * forgeBonus) {
+                    if (team.goldSpawnerInfo.spawnedTimes < settings.resource.goldLimit * forgeBonus) {
                         spawnResource("bedwars:gold_ingot");
                         team.goldSpawnerInfo.spawnedTimes++;
                     }
                     // 重置倒计时
-                    goldData.countdown = Math.floor(gameSettings.resource.goldInterval / this.map.teamResourceSpawnSpeed / forgeBonus);
+                    goldData.countdown = Math.floor(settings.resource.goldInterval / this.map.teamResourceSpawnSpeed / forgeBonus);
                 }
                 if (emeraldData.countdown <= 0) {
                     // 当生成次数小于等于绿宝石的规定最大生成次数时，并且已解锁绿宝石锻炉后，生成绿宝石
-                    if (team.emeraldSpawnerInfo.spawnedTimes < gameSettings.resource.emeraldLimit && team.teamUpgrades.forge >= 3) {
+                    if (team.emeraldSpawnerInfo.spawnedTimes < settings.resource.emeraldLimit && team.teamUpgrades.forge >= 3) {
                         spawnResource("bedwars:emerald");
                         team.emeraldSpawnerInfo.spawnedTimes++;
                     }
                     // 重置倒计时
                     emeraldData.countdown = Math.floor(
-                        (gameSettings.resource.emeraldInterval - 10) / this.map.emeraldSpawnerInfo.speed,
+                        (settings.resource.emeraldInterval - 10) / this.map.emeraldSpawnerInfo.speed,
                     );
                 }
             });
@@ -2104,7 +2102,7 @@ class BedwarsMode {
                     if (data.textLine3 && data.textLine3.isValid)
                         data.textLine3.nameTag = `§e在 §c${diamondData.countdown} §e秒后产出`;
                     // 当倒计时结束后，尝试生成资源并记录次数（默认，钻石最多能生成 8 次）
-                    if (diamondData.countdown <= 0 && data.spawnedTimes < settings.gaming.resource.diamondLimit) {
+                    if (diamondData.countdown <= 0 && data.spawnedTimes < settings.resource.diamondLimit) {
                         lib.ItemUtils.addEntity(
                             lib.Vector3Utils.add(data.location, 0, 2, 0),
                             "bedwars:diamond",
@@ -2121,7 +2119,7 @@ class BedwarsMode {
                     if (data.textLine3 && data.textLine3.isValid)
                         data.textLine3.nameTag = `§e在 §c${emeraldData.countdown} §e秒后产出`;
                     // 当倒计时结束后，尝试生成资源并记录次数（默认，绿宝石最多能生成 4 次）
-                    if (emeraldData.countdown <= 0 && data.spawnedTimes < settings.gaming.resource.emeraldLimit) {
+                    if (emeraldData.countdown <= 0 && data.spawnedTimes < settings.resource.emeraldLimit) {
                         lib.ItemUtils.addEntity(
                             lib.Vector3Utils.add(data.location, 0, 2, 0),
                             "bedwars:emerald",
@@ -2133,10 +2131,10 @@ class BedwarsMode {
                 });
                 // 重置倒计时
                 if (diamondData.countdown <= 0)
-                    diamondData.countdown = settings.gaming.resource.diamondInterval - 10 * diamondData.level;
+                    diamondData.countdown = settings.resource.diamondInterval - 10 * diamondData.level;
                 if (emeraldData.countdown <= 0)
                     emeraldData.countdown = Math.floor(
-                        (settings.gaming.resource.emeraldInterval - 10 * emeraldData.level) /
+                        (settings.resource.emeraldInterval - 10 * emeraldData.level) /
                             this.map.emeraldSpawnerInfo.speed,
                     );
             },
@@ -2480,7 +2478,7 @@ class BedwarsMode {
         // 非游戏阶段，阻止运行
         if (this.system.gameStage != 3) return;
         // 未启用旁观传送，阻止运行
-        if (!settings.gaming.spectatorMode.headUpTeleportEnabled) return;
+        if (!settings.spectatorMode.headUpTeleportEnabled) return;
         // 除以上情况之外，尝试添加时间线
         lib.gameSystem.subscribeTimeline(
             "spectatorHeadUpTeleport",
@@ -4211,7 +4209,7 @@ class BedwarsMap {
         this.clearVelocity = resourceComponent.clearVelocity ?? true;
         this.ironSpawnTimes = resourceComponent.ironSpawnTimes ?? 5;
         this.distributeResource = resourceComponent.distributeResource ?? true;
-        if (this.isSolo) this.teamResourceSpawnSpeed *= settings.gaming.resource.soloSpeedMultiplier;
+        if (this.isSolo) this.teamResourceSpawnSpeed *= settings.resource.soloSpeedMultiplier;
 
         // 队伍组件，添加队伍、商人、队伍岛屿信息等
         const teamComponent = mapData.components.team;
@@ -4277,7 +4275,7 @@ class BedwarsMap {
 
     /** 获取结构加载速度 */
     getStructureLoadSpeed() {
-        switch (settings.beforeGaming.reload.loadSpeed) {
+        switch (settings.reload.loadSpeed) {
             case 0:
                 return 0.25;
             case 1:
@@ -4304,10 +4302,10 @@ class BedwarsMap {
         let playerAmount = this.system.getPlayerAmount();
 
         /** 设置规定的上限人数 */
-        let maxPlayerAmount = settings.beforeGaming.waiting.maxPlayerCount;
+        let maxPlayerAmount = settings.waiting.maxPlayerCount;
 
         /** 队伍分配模式，0：标准组队，1：随机组队，2：胜率组队 */
-        const assignMode = settings.beforeGaming.teamAssign.mode;
+        const assignMode = settings.teamAssign.mode;
 
         /** 所有队伍列表并打乱顺序 */
         let teams: BedwarsTeam[] = lib.JSUtils.array.shuffle([...this.teams]);
@@ -4322,7 +4320,7 @@ class BedwarsMap {
 
         // ===== (1) 为主动旁观的玩家先改为旁观 =====
         // 为启用了主动旁观的玩家先改为旁观模式，然后将仅下局旁观的玩家的标签去掉
-        if (settings.gaming.spectatorMode.spectateActivelyEnabled) {
+        if (settings.spectatorMode.spectateActivelyEnabled) {
             lib.PlayerUtils.getAll({ tags: ["spectatorMode:nextGame"] }).forEach(player => {
                 this.addSpectator(player);
                 player.removeTag("spectatorMode:nextGame");
@@ -4339,7 +4337,7 @@ class BedwarsMap {
         // - playerAmount 代表待随机分配的玩家数量；
         // - maxPlayerAmount 代表剩余的玩家中允许参与游戏的玩家数量
 
-        if (settings.beforeGaming.teamAssign.playerSelectEnabled) {
+        if (settings.teamAssign.playerSelectEnabled) {
             Object.entries(this.system.mode.selectTeamBeforeGame)
                 .filter(([teamId, selectedTeamPlayers]) => selectedTeamPlayers.length > 0) // 寻找有玩家选择的队伍
                 .forEach(([teamId, selectedTeamPlayers]) => {
@@ -5257,7 +5255,7 @@ class BedwarsPlayer {
             this.isDead = true;
             this.isEliminated = true;
             this.isSpectator = true;
-            if (settings.gaming.spectatorMode.headUpTeleportEnabled)
+            if (settings.spectatorMode.headUpTeleportEnabled)
                 this.player.sendMessage({ translate: "§c抬头以选择传送到哪位玩家附近！" });
         }
     }
@@ -5291,10 +5289,10 @@ class BedwarsPlayer {
         else if (this.team.bedIsExist) {
             // 如果是退出重进的玩家，按照退出重进玩家的时间设置重生时间
             if (this.rejoined) {
-                this.respawnTime = settings.gaming.respawnTime.rejoinedPlayers;
+                this.respawnTime = settings.respawnTime.rejoinedPlayers;
                 this.rejoined = false;
             } else {
-                this.respawnTime = settings.gaming.respawnTime.normalPlayers;
+                this.respawnTime = settings.respawnTime.normalPlayers;
             }
         } else this.setEliminated();
 
@@ -5369,7 +5367,7 @@ class BedwarsPlayer {
         // --- 其它功能 ---、
         // 移除玩家的物品和经验
         lib.ItemUtils.removeItem(this.player);
-        switch (settings.gaming.resource.loseLevelTier) {
+        switch (settings.resource.loseLevelTier) {
             case 0:
             default:
                 break;
@@ -5395,7 +5393,7 @@ class BedwarsPlayer {
 
         // 通知该玩家已淘汰
         this.player.sendMessage({ translate: "message.eliminated" });
-        if (settings.gaming.spectatorMode.headUpTeleportEnabled)
+        if (settings.spectatorMode.headUpTeleportEnabled)
             this.player.sendMessage({ translate: "§c抬头以选择传送到哪位玩家附近！" });
 
         // 将该玩家从该队伍的存活名单中移除出去
@@ -5526,7 +5524,7 @@ class BedwarsPlayer {
             const resourceData = data.resourceData(data.BedwarsResourceType.Level);
             // 获取经验对应的数量，如果没有经验则直接终止运行
             const levelAmount = (() => {
-                switch (settings.gaming.resource.loseLevelTier) {
+                switch (settings.resource.loseLevelTier) {
                     case 0:
                     default:
                         return 0;
@@ -5950,7 +5948,7 @@ class BedwarsCaptureMode extends BedwarsMode {
                 team.players
                     .filter(p => p.isEliminated)
                     .forEach(p => {
-                        p.respawnTime = settings.gaming.respawnTime.normalPlayers;
+                        p.respawnTime = settings.respawnTime.normalPlayers;
                         p.isEliminated = false;
                     });
                 this.timelinePlayerRespawn();
@@ -6446,9 +6444,9 @@ class BedwarsExperienceMode extends BedwarsMode {
                 };
 
                 // 转化主程序
-                converter("bedwars:iron_ingot", settings.gaming.resource.ironValue);
-                converter("bedwars:gold_ingot", settings.gaming.resource.goldValue);
-                converter("bedwars:emerald", settings.gaming.resource.emeraldValue);
+                converter("bedwars:iron_ingot", settings.resource.ironValue);
+                converter("bedwars:gold_ingot", settings.resource.goldValue);
+                converter("bedwars:emerald", settings.resource.emeraldValue);
             },
             {
                 includeItems: ["bedwars:iron_ingot", "bedwars:gold_ingot", "bedwars:emerald"],
@@ -6514,20 +6512,20 @@ class BedwarsExperienceItemShopitem extends BedwarsItemShopitem {
                     // 否则，按照默认值设定
                     switch (this.resourceType) {
                         case data.BedwarsResourceType.Iron:
-                            return settings.gaming.resource.ironPrice;
+                            return settings.resource.ironPrice;
                         case data.BedwarsResourceType.Gold:
-                            return settings.gaming.resource.goldPrice;
+                            return settings.resource.goldPrice;
                         case data.BedwarsResourceType.Emerald:
-                            return settings.gaming.resource.emeraldPrice;
+                            return settings.resource.emeraldPrice;
                         case data.BedwarsResourceType.Level:
                             if (!this.resourceAmplifier) return 1;
                             switch (this.resourceAmplifier) {
                                 case data.BedwarsResourceType.Iron:
-                                    return settings.gaming.resource.ironValue;
+                                    return settings.resource.ironValue;
                                 case data.BedwarsResourceType.Gold:
-                                    return settings.gaming.resource.goldValue;
+                                    return settings.resource.goldValue;
                                 case data.BedwarsResourceType.Emerald:
-                                    return settings.gaming.resource.emeraldValue;
+                                    return settings.resource.emeraldValue;
                             }
                         default:
                             return 1;
@@ -6606,8 +6604,8 @@ class BedwarsExperienceMap extends BedwarsMap {
         /** @type {(BedwarsExperienceItemTrader | BedwarsExperienceUpgradeTrader)[]} */ this.traders;
         /** @type {(BedwarsExperienceItemTrader | BedwarsExperienceUpgradeTrader)[]} */ this.tradingTraders;
 
-        this.teamResourceSpawnSpeed *= settings.gaming.resource.experienceTeamResourceSpeedMultiplier;
-        this.emeraldSpawnerInfo.speed *= settings.gaming.resource.experienceEmeraldSpeedMultiplier;
+        this.teamResourceSpawnSpeed *= settings.resource.experienceTeamResourceSpeedMultiplier;
+        this.emeraldSpawnerInfo.speed *= settings.resource.experienceEmeraldSpeedMultiplier;
 
         this.emeraldSpawnerInfo.countdown = Math.floor(this.emeraldSpawnerInfo.countdown / this.emeraldSpawnerInfo.speed);
         this.ironSpawnTimes = 1;
@@ -6887,7 +6885,7 @@ class BedwarsRushMap extends BedwarsMap {
         this.diamondSpawnerInfo.level = 3;
         this.emeraldSpawnerInfo.level = 3;
         // 限制队伍岛生成资源的速度
-        this.teamResourceSpawnSpeed *= settings.gaming.resource.rushSpeedMultiplier;
+        this.teamResourceSpawnSpeed *= settings.resource.rushSpeedMultiplier;
     }
 
     /** @override @param {BedwarsSystem} system @param {"twoTeams"|"fourTeams"|"eightTeams"} mode */

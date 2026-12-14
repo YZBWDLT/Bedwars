@@ -6,7 +6,7 @@
 import * as minecraft from "@minecraft/server";
 import * as lib from "./lib.js";
 import * as data from "./data.js";
-import { BedwarsSettings, LoseLevelTier, TeamAssignMode, settings } from "./system/settings.js";
+import { BedwarsSettings, LoseLevelTier, SpeedMode, TeamAssignMode, settings } from "./system/settings.js";
 
 /**
  * 为原版 Entity 增加脚本运行时附加的属性。
@@ -1181,20 +1181,20 @@ class BedwarsMode {
     /** 获取结构加载速度 */
     getLayerClearSpeed() {
         switch (settings.reload.clearSpeed) {
-            case 0:
+            case SpeedMode.VerySlow:
                 return 0.25;
-            case 1:
+            case SpeedMode.Slow:
                 return 0.5;
-            case 2:
+            case SpeedMode.RelativelySlow:
                 return 0.75;
-            case 3:
+            case SpeedMode.Medium:
             default:
                 return 1.0;
-            case 4:
+            case SpeedMode.RelativelyFast:
                 return 1.5;
-            case 5:
+            case SpeedMode.Fast:
                 return 2.0;
-            case 6:
+            case SpeedMode.VeryFast:
                 return 4.0;
         }
     }
@@ -4276,20 +4276,20 @@ class BedwarsMap {
     /** 获取结构加载速度 */
     getStructureLoadSpeed() {
         switch (settings.reload.loadSpeed) {
-            case 0:
+            case SpeedMode.VerySlow:
                 return 0.25;
-            case 1:
+            case SpeedMode.Slow:
                 return 0.5;
-            case 2:
+            case SpeedMode.RelativelySlow:
                 return 0.75;
-            case 3:
+            case SpeedMode.Medium:
             default:
                 return 1.0;
-            case 4:
+            case SpeedMode.RelativelyFast:
                 return 1.5;
-            case 5:
+            case SpeedMode.Fast:
                 return 2.0;
-            case 6:
+            case SpeedMode.VeryFast:
                 return 4.0;
         }
     }

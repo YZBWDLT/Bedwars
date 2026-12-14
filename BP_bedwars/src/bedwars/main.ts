@@ -6,7 +6,7 @@
 import * as minecraft from "@minecraft/server";
 import * as lib from "./lib.js";
 import * as data from "./data.js";
-import { BedwarsSettings, LoseLevelTier, SpeedMode, TeamAssignMode, settings } from "./system/settings.js";
+import { BedwarsSettings, LoseLevelTier, SpeedMode, TeamAssignMode, settings } from "./system/settings";
 
 /**
  * 为原版 Entity 增加脚本运行时附加的属性。
@@ -223,30 +223,28 @@ async function showMapGenerateUI(system: BedwarsSystem, player: minecraft.Player
      * @param modeName 模式名称，例如“2 队经典”
      */
     const addModeButton = (maps: data.BedwarsMapData[], modeName: string) => {
+        // 该模式未启用或没有可用地图时，不显示按钮
+        if (maps.length === 0) return;
         form.button(`生成 ${modeName}地图`, () => {
             form.close();
             openMapPicker(maps, modeName);
         }).label(`§7在所有 ${modeName}模式的地图中选择一张生成。`);
     };
 
-    // 当对应模式启用时，添加对应模式的按钮选项
-    if (settings.mapEnabled.classicTwoTeamsEnabled)
-        addModeButton(BedwarsClassicMap.getMapData(system, "twoTeams"), "2 队经典");
-    if (settings.mapEnabled.classicFourTeamsEnabled)
-        addModeButton(BedwarsClassicMap.getMapData(system, "fourTeams"), "4 队经典");
-    if (settings.mapEnabled.classicEightTeamsEnabled)
-        addModeButton(BedwarsClassicMap.getMapData(system, "eightTeams"), "8 队经典");
-    if (settings.mapEnabled.experienceTwoTeamsEnabled)
-        addModeButton(BedwarsExperienceMap.getMapData(system, "twoTeams"), "2 队经验");
-    if (settings.mapEnabled.experienceFourTeamsEnabled)
-        addModeButton(BedwarsExperienceMap.getMapData(system, "fourTeams"), "4 队经验");
-    if (settings.mapEnabled.experienceEightTeamsEnabled)
-        addModeButton(BedwarsExperienceMap.getMapData(system, "eightTeams"), "8 队经验");
-    if (settings.mapEnabled.rushTwoTeamsEnabled) addModeButton(BedwarsRushMap.getMapData(system, "twoTeams"), "2 队疾速");
-    if (settings.mapEnabled.rushFourTeamsEnabled) addModeButton(BedwarsRushMap.getMapData(system, "fourTeams"), "4 队疾速");
-    if (settings.mapEnabled.rushEightTeamsEnabled) addModeButton(BedwarsRushMap.getMapData(system, "eightTeams"), "8 队疾速");
-    if (settings.mapEnabled.captureTwoTeamsEnabled)
-        addModeButton(BedwarsCaptureMap.getMapData(system, "twoTeams"), "2 队夺点");
+    /** 各模式对应的生成按钮，地图列表为空时由 addModeButton 自动跳过 */
+    const modeButtons = [
+        { maps: BedwarsClassicMap.getMapData(system, "twoTeams"), label: "2 队经典" },
+        { maps: BedwarsClassicMap.getMapData(system, "fourTeams"), label: "4 队经典" },
+        { maps: BedwarsClassicMap.getMapData(system, "eightTeams"), label: "8 队经典" },
+        { maps: BedwarsExperienceMap.getMapData(system, "twoTeams"), label: "2 队经验" },
+        { maps: BedwarsExperienceMap.getMapData(system, "fourTeams"), label: "4 队经验" },
+        { maps: BedwarsExperienceMap.getMapData(system, "eightTeams"), label: "8 队经验" },
+        { maps: BedwarsRushMap.getMapData(system, "twoTeams"), label: "2 队疾速" },
+        { maps: BedwarsRushMap.getMapData(system, "fourTeams"), label: "4 队疾速" },
+        { maps: BedwarsRushMap.getMapData(system, "eightTeams"), label: "8 队疾速" },
+        { maps: BedwarsCaptureMap.getMapData(system, "twoTeams"), label: "2 队夺点" },
+    ];
+    modeButtons.forEach(({ maps, label }) => addModeButton(maps, label));
 
     const reason = await form.show();
     if (reason !== lib.ScreenClosedReason.UserBusy) back();
@@ -258,7 +256,7 @@ function showKillStyleUI(player: minecraft.Player) {
     lib.ScoreboardUtils.objective.add("killStyle", "击杀样式");
 
     const killStyles = Object.values(data.killStyle);
-    const killStyleNames = killStyles.map(k => k.name);
+    const killStyleNames = killStyles.map(killStyle => killStyle.name);
 
     /** 显示指定击杀样式的效果预览页
      * @param selection 击杀样式在列表中的序号
@@ -384,7 +382,6 @@ function showSpectatorModeUI(player: minecraft.Player, system: BedwarsSystem) {
 }
 
 export class BedwarsSystem {
-
     /** 向玩家展示「生成地图」界面
      * @param player 要显示界面的玩家
      * @param back 返回上一页的回调
@@ -409,7 +406,6 @@ export class BedwarsSystem {
 
     /** 下一场游戏倒计时，单位：游戏刻 */
     nextGameCountdown = 200;
-
 
     constructor() {
         BedwarsSettings.load();
@@ -1054,8 +1050,7 @@ class BedwarsMode {
         lib.gameSystem.subscribeEvent("settings", minecraft.world.afterEvents.itemUse, (event: any) => {
             if (event.itemStack.typeId === "bedwars:map_settings") BedwarsSettings.showSettings(event.source, this.system);
             if (event.itemStack.typeId === "bedwars:kill_style") showKillStyleUI(event.source);
-            if (event.itemStack.typeId === "bedwars:spectator_mode")
-                showSpectatorModeUI(event.source, this.system);
+            if (event.itemStack.typeId === "bedwars:spectator_mode") showSpectatorModeUI(event.source, this.system);
         });
     }
 
@@ -2080,9 +2075,7 @@ class BedwarsMode {
                         team.emeraldSpawnerInfo.spawnedTimes++;
                     }
                     // 重置倒计时
-                    emeraldData.countdown = Math.floor(
-                        (settings.resource.emeraldInterval - 10) / this.map.emeraldSpawnerInfo.speed,
-                    );
+                    emeraldData.countdown = Math.floor((settings.resource.emeraldInterval - 10) / this.map.emeraldSpawnerInfo.speed);
                 }
             });
         });
@@ -2130,12 +2123,10 @@ class BedwarsMode {
                     }
                 });
                 // 重置倒计时
-                if (diamondData.countdown <= 0)
-                    diamondData.countdown = settings.resource.diamondInterval - 10 * diamondData.level;
+                if (diamondData.countdown <= 0) diamondData.countdown = settings.resource.diamondInterval - 10 * diamondData.level;
                 if (emeraldData.countdown <= 0)
                     emeraldData.countdown = Math.floor(
-                        (settings.resource.emeraldInterval - 10 * emeraldData.level) /
-                            this.map.emeraldSpawnerInfo.speed,
+                        (settings.resource.emeraldInterval - 10 * emeraldData.level) / this.map.emeraldSpawnerInfo.speed,
                     );
             },
             20,
@@ -5140,7 +5131,7 @@ class BedwarsTeam {
  * 这些玩家的信息可以通过各个队伍的玩家信息（BedwarsTeam.players）读取，也可以通过地图的旁观玩家信息（BedwarsMap.spectatorPlayers）读取。
  * 此外，起床战争玩家还规定了击杀样式。
  */
-class BedwarsPlayer {
+export class BedwarsPlayer {
     /** 系统 */
     system: BedwarsSystem;
 
@@ -5393,8 +5384,7 @@ class BedwarsPlayer {
 
         // 通知该玩家已淘汰
         this.player.sendMessage({ translate: "message.eliminated" });
-        if (settings.spectatorMode.headUpTeleportEnabled)
-            this.player.sendMessage({ translate: "§c抬头以选择传送到哪位玩家附近！" });
+        if (settings.spectatorMode.headUpTeleportEnabled) this.player.sendMessage({ translate: "§c抬头以选择传送到哪位玩家附近！" });
 
         // 将该玩家从该队伍的存活名单中移除出去
         this.team!.alivePlayers = this.team!.alivePlayers!.filter(alivePlayerData => alivePlayerData.player.id != this.player.id)!;

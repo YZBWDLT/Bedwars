@@ -17,7 +17,7 @@ export const BedwarsModeType = {
 } as const;
 
 /** 所有起床战争模式的联合类型 */
-export type BedwarsModeType = typeof BedwarsModeType[keyof typeof BedwarsModeType];
+export type BedwarsModeType = (typeof BedwarsModeType)[keyof typeof BedwarsModeType];
 
 /** 所有可用的队伍 */
 export const BedwarsTeamType = {
@@ -35,7 +35,7 @@ export const BedwarsTeamType = {
 } as const;
 
 /** 所有可用队伍的联合类型 */
-export type BedwarsTeamType = typeof BedwarsTeamType[keyof typeof BedwarsTeamType];
+export type BedwarsTeamType = (typeof BedwarsTeamType)[keyof typeof BedwarsTeamType];
 
 /** 商店物品类型 */
 export const BedwarsItemShopitemCategory = {
@@ -51,7 +51,7 @@ export const BedwarsItemShopitemCategory = {
 } as const;
 
 /** 商店物品类型的联合类型 */
-export type BedwarsItemShopitemCategory = typeof BedwarsItemShopitemCategory[keyof typeof BedwarsItemShopitemCategory];
+export type BedwarsItemShopitemCategory = (typeof BedwarsItemShopitemCategory)[keyof typeof BedwarsItemShopitemCategory];
 
 /** 资源类型 */
 export const BedwarsResourceType = {
@@ -63,7 +63,7 @@ export const BedwarsResourceType = {
 } as const;
 
 /** 资源类型的联合类型 */
-export type BedwarsResourceType = typeof BedwarsResourceType[keyof typeof BedwarsResourceType];
+export type BedwarsResourceType = (typeof BedwarsResourceType)[keyof typeof BedwarsResourceType];
 
 /** 资源数据 */
 export interface ResourceData {
@@ -82,13 +82,19 @@ export interface ResourceData {
  */
 export function resourceData(resourceType: BedwarsResourceType): ResourceData {
     switch (resourceType) {
-        case BedwarsResourceType.Iron: return { type: BedwarsResourceType.Iron, typeId: "bedwars:iron_ingot", name: "铁锭", color: "§f" };
-        case BedwarsResourceType.Gold: return { type: BedwarsResourceType.Gold, typeId: "bedwars:gold_ingot", name: "金锭", color: "§6" };
-        case BedwarsResourceType.Diamond: return { type: BedwarsResourceType.Diamond, typeId: "bedwars:diamond", name: "钻石", color: "§b" };
-        case BedwarsResourceType.Emerald: return { type: BedwarsResourceType.Emerald, typeId: "bedwars:emerald", name: "绿宝石", color: "§2" };
-        case BedwarsResourceType.Level: return { type: BedwarsResourceType.Level, typeId: "", name: "经验", color: "§a" };
-        default: return { type: "" as BedwarsResourceType, typeId: "", name: "", color: "§r" };
-    };
+        case BedwarsResourceType.Iron:
+            return { type: BedwarsResourceType.Iron, typeId: "bedwars:iron_ingot", name: "铁锭", color: "§f" };
+        case BedwarsResourceType.Gold:
+            return { type: BedwarsResourceType.Gold, typeId: "bedwars:gold_ingot", name: "金锭", color: "§6" };
+        case BedwarsResourceType.Diamond:
+            return { type: BedwarsResourceType.Diamond, typeId: "bedwars:diamond", name: "钻石", color: "§b" };
+        case BedwarsResourceType.Emerald:
+            return { type: BedwarsResourceType.Emerald, typeId: "bedwars:emerald", name: "绿宝石", color: "§2" };
+        case BedwarsResourceType.Level:
+            return { type: BedwarsResourceType.Level, typeId: "", name: "经验", color: "§a" };
+        default:
+            return { type: "" as BedwarsResourceType, typeId: "", name: "", color: "§r" };
+    }
 }
 
 /** 所有团队升级 */
@@ -103,7 +109,7 @@ export const BedwarsTeamUpgradeType = {
 } as const;
 
 /** 所有团队升级的联合类型 */
-export type BedwarsTeamUpgradeType = typeof BedwarsTeamUpgradeType[keyof typeof BedwarsTeamUpgradeType];
+export type BedwarsTeamUpgradeType = (typeof BedwarsTeamUpgradeType)[keyof typeof BedwarsTeamUpgradeType];
 
 /** 所有陷阱 */
 export const BedwarsTrapType = {
@@ -114,7 +120,7 @@ export const BedwarsTrapType = {
 } as const;
 
 /** 所有陷阱的联合类型 */
-export type BedwarsTrapType = typeof BedwarsTrapType[keyof typeof BedwarsTrapType];
+export type BedwarsTrapType = (typeof BedwarsTrapType)[keyof typeof BedwarsTrapType];
 
 // ===== 地图数据 =====
 
@@ -282,13 +288,10 @@ export interface ValidBedData {
 
 /** 所有地图数据 */
 export const mapData: Record<string, Record<string, Record<string, BedwarsMapData>>> = {
-
     /** 经典模式地图数据 */
     classic: {
-
         /** 2 队地图 */
         twoTeams: {
-
             /** 地图：神秘 @type {BedwarsMapData} */
             cryptic: {
                 description: {
@@ -298,20 +301,26 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: -70, y: 78, z: 0 }, { x: 70, y: 73, z: 0 }],
-                        emeraldSpawnerLocation: [{ x: 21, y: 68, z: 0 }, { x: -25, y: 81, z: 0 }],
+                        diamondSpawnerLocation: [
+                            { x: -70, y: 78, z: 0 },
+                            { x: 70, y: 73, z: 0 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: 21, y: 68, z: 0 },
+                            { x: -25, y: 81, z: 0 },
+                        ],
                         distributeResource: false,
                     },
                     team: {
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: 2, y: 77, z: 73 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: 2, y: 77, z: 73 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 2, y: 78, z: 90 },
                                 spawnpointLocation: { x: 2, y: 78, z: 85 },
                                 chestLocation: { x: -1, y: 78, z: 81 },
-                                island: { location: { x: -12, y: 61, z: 63 }, },
-                                flagLocation: { from: { x: 8, y: 84, z: 78 }, to: { x: -4, y: 87, z: 92 }, },
+                                island: { location: { x: -12, y: 61, z: 63 } },
+                                flagLocation: { from: { x: 8, y: 84, z: 78 }, to: { x: -4, y: 87, z: 92 } },
                                 trader: [
                                     { location: { x: -2, y: 78, z: 86 }, rotation: 270, type: "item" },
                                     { location: { x: 6, y: 78, z: 86 }, rotation: 90, type: "upgrade" },
@@ -319,12 +328,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: 2, y: 77, z: -73 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: 2, y: 77, z: -73 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 2, y: 78, z: -90 },
                                 spawnpointLocation: { x: 2, y: 78, z: -85 },
                                 chestLocation: { x: -1, y: 78, z: -81 },
-                                island: { location: { x: -12, y: 61, z: -95 }, mirror: minecraft.StructureMirrorAxis.X, },
-                                flagLocation: { from: { x: -4, y: 84, z: 78 }, to: { x: 8, y: 87, z: -92 }, },
+                                island: { location: { x: -12, y: 61, z: -95 }, mirror: minecraft.StructureMirrorAxis.X },
+                                flagLocation: { from: { x: -4, y: 84, z: 78 }, to: { x: 8, y: 87, z: -92 } },
                                 trader: [
                                     { location: { x: 6, y: 78, z: -86 }, rotation: 90, type: "item" },
                                     { location: { x: -3, y: 78, z: -86 }, rotation: 270, type: "upgrade" },
@@ -339,29 +348,25 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             id: "diamond_island",
                             loadTime: 2,
                             islandData: [
-                                { location: { x: 53, y: 49, z: -15 }, },
-                                { location: { x: -75, y: 54, z: -15 }, mirror: minecraft.StructureMirrorAxis.Z, }
+                                { location: { x: 53, y: 49, z: -15 } },
+                                { location: { x: -75, y: 54, z: -15 }, mirror: minecraft.StructureMirrorAxis.Z },
                             ],
                         },
                         {
                             id: "center_island_1",
                             loadTime: 17,
-                            islandData: [
-                                { location: { x: -33, y: 41, z: -29 }, }
-                            ],
+                            islandData: [{ location: { x: -33, y: 41, z: -29 } }],
                         },
                         {
                             id: "center_island_2",
                             loadTime: 1,
-                            islandData: [
-                                { location: { x: 31, y: 41, z: -29 }, }
-                            ],
+                            islandData: [{ location: { x: 31, y: 41, z: -29 } }],
                         },
                     ],
                     size: {
                         heightLimitMax: 102,
                         heightLimitMin: 67,
-                    }
+                    },
                 },
             },
 
@@ -374,19 +379,25 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: 38, y: 75, z: -10 }, { x: -38, y: 75, z: 10 }],
-                        emeraldSpawnerLocation: [{ x: 0, y: 76, z: -12 }, { x: 0, y: 76, z: 12 }],
+                        diamondSpawnerLocation: [
+                            { x: 38, y: 75, z: -10 },
+                            { x: -38, y: 75, z: 10 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: 0, y: 76, z: -12 },
+                            { x: 0, y: 76, z: 12 },
+                        ],
                         distributeResource: false,
                     },
                     team: {
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: 0, y: 72, z: 59 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: 0, y: 72, z: 59 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 0, y: 72, z: 75 },
                                 spawnpointLocation: { x: 0, y: 72, z: 70 },
                                 chestLocation: { x: 4, y: 72, z: 68 },
-                                island: { location: { x: -13, y: 55, z: 55 }, },
+                                island: { location: { x: -13, y: 55, z: 55 } },
                                 trader: [
                                     { location: { x: -6, y: 72, z: 71 }, rotation: 270, type: "item" },
                                     { location: { x: 6, y: 72, z: 71 }, rotation: 90, type: "upgrade" },
@@ -394,11 +405,11 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: 0, y: 72, z: -59 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: 0, y: 72, z: -59 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 0, y: 72, z: -75 },
                                 spawnpointLocation: { x: 0, y: 72, z: -70 },
                                 chestLocation: { x: 4, y: 72, z: -68 },
-                                island: { location: { x: -13, y: 55, z: -81 }, mirror: minecraft.StructureMirrorAxis.X, },
+                                island: { location: { x: -13, y: 55, z: -81 }, mirror: minecraft.StructureMirrorAxis.X },
                                 trader: [
                                     { location: { x: 6, y: 72, z: -71 }, rotation: 90, type: "item" },
                                     { location: { x: -6, y: 72, z: -71 }, rotation: 270, type: "upgrade" },
@@ -413,22 +424,20 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             id: "diamond_island",
                             loadTime: 1,
                             islandData: [
-                                { location: { x: 29, y: 60, z: -20 }, },
-                                { location: { x: -46, y: 60, z: -2 }, rotation: minecraft.StructureRotation.Rotate180, }
+                                { location: { x: 29, y: 60, z: -20 } },
+                                { location: { x: -46, y: 60, z: -2 }, rotation: minecraft.StructureRotation.Rotate180 },
                             ],
                         },
                         {
                             id: "center_island",
                             loadTime: 4,
-                            islandData: [
-                                { location: { x: -13, y: 56, z: -22 }, }
-                            ],
+                            islandData: [{ location: { x: -13, y: 56, z: -22 } }],
                         },
                     ],
                     size: {
                         heightLimitMax: 97,
                         heightLimitMin: 69,
-                    }
+                    },
                 },
             },
 
@@ -441,19 +450,25 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: 0, y: 77, z: -52 }, { x: 0, y: 77, z: 52 }],
-                        emeraldSpawnerLocation: [{ x: -21, y: 76, z: -21 }, { x: 21, y: 76, z: 21 }],
+                        diamondSpawnerLocation: [
+                            { x: 0, y: 77, z: -52 },
+                            { x: 0, y: 77, z: 52 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: -21, y: 76, z: -21 },
+                            { x: 21, y: 76, z: 21 },
+                        ],
                     },
                     team: {
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: 79, y: 77, z: 0 }, },
+                                bed: { location: { x: 79, y: 77, z: 0 } },
                                 resourceLocation: { x: 98, y: 79, z: 0 },
                                 spawnpointLocation: { x: 94, y: 79, z: 0 },
                                 chestLocation: { x: 91, y: 79, z: 4 },
-                                island: { location: { x: 73, y: 69, z: -15 }, },
-                                flagLocation: { from: { x: 91, y: 79, z: -8 }, to: { x: 91, y: 84, z: 8 }, },
+                                island: { location: { x: 73, y: 69, z: -15 } },
+                                flagLocation: { from: { x: 91, y: 79, z: -8 }, to: { x: 91, y: 84, z: 8 } },
                                 trader: [
                                     { location: { x: 94, y: 79, z: 8 }, rotation: 180, type: "item" },
                                     { location: { x: 94, y: 79, z: -8 }, rotation: 0, type: "upgrade" },
@@ -461,12 +476,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: -79, y: 77, z: 0 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -79, y: 77, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -98, y: 79, z: 0 },
                                 spawnpointLocation: { x: -94, y: 79, z: 0 },
                                 chestLocation: { x: -91, y: 79, z: 4 },
-                                island: { location: { x: -104, y: 69, z: -15 }, mirror: minecraft.StructureMirrorAxis.Z, },
-                                flagLocation: { from: { x: -91, y: 79, z: 8 }, to: { x: -91, y: 84, z: -8 }, },
+                                island: { location: { x: -104, y: 69, z: -15 }, mirror: minecraft.StructureMirrorAxis.Z },
+                                flagLocation: { from: { x: -91, y: 79, z: 8 }, to: { x: -91, y: 84, z: -8 } },
                                 trader: [
                                     { location: { x: -94, y: 79, z: -8 }, rotation: 0, type: "item" },
                                     { location: { x: -94, y: 79, z: 8 }, rotation: 180, type: "upgrade" },
@@ -481,22 +496,20 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             id: "diamond_island",
                             loadTime: 2,
                             islandData: [
-                                { location: { x: -20, y: 64, z: -65 }, },
-                                { location: { x: -20, y: 64, z: 40 }, mirror: minecraft.StructureMirrorAxis.X, }
+                                { location: { x: -20, y: 64, z: -65 } },
+                                { location: { x: -20, y: 64, z: 40 }, mirror: minecraft.StructureMirrorAxis.X },
                             ],
                         },
                         {
                             id: "center_island",
                             loadTime: 12,
-                            islandData: [
-                                { location: { x: -30, y: 54, z: -30 }, }
-                            ],
+                            islandData: [{ location: { x: -30, y: 54, z: -30 } }],
                         },
                     ],
                     size: {
                         heightLimitMax: 97,
                         heightLimitMin: 67,
-                    }
+                    },
                 },
             },
 
@@ -509,8 +522,14 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: 53, y: 83, z: 0 }, { x: -58, y: 83, z: 0 }],
-                        emeraldSpawnerLocation: [{ x: -20, y: 77, z: 0 }, { x: 17, y: 82, z: 0 }],
+                        diamondSpawnerLocation: [
+                            { x: 53, y: 83, z: 0 },
+                            { x: -58, y: 83, z: 0 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: -20, y: 77, z: 0 },
+                            { x: 17, y: 82, z: 0 },
+                        ],
                         distributeResource: false,
                         ironSpawnTimes: 1,
                     },
@@ -518,28 +537,28 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: -2, y: 73, z: 58 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: -2, y: 73, z: 58 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: -2, y: 75, z: 78 },
                                 spawnpointLocation: { x: -2, y: 75, z: 73 },
                                 chestLocation: { x: 2, y: 75, z: 68 },
-                                island: { location: { x: -13, y: 61, z: 53 }, },
-                                flagLocation: { from: { x: 6, y: 74, z: 65 }, to: { x: -10, y: 86, z: 81 }, },
+                                island: { location: { x: -13, y: 61, z: 53 } },
+                                flagLocation: { from: { x: 6, y: 74, z: 65 }, to: { x: -10, y: 86, z: 81 } },
                                 trader: [
-                                    { location: { x: -7, y: 75, z: 72 }, rotation: 270, type: "item", },
-                                    { location: { x: 3, y: 75, z: 72 }, rotation: 90, type: "upgrade", },
+                                    { location: { x: -7, y: 75, z: 72 }, rotation: 270, type: "item" },
+                                    { location: { x: 3, y: 75, z: 72 }, rotation: 90, type: "upgrade" },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: -2, y: 73, z: -58 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: -2, y: 73, z: -58 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: -2, y: 75, z: -78 },
                                 spawnpointLocation: { x: -2, y: 75, z: -73 },
                                 chestLocation: { x: 2, y: 75, z: -68 },
-                                island: { location: { x: -13, y: 61, z: -84 }, mirror: minecraft.StructureMirrorAxis.X, },
-                                flagLocation: { from: { x: -10, y: 74, z: -65 }, to: { x: 6, y: 86, z: -81 }, },
+                                island: { location: { x: -13, y: 61, z: -84 }, mirror: minecraft.StructureMirrorAxis.X },
+                                flagLocation: { from: { x: -10, y: 74, z: -65 }, to: { x: 6, y: 86, z: -81 } },
                                 trader: [
                                     { location: { x: 3, y: 75, z: -72 }, rotation: 90, type: "item" },
-                                    { location: { x: -7, y: 75, z: -72 }, rotation: 270, type: "upgrade", }
+                                    { location: { x: -7, y: 75, z: -72 }, rotation: 270, type: "upgrade" },
                                 ],
                             },
                         ],
@@ -551,22 +570,20 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             id: "diamond_island",
                             loadTime: 2,
                             islandData: [
-                                { location: { x: -69, y: 66, z: -13 }, },
-                                { location: { x: 43, y: 66, z: -13 }, rotation: minecraft.StructureRotation.Rotate180, }
+                                { location: { x: -69, y: 66, z: -13 } },
+                                { location: { x: 43, y: 66, z: -13 }, rotation: minecraft.StructureRotation.Rotate180 },
                             ],
                         },
                         {
                             id: "center_island",
                             loadTime: 11,
-                            islandData: [
-                                { location: { x: -34, y: 55, z: -25 }, }
-                            ],
+                            islandData: [{ location: { x: -34, y: 55, z: -25 } }],
                         },
                     ],
                     size: {
                         heightLimitMax: 100,
                         heightLimitMin: 69,
-                    }
+                    },
                 },
             },
 
@@ -579,20 +596,26 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: 48, y: 63, z: 10 }, { x: -48, y: 63, z: -10 }],
-                        emeraldSpawnerLocation: [{ x: -7, y: 68, z: -11 }, { x: 8, y: 68, z: 12 }],
+                        diamondSpawnerLocation: [
+                            { x: 48, y: 63, z: 10 },
+                            { x: -48, y: 63, z: -10 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: -7, y: 68, z: -11 },
+                            { x: 8, y: 68, z: 12 },
+                        ],
                         distributeResource: false,
                     },
                     team: {
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: 0, y: 65, z: -62 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: 0, y: 65, z: -62 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 0, y: 64, z: -78 },
                                 spawnpointLocation: { x: 0, y: 64, z: -74 },
                                 chestLocation: { x: 3, y: 64, z: -73 },
-                                island: { location: { x: -12, y: 55, z: -82 }, },
-                                flagLocation: { from: { x: -5, y: 75, z: -72 }, to: { x: 13, y: 81, z: -69 }, },
+                                island: { location: { x: -12, y: 55, z: -82 } },
+                                flagLocation: { from: { x: -5, y: 75, z: -72 }, to: { x: 13, y: 81, z: -69 } },
                                 trader: [
                                     { location: { x: 6, y: 64, z: -75.5 }, rotation: 90, type: "item" },
                                     { location: { x: -6, y: 64, z: -75.5 }, rotation: 270, type: "upgrade" },
@@ -600,12 +623,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: 0, y: 65, z: 61 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: 0, y: 65, z: 61 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 0, y: 64, z: 77 },
                                 spawnpointLocation: { x: 0, y: 64, z: 73 },
                                 chestLocation: { x: -3, y: 64, z: 72 },
-                                island: { location: { x: -14, y: 55, z: 55 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                flagLocation: { from: { x: 5, y: 75, z: 71 }, to: { x: -13, y: 81, z: 68 }, },
+                                island: { location: { x: -14, y: 55, z: 55 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                flagLocation: { from: { x: 5, y: 75, z: 71 }, to: { x: -13, y: 81, z: 68 } },
                                 trader: [
                                     { location: { x: -6, y: 64, z: 74.5 }, rotation: 270, type: "item" },
                                     { location: { x: 6, y: 64, z: 74.5 }, rotation: 90, type: "upgrade" },
@@ -620,23 +643,21 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             id: "diamond_island",
                             loadTime: 1,
                             islandData: [
-                                { location: { x: -63, y: 58, z: -24 }, },
-                                { location: { x: 38, y: 58, z: -5 }, rotation: minecraft.StructureRotation.Rotate180, }
+                                { location: { x: -63, y: 58, z: -24 } },
+                                { location: { x: 38, y: 58, z: -5 }, rotation: minecraft.StructureRotation.Rotate180 },
                             ],
                         },
                         {
                             id: "center_island",
                             loadTime: 10,
-                            islandData: [
-                                { location: { x: -21, y: 49, z: -22 }, }
-                            ],
+                            islandData: [{ location: { x: -21, y: 49, z: -22 } }],
                         },
                     ],
                     size: {
                         heightLimitMax: 90,
                         heightLimitMin: 60,
-                    }
-                }
+                    },
+                },
             },
 
             /** 地图：废墟 @type {BedwarsMapData} */
@@ -648,19 +669,25 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: -47, y: 69, z: -10 }, { x: 47, y: 69, z: 10 }],
-                        emeraldSpawnerLocation: [{ x: 17, y: 69, z: -6 }, { x: -17, y: 69, z: 6 }],
+                        diamondSpawnerLocation: [
+                            { x: -47, y: 69, z: -10 },
+                            { x: 47, y: 69, z: 10 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: 17, y: 69, z: -6 },
+                            { x: -17, y: 69, z: 6 },
+                        ],
                     },
                     team: {
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: -4, y: 71, z: -64 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: -4, y: 71, z: -64 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 0, y: 72, z: -82 },
                                 spawnpointLocation: { x: 0, y: 72, z: -78 },
                                 chestLocation: { x: 5, y: 72, z: -76 },
-                                island: { location: { x: -15, y: 61, z: -88 }, },
-                                flagLocation: { from: { x: -6, y: 76, z: -72 }, to: { x: 6, y: 79, z: -76 }, },
+                                island: { location: { x: -15, y: 61, z: -88 } },
+                                flagLocation: { from: { x: -6, y: 76, z: -72 }, to: { x: 6, y: 79, z: -76 } },
                                 trader: [
                                     { location: { x: 6, y: 72, z: -79.5 }, rotation: 90, type: "item" },
                                     { location: { x: -6, y: 72, z: -79.5 }, rotation: 270, type: "upgrade" },
@@ -668,12 +695,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: 4, y: 71, z: 64 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: 4, y: 71, z: 64 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 0, y: 72, z: 82 },
                                 spawnpointLocation: { x: 0, y: 72, z: 78 },
                                 chestLocation: { x: -5, y: 72, z: 76 },
-                                island: { location: { x: -15, y: 61, z: 59 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                flagLocation: { from: { x: 6, y: 76, z: 72 }, to: { x: -6, y: 79, z: 76 }, },
+                                island: { location: { x: -15, y: 61, z: 59 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                flagLocation: { from: { x: 6, y: 76, z: 72 }, to: { x: -6, y: 79, z: 76 } },
                                 trader: [
                                     { location: { x: -6, y: 72, z: 79.5 }, rotation: 270, type: "item" },
                                     { location: { x: 6, y: 72, z: 79.5 }, rotation: 90, type: "upgrade" },
@@ -688,30 +715,26 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             id: "diamond_island",
                             loadTime: 2,
                             islandData: [
-                                { location: { x: -60, y: 62, z: -22 }, },
-                                { location: { x: 35, y: 62, z: -7 }, rotation: minecraft.StructureRotation.Rotate180, }
+                                { location: { x: -60, y: 62, z: -22 } },
+                                { location: { x: 35, y: 62, z: -7 }, rotation: minecraft.StructureRotation.Rotate180 },
                             ],
                         },
                         {
                             id: "center_island",
                             loadTime: 5,
-                            islandData: [
-                                { location: { x: -24, y: 61, z: -25 }, }
-                            ],
+                            islandData: [{ location: { x: -24, y: 61, z: -25 } }],
                         },
                     ],
                     size: {
                         heightLimitMax: 96,
                         heightLimitMin: 65,
-                    }
-                }
-            }
-
+                    },
+                },
+            },
         },
 
         /** 4 队地图 */
         fourTeams: {
-
             /** 水族馆 @type {BedwarsMapData} */
             aquarium: {
                 description: {
@@ -721,62 +744,70 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: -41, y: 81, z: -39 }, { x: 39, y: 81, z: -41 }, { x: 41, y: 81, z: 39 }, { x: -39, y: 81, z: 41 },],
-                        emeraldSpawnerLocation: [{ x: -10, y: 94, z: -11 }, { x: 8, y: 94, z: 11 },],
+                        diamondSpawnerLocation: [
+                            { x: -41, y: 81, z: -39 },
+                            { x: 39, y: 81, z: -41 },
+                            { x: 41, y: 81, z: 39 },
+                            { x: -39, y: 81, z: 41 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: -10, y: 94, z: -11 },
+                            { x: 8, y: 94, z: 11 },
+                        ],
                     },
                     team: {
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: 0, y: 87, z: -48 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: 0, y: 87, z: -48 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 0, y: 87, z: -64 },
                                 spawnpointLocation: { x: 0, y: 87, z: -58 },
                                 chestLocation: { x: 3, y: 87, z: -55 },
-                                island: { location: { x: -17, y: 81, z: -93 }, },
-                                flagLocation: { from: { x: -13, y: 82, z: -89 }, to: { x: 22, y: 104, z: -53 }, },
+                                island: { location: { x: -17, y: 81, z: -93 } },
+                                flagLocation: { from: { x: -13, y: 82, z: -89 }, to: { x: 22, y: 104, z: -53 } },
                                 trader: [
-                                    { location: { x: 5, y: 87, z: -59.5 }, rotation: 90, type: "item", },
-                                    { location: { x: 5, y: 87, z: -57.5 }, rotation: 90, type: "upgrade", },
+                                    { location: { x: 5, y: 87, z: -59.5 }, rotation: 90, type: "item" },
+                                    { location: { x: 5, y: 87, z: -57.5 }, rotation: 90, type: "upgrade" },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: 48, y: 87, z: 0 }, },
+                                bed: { location: { x: 48, y: 87, z: 0 } },
                                 resourceLocation: { x: 64, y: 87, z: 0 },
                                 spawnpointLocation: { x: 58, y: 87, z: 0 },
                                 chestLocation: { x: 55, y: 87, z: 3 },
-                                island: { location: { x: 45, y: 81, z: -17 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                flagLocation: { from: { x: 89, y: 82, z: -13 }, to: { x: 53, y: 104, z: 22 }, },
+                                island: { location: { x: 45, y: 81, z: -17 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                flagLocation: { from: { x: 89, y: 82, z: -13 }, to: { x: 53, y: 104, z: 22 } },
                                 trader: [
-                                    { location: { x: 59.5, y: 87, z: 5 }, rotation: 180, type: "item", },
-                                    { location: { x: 57.5, y: 87, z: 5 }, rotation: 180, type: "upgrade", },
+                                    { location: { x: 59.5, y: 87, z: 5 }, rotation: 180, type: "item" },
+                                    { location: { x: 57.5, y: 87, z: 5 }, rotation: 180, type: "upgrade" },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Green,
-                                bed: { location: { x: 0, y: 87, z: 48 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: 0, y: 87, z: 48 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 0, y: 87, z: 64 },
                                 spawnpointLocation: { x: 0, y: 87, z: 58 },
                                 chestLocation: { x: -3, y: 87, z: 55 },
                                 island: { location: { x: -25, y: 81, z: 45 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                flagLocation: { from: { x: 13, y: 82, z: 89 }, to: { x: -22, y: 104, z: 53 }, },
+                                flagLocation: { from: { x: 13, y: 82, z: 89 }, to: { x: -22, y: 104, z: 53 } },
                                 trader: [
-                                    { location: { x: -5, y: 87, z: 59.5 }, rotation: 270, type: "item", },
-                                    { location: { x: -5, y: 87, z: 57.5 }, rotation: 270, type: "upgrade", },
-                                ]
+                                    { location: { x: -5, y: 87, z: 59.5 }, rotation: 270, type: "item" },
+                                    { location: { x: -5, y: 87, z: 57.5 }, rotation: 270, type: "upgrade" },
+                                ],
                             },
                             {
                                 id: BedwarsTeamType.Yellow,
-                                bed: { location: { x: -48, y: 87, z: 0 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -48, y: 87, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -64, y: 87, z: 0 },
                                 spawnpointLocation: { x: -58, y: 87, z: 0 },
                                 chestLocation: { x: -55, y: 87, z: -3 },
-                                island: { location: { x: -93, y: 81, z: -25 }, rotation: minecraft.StructureRotation.Rotate270, },
-                                flagLocation: { from: { x: -89, y: 82, z: 13 }, to: { x: -53, y: 104, z: -22 }, },
+                                island: { location: { x: -93, y: 81, z: -25 }, rotation: minecraft.StructureRotation.Rotate270 },
+                                flagLocation: { from: { x: -89, y: 82, z: 13 }, to: { x: -53, y: 104, z: -22 } },
                                 trader: [
-                                    { location: { x: -59.5, y: 87, z: -5 }, rotation: 0, type: "item", },
-                                    { location: { x: -57.5, y: 87, z: -5 }, rotation: 0, type: "upgrade", },
-                                ]
+                                    { location: { x: -59.5, y: 87, z: -5 }, rotation: 0, type: "item" },
+                                    { location: { x: -57.5, y: 87, z: -5 }, rotation: 0, type: "upgrade" },
+                                ],
                             },
                         ],
                         islandLoadTime: 4,
@@ -787,25 +818,23 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             id: "diamond_island",
                             loadTime: 2,
                             islandData: [
-                                { location: { x: -54, y: 70, z: -55 }, },
-                                { location: { x: 31, y: 70, z: -54 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                { location: { x: 31, y: 70, z: 31 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                { location: { x: -55, y: 70, z: 31 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                { location: { x: -54, y: 70, z: -55 } },
+                                { location: { x: 31, y: 70, z: -54 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                { location: { x: 31, y: 70, z: 31 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                { location: { x: -55, y: 70, z: 31 }, rotation: minecraft.StructureRotation.Rotate270 },
                             ],
                         },
                         {
                             id: "center_island",
                             loadTime: 5,
-                            islandData: [
-                                { location: { x: -19, y: 66, z: -20 }, }
-                            ],
+                            islandData: [{ location: { x: -19, y: 66, z: -20 } }],
                         },
                     ],
                     size: {
                         heightLimitMax: 112,
                         heightLimitMin: 78,
-                    }
-                }
+                    },
+                },
             },
 
             /** 拱形廊道 @type {BedwarsMapData} */
@@ -817,8 +846,16 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: 34, y: 65, z: -49 }, { x: 49, y: 65, z: 34 }, { x: -34, y: 65, z: 49 }, { x: -49, y: 65, z: -34 },],
-                        emeraldSpawnerLocation: [{ x: 0, y: 64, z: 0 }, { x: 0, y: 74, z: 0 },],
+                        diamondSpawnerLocation: [
+                            { x: 34, y: 65, z: -49 },
+                            { x: 49, y: 65, z: 34 },
+                            { x: -34, y: 65, z: 49 },
+                            { x: -49, y: 65, z: -34 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: 0, y: 64, z: 0 },
+                            { x: 0, y: 74, z: 0 },
+                        ],
                         distributeResource: false,
                         ironSpawnTimes: 1,
                     },
@@ -826,54 +863,54 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: -15, y: 66, z: -66 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: -15, y: 66, z: -66 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: -14, y: 65, z: -79 },
                                 spawnpointLocation: { x: -14, y: 65, z: -75 },
                                 chestLocation: { x: -11, y: 65, z: -73 },
-                                island: { location: { x: -22, y: 62, z: -83 }, },
-                                flagLocation: { from: { x: -19, y: 70, z: -70 }, to: { x: -9, y: 83, z: -78 }, },
+                                island: { location: { x: -22, y: 62, z: -83 } },
+                                flagLocation: { from: { x: -19, y: 70, z: -70 }, to: { x: -9, y: 83, z: -78 } },
                                 trader: [
-                                    { type: "item", location: { x: -9, y: 65, z: -75.5 }, rotation: 90, },
-                                    { type: "upgrade", location: { x: -19, y: 65, z: -75.5 }, rotation: 270, },
+                                    { type: "item", location: { x: -9, y: 65, z: -75.5 }, rotation: 90 },
+                                    { type: "upgrade", location: { x: -19, y: 65, z: -75.5 }, rotation: 270 },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: 66, y: 66, z: -15 }, },
+                                bed: { location: { x: 66, y: 66, z: -15 } },
                                 resourceLocation: { x: 79, y: 65, z: -14 },
                                 spawnpointLocation: { x: 75, y: 65, z: -14 },
                                 chestLocation: { x: 73, y: 65, z: -11 },
-                                island: { location: { x: 62, y: 62, z: -22 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                flagLocation: { from: { x: 70, y: 70, z: -19 }, to: { x: 78, y: 83, z: -9 }, },
+                                island: { location: { x: 62, y: 62, z: -22 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                flagLocation: { from: { x: 70, y: 70, z: -19 }, to: { x: 78, y: 83, z: -9 } },
                                 trader: [
-                                    { type: "item", location: { x: 75.5, y: 65, z: -9 }, rotation: 180, },
-                                    { type: "upgrade", location: { x: 75.5, y: 65, z: -19 }, rotation: 90, },
-                                ]
+                                    { type: "item", location: { x: 75.5, y: 65, z: -9 }, rotation: 180 },
+                                    { type: "upgrade", location: { x: 75.5, y: 65, z: -19 }, rotation: 90 },
+                                ],
                             },
                             {
                                 id: BedwarsTeamType.Green,
-                                bed: { location: { x: 15, y: 66, z: 66 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: 15, y: 66, z: 66 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 14, y: 65, z: 79 },
                                 spawnpointLocation: { x: 14, y: 65, z: 75 },
                                 chestLocation: { x: 11, y: 65, z: 73 },
-                                island: { location: { x: 4, y: 62, z: 62 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                island: { location: { x: 4, y: 62, z: 62 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 flagLocation: { from: { x: 19, y: 70, z: 70 }, to: { x: 9, y: 83, z: 78 } },
                                 trader: [
-                                    { type: "item", location: { x: 9, y: 65, z: 75.5 }, rotation: 270, },
-                                    { type: "upgrade", location: { x: 19, y: 65, z: 75.5 }, rotation: 90, },
+                                    { type: "item", location: { x: 9, y: 65, z: 75.5 }, rotation: 270 },
+                                    { type: "upgrade", location: { x: 19, y: 65, z: 75.5 }, rotation: 90 },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Yellow,
-                                bed: { location: { x: -66, y: 66, z: 15 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -66, y: 66, z: 15 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -79, y: 65, z: 14 },
                                 spawnpointLocation: { x: -75, y: 65, z: 14 },
                                 chestLocation: { x: -73, y: 65, z: 11 },
-                                island: { location: { x: -83, y: 62, z: 4 }, rotation: minecraft.StructureRotation.Rotate270, },
-                                flagLocation: { from: { x: -70, y: 70, z: 19 }, to: { x: -78, y: 83, z: 9 }, },
+                                island: { location: { x: -83, y: 62, z: 4 }, rotation: minecraft.StructureRotation.Rotate270 },
+                                flagLocation: { from: { x: -70, y: 70, z: 19 }, to: { x: -78, y: 83, z: 9 } },
                                 trader: [
-                                    { type: "item", location: { x: -75.5, y: 65, z: 9 }, rotation: 90, },
-                                    { type: "upgrade", location: { x: -75.5, y: 65, z: 19 }, rotation: 180, },
+                                    { type: "item", location: { x: -75.5, y: 65, z: 9 }, rotation: 90 },
+                                    { type: "upgrade", location: { x: -75.5, y: 65, z: 19 }, rotation: 180 },
                                 ],
                             },
                         ],
@@ -885,26 +922,23 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             id: "diamond_island",
                             loadTime: 1,
                             islandData: [
-                                { location: { x: 29, y: 61, z: -59 }, },
-                                { location: { x: 44, y: 61, z: 29 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                { location: { x: -44, y: 61, z: 44 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                { location: { x: -59, y: 61, z: -44 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                { location: { x: 29, y: 61, z: -59 } },
+                                { location: { x: 44, y: 61, z: 29 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                { location: { x: -44, y: 61, z: 44 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                { location: { x: -59, y: 61, z: -44 }, rotation: minecraft.StructureRotation.Rotate270 },
                             ],
                         },
                         {
                             id: "center_island",
                             loadTime: 6,
-                            islandData: [
-                                { location: { x: -26, y: 58, z: -27 }, }
-                            ],
+                            islandData: [{ location: { x: -26, y: 58, z: -27 } }],
                         },
                     ],
                     size: {
                         heightLimitMax: 91,
                         heightLimitMin: 63,
-                    }
-                }
-
+                    },
+                },
             },
 
             /** 海岸 @type {BedwarsMapData} */
@@ -916,8 +950,16 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: 44, y: 63, z: -46 }, { x: 47, y: 63, z: 45 }, { x: -44, y: 63, z: 48 }, { x: -47, y: 63, z: -43 },],
-                        emeraldSpawnerLocation: [{ x: 0, y: 64, z: 1 }, { x: 0, y: 83, z: 1 },],
+                        diamondSpawnerLocation: [
+                            { x: 44, y: 63, z: -46 },
+                            { x: 47, y: 63, z: 45 },
+                            { x: -44, y: 63, z: 48 },
+                            { x: -47, y: 63, z: -43 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: 0, y: 64, z: 1 },
+                            { x: 0, y: 83, z: 1 },
+                        ],
                         distributeResource: false,
                     },
                     team: {
@@ -976,32 +1018,30 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                         ],
                         islandLoadTime: 1,
-                        healPoolRadius: 18
+                        healPoolRadius: 18,
                     },
                     island: [
                         {
                             id: "diamond_island",
                             loadTime: 1,
                             islandData: [
-                                { location: { x: 38, y: 57, z: -58 }, rotation: minecraft.StructureRotation.None, },
-                                { location: { x: 41, y: 57, z: 39 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                { location: { x: -58, y: 57, z: 42 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                { location: { x: -59, y: 57, z: -57 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                { location: { x: 38, y: 57, z: -58 }, rotation: minecraft.StructureRotation.None },
+                                { location: { x: 41, y: 57, z: 39 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                { location: { x: -58, y: 57, z: 42 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                { location: { x: -59, y: 57, z: -57 }, rotation: minecraft.StructureRotation.Rotate270 },
                             ],
                         },
                         {
                             id: "center_island",
                             loadTime: 7,
-                            islandData: [
-                                { location: { x: -20, y: 45, z: -19 }, rotation: minecraft.StructureRotation.None, },
-                            ],
-                        }
+                            islandData: [{ location: { x: -20, y: 45, z: -19 }, rotation: minecraft.StructureRotation.None }],
+                        },
                     ],
                     size: {
                         heightLimitMax: 101,
                         heightLimitMin: 57,
-                    }
-                }
+                    },
+                },
             },
 
             /** 蘑菇岛 @type {BedwarsMapData} */
@@ -1013,61 +1053,69 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: 43, y: 68, z: -43 }, { x: 43, y: 68, z: 43 }, { x: -43, y: 68, z: 43 }, { x: -43, y: 68, z: -43 },],
-                        emeraldSpawnerLocation: [{ x: -11, y: 72, z: -12 }, { x: 9, y: 72, z: 12 },],
+                        diamondSpawnerLocation: [
+                            { x: 43, y: 68, z: -43 },
+                            { x: 43, y: 68, z: 43 },
+                            { x: -43, y: 68, z: 43 },
+                            { x: -43, y: 68, z: -43 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: -11, y: 72, z: -12 },
+                            { x: 9, y: 72, z: 12 },
+                        ],
                     },
                     team: {
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: 0, y: 69, z: 66 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: 0, y: 69, z: 66 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 0, y: 68, z: 82 },
                                 spawnpointLocation: { x: 0, y: 68, z: 78 },
                                 chestLocation: { x: -3, y: 68, z: 77 },
-                                island: { location: { x: -11, y: 61, z: 60 }, },
-                                flagLocation: { from: { x: 9, y: 82, z: 69 }, to: { x: -9, y: 85, z: 74 }, },
+                                island: { location: { x: -11, y: 61, z: 60 } },
+                                flagLocation: { from: { x: 9, y: 82, z: 69 }, to: { x: -9, y: 85, z: 74 } },
                                 trader: [
-                                    { type: "item", location: { x: -5, y: 68, z: 79.5 }, rotation: 180, },
-                                    { type: "upgrade", location: { x: 6, y: 68, z: 79.5 }, rotation: 0, },
-                                ]
+                                    { type: "item", location: { x: -5, y: 68, z: 79.5 }, rotation: 180 },
+                                    { type: "upgrade", location: { x: 6, y: 68, z: 79.5 }, rotation: 0 },
+                                ],
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: -68, y: 69, z: 0 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -68, y: 69, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -84, y: 68, z: 0 },
                                 spawnpointLocation: { x: -80, y: 68, z: 0 },
                                 chestLocation: { x: -79, y: 68, z: -3 },
-                                island: { location: { x: -87, y: 61, z: -11 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                flagLocation: { from: { x: -71, y: 82, z: 9 }, to: { x: -76, y: 85, z: -9 }, },
+                                island: { location: { x: -87, y: 61, z: -11 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                flagLocation: { from: { x: -71, y: 82, z: 9 }, to: { x: -76, y: 85, z: -9 } },
                                 trader: [
-                                    { type: "item", location: { x: -81.5, y: 68, z: -5 }, rotation: 270, },
-                                    { type: "upgrade", location: { x: -81.5, y: 68, z: 6 }, rotation: 90, },
+                                    { type: "item", location: { x: -81.5, y: 68, z: -5 }, rotation: 270 },
+                                    { type: "upgrade", location: { x: -81.5, y: 68, z: 6 }, rotation: 90 },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Green,
-                                bed: { location: { x: -2, y: 69, z: -68 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: -2, y: 69, z: -68 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: -2, y: 68, z: -84 },
                                 spawnpointLocation: { x: -2, y: 68, z: -80 },
                                 chestLocation: { x: 1, y: 68, z: -79 },
-                                island: { location: { x: -13, y: 61, z: -87 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                flagLocation: { from: { x: -11, y: 82, z: -71 }, to: { x: 8, y: 85, z: -76 }, },
+                                island: { location: { x: -13, y: 61, z: -87 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                flagLocation: { from: { x: -11, y: 82, z: -71 }, to: { x: 8, y: 85, z: -76 } },
                                 trader: [
-                                    { type: "item", location: { x: 3, y: 68, z: -81.5 }, rotation: 0, },
-                                    { type: "upgrade", location: { x: -8, y: 68, z: -81.5 }, rotation: 180, },
+                                    { type: "item", location: { x: 3, y: 68, z: -81.5 }, rotation: 0 },
+                                    { type: "upgrade", location: { x: -8, y: 68, z: -81.5 }, rotation: 180 },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Yellow,
-                                bed: { location: { x: 66, y: 69, z: -2 }, },
+                                bed: { location: { x: 66, y: 69, z: -2 } },
                                 resourceLocation: { x: 82, y: 68, z: -2 },
                                 spawnpointLocation: { x: 78, y: 68, z: -2 },
                                 chestLocation: { x: 77, y: 68, z: 1 },
-                                island: { location: { x: 60, y: 61, z: -13 }, rotation: minecraft.StructureRotation.Rotate270, },
-                                flagLocation: { from: { x: 69, y: 82, z: -11 }, to: { x: 74, y: 85, z: 7 }, },
+                                island: { location: { x: 60, y: 61, z: -13 }, rotation: minecraft.StructureRotation.Rotate270 },
+                                flagLocation: { from: { x: 69, y: 82, z: -11 }, to: { x: 74, y: 85, z: 7 } },
                                 trader: [
-                                    { type: "item", location: { x: 79.5, y: 68, z: 3 }, rotation: 90, },
-                                    { type: "upgrade", location: { x: 79.5, y: 68, z: -8 }, rotation: 270, },
+                                    { type: "item", location: { x: 79.5, y: 68, z: 3 }, rotation: 90 },
+                                    { type: "upgrade", location: { x: 79.5, y: 68, z: -8 }, rotation: 270 },
                                 ],
                             },
                         ],
@@ -1079,24 +1127,22 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             id: "diamond_island",
                             loadTime: 1,
                             islandData: [
-                                { location: { x: -55, y: 64, z: 36 }, },
-                                { location: { x: -55, y: 64, z: -55 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                { location: { x: 36, y: 64, z: -55 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                { location: { x: 36, y: 64, z: 36 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                { location: { x: -55, y: 64, z: 36 } },
+                                { location: { x: -55, y: 64, z: -55 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                { location: { x: 36, y: 64, z: -55 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                { location: { x: 36, y: 64, z: 36 }, rotation: minecraft.StructureRotation.Rotate270 },
                             ],
                         },
                         {
                             id: "center_island",
                             loadTime: 7,
-                            islandData: [
-                                { location: { x: -27, y: 56, z: -27 }, }
-                            ],
+                            islandData: [{ location: { x: -27, y: 56, z: -27 } }],
                         },
                     ],
                     size: {
                         heightLimitMax: 94,
                         heightLimitMin: 65,
-                    }
+                    },
                 },
             },
 
@@ -1109,8 +1155,16 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: 31, y: 65, z: -30 }, { x: 30, y: 65, z: 31 }, { x: -31, y: 65, z: 30 }, { x: -30, y: 65, z: -31 },],
-                        emeraldSpawnerLocation: [{ x: 0, y: 65, z: 0 }, { x: 0, y: 73, z: 0 },],
+                        diamondSpawnerLocation: [
+                            { x: 31, y: 65, z: -30 },
+                            { x: 30, y: 65, z: 31 },
+                            { x: -31, y: 65, z: 30 },
+                            { x: -30, y: 65, z: -31 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: 0, y: 65, z: 0 },
+                            { x: 0, y: 73, z: 0 },
+                        ],
                         distributeResource: false,
                         clearVelocity: false,
                         ironSpawnTimes: 1,
@@ -1119,54 +1173,54 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: 0, y: 66, z: -48 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: 0, y: 66, z: -48 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 0, y: 66, z: -64 },
                                 spawnpointLocation: { x: 0, y: 66, z: -58 },
                                 chestLocation: { x: 3, y: 66, z: -55 },
-                                island: { location: { x: -11, y: 55, z: -67 }, },
-                                flagLocation: { from: { x: -6, y: 73, z: -45 }, to: { x: 7, y: 59, z: -67 }, },
+                                island: { location: { x: -11, y: 55, z: -67 } },
+                                flagLocation: { from: { x: -6, y: 73, z: -45 }, to: { x: 7, y: 59, z: -67 } },
                                 trader: [
-                                    { type: "item", location: { x: 5, y: 66, z: -58 }, rotation: 180, },
-                                    { type: "upgrade", location: { x: -5, y: 66, z: -58 }, rotation: 0, },
-                                ]
+                                    { type: "item", location: { x: 5, y: 66, z: -58 }, rotation: 180 },
+                                    { type: "upgrade", location: { x: -5, y: 66, z: -58 }, rotation: 0 },
+                                ],
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: 48, y: 66, z: 0 }, },
+                                bed: { location: { x: 48, y: 66, z: 0 } },
                                 resourceLocation: { x: 64, y: 66, z: 0 },
                                 spawnpointLocation: { x: 58, y: 66, z: 0 },
                                 chestLocation: { x: 55, y: 66, z: 3 },
-                                island: { location: { x: 43, y: 55, z: -11 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                flagLocation: { from: { x: 45, y: 73, z: -6 }, to: { x: 67, y: 59, z: 7 }, },
+                                island: { location: { x: 43, y: 55, z: -11 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                flagLocation: { from: { x: 45, y: 73, z: -6 }, to: { x: 67, y: 59, z: 7 } },
                                 trader: [
-                                    { type: "item", location: { x: 58, y: 66, z: 5 }, rotation: 270, },
-                                    { type: "upgrade", location: { x: 58, y: 66, z: -5 }, rotation: 90, },
+                                    { type: "item", location: { x: 58, y: 66, z: 5 }, rotation: 270 },
+                                    { type: "upgrade", location: { x: 58, y: 66, z: -5 }, rotation: 90 },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Green,
-                                bed: { location: { x: 0, y: 66, z: 48 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: 0, y: 66, z: 48 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 0, y: 66, z: 64 },
                                 spawnpointLocation: { x: 0, y: 66, z: 58 },
                                 chestLocation: { x: -3, y: 66, z: 55 },
-                                island: { location: { x: -11, y: 55, z: 43 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                flagLocation: { from: { x: 6, y: 73, z: 45 }, to: { x: -7, y: 59, z: 67 }, },
+                                island: { location: { x: -11, y: 55, z: 43 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                flagLocation: { from: { x: 6, y: 73, z: 45 }, to: { x: -7, y: 59, z: 67 } },
                                 trader: [
-                                    { type: "item", location: { x: -5, y: 66, z: 58 }, rotation: 0, },
-                                    { type: "upgrade", location: { x: 5, y: 66, z: 58 }, rotation: 180, },
+                                    { type: "item", location: { x: -5, y: 66, z: 58 }, rotation: 0 },
+                                    { type: "upgrade", location: { x: 5, y: 66, z: 58 }, rotation: 180 },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Yellow,
-                                bed: { location: { x: -48, y: 66, z: 0 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -48, y: 66, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -64, y: 66, z: 0 },
                                 spawnpointLocation: { x: -58, y: 66, z: 0 },
                                 chestLocation: { x: -55, y: 66, z: -3 },
-                                island: { location: { x: -67, y: 55, z: -11 }, rotation: minecraft.StructureRotation.Rotate270, },
-                                flagLocation: { from: { x: -45, y: 73, z: 6 }, to: { x: -67, y: 59, z: -7 }, },
+                                island: { location: { x: -67, y: 55, z: -11 }, rotation: minecraft.StructureRotation.Rotate270 },
+                                flagLocation: { from: { x: -45, y: 73, z: 6 }, to: { x: -67, y: 59, z: -7 } },
                                 trader: [
-                                    { type: "item", location: { x: -58, y: 66, z: -5 }, rotation: 90, },
-                                    { type: "upgrade", location: { x: -58, y: 66, z: 5 }, rotation: 270, },
+                                    { type: "item", location: { x: -58, y: 66, z: -5 }, rotation: 90 },
+                                    { type: "upgrade", location: { x: -58, y: 66, z: 5 }, rotation: 270 },
                                 ],
                             },
                         ],
@@ -1178,25 +1232,23 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             id: "diamond_island",
                             loadTime: 1,
                             islandData: [
-                                { location: { x: 23, y: 55, z: -36 }, },
-                                { location: { x: 22, y: 55, z: 23 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                { location: { x: -38, y: 55, z: 22 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                { location: { x: -36, y: 55, z: -38 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                { location: { x: 23, y: 55, z: -36 } },
+                                { location: { x: 22, y: 55, z: 23 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                { location: { x: -38, y: 55, z: 22 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                { location: { x: -36, y: 55, z: -38 }, rotation: minecraft.StructureRotation.Rotate270 },
                             ],
                         },
                         {
                             id: "center_island",
                             loadTime: 4,
-                            islandData: [
-                                { location: { x: -17, y: 54, z: -17 }, }
-                            ],
+                            islandData: [{ location: { x: -17, y: 54, z: -17 } }],
                         },
                     ],
                     size: {
                         heightLimitMax: 91,
                         heightLimitMin: 63,
                     },
-                }
+                },
             },
 
             /** 铁索连环 @type {BedwarsMapData} */
@@ -1208,61 +1260,69 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: 36, y: 65, z: 34 }, { x: -34, y: 65, z: 36 }, { x: -36, y: 65, z: -34 }, { x: 34, y: 65, z: -36 },],
-                        emeraldSpawnerLocation: [{ x: -11, y: 65, z: 0 }, { x: 11, y: 65, z: 0 },],
+                        diamondSpawnerLocation: [
+                            { x: 36, y: 65, z: 34 },
+                            { x: -34, y: 65, z: 36 },
+                            { x: -36, y: 65, z: -34 },
+                            { x: 34, y: 65, z: -36 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: -11, y: 65, z: 0 },
+                            { x: 11, y: 65, z: 0 },
+                        ],
                     },
                     team: {
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: 69, y: 65, z: 0 }, },
+                                bed: { location: { x: 69, y: 65, z: 0 } },
                                 resourceLocation: { x: 86, y: 64, z: 0 },
                                 spawnpointLocation: { x: 81, y: 64, z: 0 },
                                 chestLocation: { x: 80, y: 64, z: 5 },
-                                island: { location: { x: 63, y: 55, z: -12 }, },
-                                flagLocation: { from: { x: 76, y: 70, z: -7 }, to: { x: 88, y: 79, z: 7 }, },
+                                island: { location: { x: 63, y: 55, z: -12 } },
+                                flagLocation: { from: { x: 76, y: 70, z: -7 }, to: { x: 88, y: 79, z: 7 } },
                                 trader: [
-                                    { type: "item", location: { x: 83, y: 64, z: 8 }, rotation: 180, },
-                                    { type: "upgrade", location: { x: 83, y: 64, z: -8 }, rotation: 0, },
+                                    { type: "item", location: { x: 83, y: 64, z: 8 }, rotation: 180 },
+                                    { type: "upgrade", location: { x: 83, y: 64, z: -8 }, rotation: 0 },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: 0, y: 65, z: 69 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: 0, y: 65, z: 69 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 0, y: 64, z: 86 },
                                 spawnpointLocation: { x: 0, y: 64, z: 81 },
                                 chestLocation: { x: -5, y: 64, z: 80 },
-                                island: { location: { x: -11, y: 55, z: 63 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                flagLocation: { from: { x: 7, y: 70, z: 76 }, to: { x: -7, y: 79, z: 88 }, },
+                                island: { location: { x: -11, y: 55, z: 63 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                flagLocation: { from: { x: 7, y: 70, z: 76 }, to: { x: -7, y: 79, z: 88 } },
                                 trader: [
-                                    { type: "item", location: { x: -8, y: 64, z: 83 }, rotation: 270, },
-                                    { type: "upgrade", location: { x: 8, y: 64, z: 83 }, rotation: 90, },
+                                    { type: "item", location: { x: -8, y: 64, z: 83 }, rotation: 270 },
+                                    { type: "upgrade", location: { x: 8, y: 64, z: 83 }, rotation: 90 },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Green,
-                                bed: { location: { x: -69, y: 65, z: 0 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -69, y: 65, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -86, y: 64, z: 0 },
                                 spawnpointLocation: { x: -81, y: 64, z: 0 },
                                 chestLocation: { x: -80, y: 64, z: -5 },
-                                island: { location: { x: -89, y: 55, z: -11 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                flagLocation: { from: { x: -76, y: 70, z: 7 }, to: { x: -88, y: 79, z: -7 }, },
+                                island: { location: { x: -89, y: 55, z: -11 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                flagLocation: { from: { x: -76, y: 70, z: 7 }, to: { x: -88, y: 79, z: -7 } },
                                 trader: [
-                                    { type: "item", location: { x: -83, y: 64, z: -8 }, rotation: 0, },
-                                    { type: "upgrade", location: { x: -83, y: 64, z: 8 }, rotation: 180, },
+                                    { type: "item", location: { x: -83, y: 64, z: -8 }, rotation: 0 },
+                                    { type: "upgrade", location: { x: -83, y: 64, z: 8 }, rotation: 180 },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Yellow,
-                                bed: { location: { x: 0, y: 65, z: -69 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: 0, y: 65, z: -69 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 0, y: 64, z: -86 },
                                 spawnpointLocation: { x: 0, y: 64, z: -81 },
                                 chestLocation: { x: 5, y: 64, z: -80 },
-                                island: { location: { x: -12, y: 55, z: -89 }, rotation: minecraft.StructureRotation.Rotate270, },
-                                flagLocation: { from: { x: -7, y: 70, z: -76 }, to: { x: 7, y: 79, z: -88 }, },
+                                island: { location: { x: -12, y: 55, z: -89 }, rotation: minecraft.StructureRotation.Rotate270 },
+                                flagLocation: { from: { x: -7, y: 70, z: -76 }, to: { x: 7, y: 79, z: -88 } },
                                 trader: [
-                                    { type: "item", location: { x: 8, y: 64, z: -83 }, rotation: 90, },
-                                    { type: "upgrade", location: { x: -8, y: 64, z: -83 }, rotation: 270, },
+                                    { type: "item", location: { x: 8, y: 64, z: -83 }, rotation: 90 },
+                                    { type: "upgrade", location: { x: -8, y: 64, z: -83 }, rotation: 270 },
                                 ],
                             },
                         ],
@@ -1274,18 +1334,16 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             id: "diamond_island",
                             loadTime: 2,
                             islandData: [
-                                { location: { x: 16, y: 53, z: -50 }, },
-                                { location: { x: 28, y: 53, z: 16 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                { location: { x: -46, y: 53, z: 28 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                { location: { x: -50, y: 53, z: -46 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                { location: { x: 16, y: 53, z: -50 } },
+                                { location: { x: 28, y: 53, z: 16 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                { location: { x: -46, y: 53, z: 28 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                { location: { x: -50, y: 53, z: -46 }, rotation: minecraft.StructureRotation.Rotate270 },
                             ],
                         },
                         {
                             id: "center_island",
                             loadTime: 9,
-                            islandData: [
-                                { location: { x: -27, y: 46, z: -27 }, }
-                            ],
+                            islandData: [{ location: { x: -27, y: 46, z: -27 } }],
                         },
                     ],
                     size: {
@@ -1304,85 +1362,90 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: 40, y: 64, z: 40 }, { x: -40, y: 64, z: 40 }, { x: -40, y: 64, z: -40 }, { x: 40, y: 64, z: -40 },],
-                        emeraldSpawnerLocation: [{ x: -10, y: 64, z: -10 }, { x: 10, y: 64, z: 10 },],
+                        diamondSpawnerLocation: [
+                            { x: 40, y: 64, z: 40 },
+                            { x: -40, y: 64, z: 40 },
+                            { x: -40, y: 64, z: -40 },
+                            { x: 40, y: 64, z: -40 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: -10, y: 64, z: -10 },
+                            { x: 10, y: 64, z: 10 },
+                        ],
                     },
                     team: {
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: 55, y: 66, z: 0 }, },
+                                bed: { location: { x: 55, y: 66, z: 0 } },
                                 resourceLocation: { x: 70, y: 66, z: 0 },
                                 spawnpointLocation: { x: 66, y: 66, z: 0 },
                                 chestLocation: { x: 70, y: 66, z: 3 },
-                                island: { location: { x: 49, y: 52, z: -11 }, },
-                                flagLocation: { from: { x: 63, y: 77, z: -3 }, to: { x: 69, y: 78, z: 3 }, },
+                                island: { location: { x: 49, y: 52, z: -11 } },
+                                flagLocation: { from: { x: 63, y: 77, z: -3 }, to: { x: 69, y: 78, z: 3 } },
                                 trader: [
-                                    { type: "item", location: { x: 70, y: 66, z: 6 }, rotation: 90, },
-                                    { type: "upgrade", location: { x: 70, y: 66, z: -4 }, rotation: 90, },
+                                    { type: "item", location: { x: 70, y: 66, z: 6 }, rotation: 90 },
+                                    { type: "upgrade", location: { x: 70, y: 66, z: -4 }, rotation: 90 },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: 0, y: 66, z: 55 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: 0, y: 66, z: 55 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 0, y: 66, z: 70 },
                                 spawnpointLocation: { x: 0, y: 66, z: 66 },
                                 chestLocation: { x: -3, y: 66, z: 70 },
-                                island: { location: { x: -11, y: 52, z: 49 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                flagLocation: { from: { x: 3, y: 77, z: 63 }, to: { x: -3, y: 78, z: 69 }, },
+                                island: { location: { x: -11, y: 52, z: 49 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                flagLocation: { from: { x: 3, y: 77, z: 63 }, to: { x: -3, y: 78, z: 69 } },
                                 trader: [
-                                    { type: "item", location: { x: -6, y: 66, z: 70 }, rotation: 180, },
-                                    { type: "upgrade", location: { x: 4, y: 66, z: 70 }, rotation: 180, },
+                                    { type: "item", location: { x: -6, y: 66, z: 70 }, rotation: 180 },
+                                    { type: "upgrade", location: { x: 4, y: 66, z: 70 }, rotation: 180 },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Green,
-                                bed: { location: { x: -55, y: 66, z: 0 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -55, y: 66, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -70, y: 66, z: 0 },
                                 spawnpointLocation: { x: -66, y: 66, z: 0 },
                                 chestLocation: { x: -70, y: 66, z: -3 },
-                                island: { location: { x: -74, y: 52, z: -11 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                flagLocation: { from: { x: -63, y: 77, z: 3 }, to: { x: -69, y: 78, z: -3 }, },
+                                island: { location: { x: -74, y: 52, z: -11 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                flagLocation: { from: { x: -63, y: 77, z: 3 }, to: { x: -69, y: 78, z: -3 } },
                                 trader: [
-                                    { type: "item", location: { x: -70, y: 66, z: -6 }, rotation: 270, },
-                                    { type: "upgrade", location: { x: -70, y: 66, z: 4 }, rotation: 270, },
+                                    { type: "item", location: { x: -70, y: 66, z: -6 }, rotation: 270 },
+                                    { type: "upgrade", location: { x: -70, y: 66, z: 4 }, rotation: 270 },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Yellow,
-                                bed: { location: { x: 0, y: 66, z: -55 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: 0, y: 66, z: -55 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 0, y: 66, z: -70 },
                                 spawnpointLocation: { x: 0, y: 66, z: -66 },
                                 chestLocation: { x: 3, y: 66, z: -70 },
-                                island: { location: { x: -11, y: 52, z: -74 }, rotation: minecraft.StructureRotation.Rotate270, },
-                                flagLocation: { from: { x: -3, y: 77, z: -63 }, to: { x: 3, y: 78, z: -69 }, },
+                                island: { location: { x: -11, y: 52, z: -74 }, rotation: minecraft.StructureRotation.Rotate270 },
+                                flagLocation: { from: { x: -3, y: 77, z: -63 }, to: { x: 3, y: 78, z: -69 } },
                                 trader: [
-                                    { type: "item", location: { x: 6, y: 66, z: -70 }, rotation: 0, },
-                                    { type: "upgrade", location: { x: -4, y: 66, z: -70 }, rotation: 0, },
+                                    { type: "item", location: { x: 6, y: 66, z: -70 }, rotation: 0 },
+                                    { type: "upgrade", location: { x: -4, y: 66, z: -70 }, rotation: 0 },
                                 ],
                             },
-
                         ],
                         healPoolRadius: 17,
-                        islandLoadTime: 1
+                        islandLoadTime: 1,
                     },
                     island: [
                         {
                             id: "diamond_island",
                             loadTime: 3,
                             islandData: [
-                                { location: { x: 18, y: 48, z: 18 }, },
-                                { location: { x: -53, y: 48, z: 18 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                { location: { x: -50, y: 48, z: -53 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                { location: { x: 18, y: 48, z: -50 }, rotation: minecraft.StructureRotation.Rotate270, }
+                                { location: { x: 18, y: 48, z: 18 } },
+                                { location: { x: -53, y: 48, z: 18 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                { location: { x: -50, y: 48, z: -53 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                { location: { x: 18, y: 48, z: -50 }, rotation: minecraft.StructureRotation.Rotate270 },
                             ],
                         },
                         {
                             id: "center_island",
                             loadTime: 8,
-                            islandData: [
-                                { location: { x: -22, y: 51, z: -22 }, }
-                            ],
+                            islandData: [{ location: { x: -22, y: 51, z: -22 } }],
                         },
                     ],
                     size: {
@@ -1401,18 +1464,26 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: 48, y: 86, z: 0 }, { x: 0, y: 86, z: 48 }, { x: -48, y: 86, z: 0 }, { x: 0, y: 86, z: -48 },],
-                        emeraldSpawnerLocation: [{ x: 13, y: 99, z: 0 }, { x: -13, y: 99, z: 0 },],
+                        diamondSpawnerLocation: [
+                            { x: 48, y: 86, z: 0 },
+                            { x: 0, y: 86, z: 48 },
+                            { x: -48, y: 86, z: 0 },
+                            { x: 0, y: 86, z: -48 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: 13, y: 99, z: 0 },
+                            { x: -13, y: 99, z: 0 },
+                        ],
                         distributeResource: false,
                     },
                     team: {
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: 39, y: 94, z: -39 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: 39, y: 94, z: -39 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 chestLocation: { x: 46, y: 94, z: -42 },
-                                flagLocation: { from: { x: 28, y: 77, z: -68 }, to: { x: 68, y: 110, z: -28 }, },
-                                island: { location: { x: 28, y: 77, z: -68 }, rotation: minecraft.StructureRotation.None, },
+                                flagLocation: { from: { x: 28, y: 77, z: -68 }, to: { x: 68, y: 110, z: -28 } },
+                                island: { location: { x: 28, y: 77, z: -68 }, rotation: minecraft.StructureRotation.None },
                                 resourceLocation: { x: 51, y: 93, z: -51 },
                                 spawnpointLocation: { x: 48, y: 93, z: -48 },
                                 trader: [
@@ -1422,10 +1493,10 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: 39, y: 94, z: 39 }, rotation: minecraft.StructureRotation.None, },
+                                bed: { location: { x: 39, y: 94, z: 39 }, rotation: minecraft.StructureRotation.None },
                                 chestLocation: { x: 42, y: 94, z: 46 },
-                                flagLocation: { from: { x: 68, y: 77, z: 28 }, to: { x: 28, y: 110, z: 68 }, },
-                                island: { location: { x: 28, y: 77, z: 28 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                flagLocation: { from: { x: 68, y: 77, z: 28 }, to: { x: 28, y: 110, z: 68 } },
+                                island: { location: { x: 28, y: 77, z: 28 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 51, y: 93, z: 51 },
                                 spawnpointLocation: { x: 48, y: 93, z: 48 },
                                 trader: [
@@ -1435,10 +1506,10 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Green,
-                                bed: { location: { x: -39, y: 94, z: 39 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: -39, y: 94, z: 39 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 chestLocation: { x: -46, y: 94, z: 42 },
-                                flagLocation: { from: { x: -28, y: 77, z: 68 }, to: { x: -68, y: 110, z: 28 }, },
-                                island: { location: { x: -68, y: 77, z: 28 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                flagLocation: { from: { x: -28, y: 77, z: 68 }, to: { x: -68, y: 110, z: 28 } },
+                                island: { location: { x: -68, y: 77, z: 28 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -51, y: 93, z: 51 },
                                 spawnpointLocation: { x: -48, y: 93, z: 48 },
                                 trader: [
@@ -1448,10 +1519,10 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Yellow,
-                                bed: { location: { x: -39, y: 94, z: -39 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -39, y: 94, z: -39 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 chestLocation: { x: -42, y: 94, z: -46 },
-                                flagLocation: { from: { x: -68, y: 77, z: -28 }, to: { x: -28, y: 110, z: -68 }, },
-                                island: { location: { x: -68, y: 77, z: -68 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                flagLocation: { from: { x: -68, y: 77, z: -28 }, to: { x: -28, y: 110, z: -68 } },
+                                island: { location: { x: -68, y: 77, z: -68 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: -51, y: 93, z: -51 },
                                 spawnpointLocation: { x: -48, y: 93, z: -48 },
                                 trader: [
@@ -1461,7 +1532,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                         ],
                         islandLoadTime: 4,
-                        healPoolRadius: 19
+                        healPoolRadius: 19,
                     },
                     island: [
                         {
@@ -1472,20 +1543,18 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 { location: { x: -9, y: 74, z: 36 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 { location: { x: -60, y: 74, z: -9 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 { location: { x: -10, y: 74, z: -60 }, rotation: minecraft.StructureRotation.Rotate270 },
-                            ]
+                            ],
                         },
                         {
                             id: "center_island",
                             loadTime: 8,
-                            islandData: [
-                                { location: { x: -24, y: 70, z: -32 } },
-                            ]
+                            islandData: [{ location: { x: -24, y: 70, z: -32 } }],
                         },
                     ],
                     size: {
                         heightLimitMin: 72,
                         heightLimitMax: 110,
-                    }
+                    },
                 },
             },
 
@@ -1498,18 +1567,26 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: 0, y: 64, z: -54 }, { x: 54, y: 64, z: 0 }, { x: 0, y: 64, z: 54 }, { x: -54, y: 64, z: 0 },],
-                        emeraldSpawnerLocation: [{ x: -14, y: 64, z: 0 }, { x: 14, y: 64, z: 0 },],
+                        diamondSpawnerLocation: [
+                            { x: 0, y: 64, z: -54 },
+                            { x: 54, y: 64, z: 0 },
+                            { x: 0, y: 64, z: 54 },
+                            { x: -54, y: 64, z: 0 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: -14, y: 64, z: 0 },
+                            { x: 14, y: 64, z: 0 },
+                        ],
                         distributeResource: false,
                     },
                     team: {
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: -40, y: 66, z: -42 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -40, y: 66, z: -42 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 chestLocation: { x: -49, y: 66, z: -52 },
-                                flagLocation: { from: { x: -43, y: 66, z: -44 }, to: { x: -52, y: 82, z: -53 }, },
-                                island: { location: { x: -58, y: 55, z: -59 }, },
+                                flagLocation: { from: { x: -43, y: 66, z: -44 }, to: { x: -52, y: 82, z: -53 } },
+                                island: { location: { x: -58, y: 55, z: -59 } },
                                 resourceLocation: { x: -45, y: 66, z: -53 },
                                 spawnpointLocation: { x: -47, y: 66, z: -48 },
                                 trader: [
@@ -1519,10 +1596,10 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: 42, y: 66, z: -40 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: 42, y: 66, z: -40 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 chestLocation: { x: 52, y: 66, z: -49 },
-                                flagLocation: { from: { x: 44, y: 66, z: -43 }, to: { x: 53, y: 82, z: -52 }, },
-                                island: { location: { x: 36, y: 55, z: -58 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                flagLocation: { from: { x: 44, y: 66, z: -43 }, to: { x: 53, y: 82, z: -52 } },
+                                island: { location: { x: 36, y: 55, z: -58 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 53, y: 66, z: -45 },
                                 spawnpointLocation: { x: 48, y: 66, z: -47 },
                                 trader: [
@@ -1532,10 +1609,10 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Green,
-                                bed: { location: { x: 40, y: 66, z: 42 }, },
+                                bed: { location: { x: 40, y: 66, z: 42 } },
                                 chestLocation: { x: 49, y: 66, z: 52 },
-                                flagLocation: { from: { x: 43, y: 66, z: 44 }, to: { x: 52, y: 82, z: 53 }, },
-                                island: { location: { x: 35, y: 55, z: 36 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                flagLocation: { from: { x: 43, y: 66, z: 44 }, to: { x: 52, y: 82, z: 53 } },
+                                island: { location: { x: 35, y: 55, z: 36 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: 45, y: 66, z: 53 },
                                 spawnpointLocation: { x: 47, y: 66, z: 48 },
                                 trader: [
@@ -1545,10 +1622,10 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Yellow,
-                                bed: { location: { x: -42, y: 66, z: 40 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: -42, y: 66, z: 40 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 chestLocation: { x: -52, y: 66, z: 49 },
-                                flagLocation: { from: { x: -44, y: 66, z: 43 }, to: { x: -53, y: 82, z: 52 }, },
-                                island: { location: { x: -59, y: 55, z: 35 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                flagLocation: { from: { x: -44, y: 66, z: 43 }, to: { x: -53, y: 82, z: 52 } },
+                                island: { location: { x: -59, y: 55, z: 35 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: -53, y: 66, z: 45 },
                                 spawnpointLocation: { x: -48, y: 66, z: 47 },
                                 trader: [
@@ -1558,7 +1635,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                         ],
                         islandLoadTime: 1,
-                        healPoolRadius: 15
+                        healPoolRadius: 15,
                     },
                     island: [
                         {
@@ -1569,20 +1646,18 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 { location: { x: 45, y: 56, z: -10 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 { location: { x: -10, y: 56, z: 45 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 { location: { x: -64, y: 56, z: -10 }, rotation: minecraft.StructureRotation.Rotate270 },
-                            ]
+                            ],
                         },
                         {
                             id: "center_island",
                             loadTime: 6,
-                            islandData: [
-                                { location: { x: -22, y: 49, z: -22 } },
-                            ]
+                            islandData: [{ location: { x: -22, y: 49, z: -22 } }],
                         },
                     ],
                     size: {
                         heightLimitMin: 59,
                         heightLimitMax: 91,
-                    }
+                    },
                 },
             },
 
@@ -1595,62 +1670,111 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: 35, y: 70, z: -35 }, { x: 35, y: 70, z: 35 }, { x: -35, y: 70, z: 35 }, { x: -35, y: 70, z: -35 }],
-                        emeraldSpawnerLocation: [{ x: 0, y: 69, z: 0 }, { x: -6, y: 77, z: 6 }, { x: 6, y: 77, z: -6 }],
+                        diamondSpawnerLocation: [
+                            { x: 35, y: 70, z: -35 },
+                            { x: 35, y: 70, z: 35 },
+                            { x: -35, y: 70, z: 35 },
+                            { x: -35, y: 70, z: -35 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: 0, y: 69, z: 0 },
+                            { x: -6, y: 77, z: 6 },
+                            { x: 6, y: 77, z: -6 },
+                        ],
                         distributeResource: false,
                     },
                     team: {
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: 0, y: 74, z: -75 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: 0, y: 74, z: -75 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 0, y: 73, z: -88 },
                                 spawnpointLocation: { x: 0, y: 74, z: -85 },
                                 chestLocation: { x: 4, y: 74, z: -83 },
                                 island: { location: { x: -22, y: 60, z: -95 } },
-                                flagLocation: { from: { x: -7, y: 80, z: -80 }, to: { x: 7, y: 75, z: -90 }, },
+                                flagLocation: { from: { x: -7, y: 80, z: -80 }, to: { x: 7, y: 75, z: -90 } },
                                 trader: [
-                                    { type: "item", location: { x: 6, y: 74, z: -86 }, rotation: 90, teleportNearbyPlayerLocation: { x: 3, y: 74, z: -86 }, },
-                                    { type: "upgrade", location: { x: -6, y: 74, z: -86 }, rotation: 270, teleportNearbyPlayerLocation: { x: -3, y: 74, z: -86 }, },
+                                    {
+                                        type: "item",
+                                        location: { x: 6, y: 74, z: -86 },
+                                        rotation: 90,
+                                        teleportNearbyPlayerLocation: { x: 3, y: 74, z: -86 },
+                                    },
+                                    {
+                                        type: "upgrade",
+                                        location: { x: -6, y: 74, z: -86 },
+                                        rotation: 270,
+                                        teleportNearbyPlayerLocation: { x: -3, y: 74, z: -86 },
+                                    },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: 75, y: 74, z: 0 }, },
+                                bed: { location: { x: 75, y: 74, z: 0 } },
                                 resourceLocation: { x: 88, y: 73, z: 0 },
                                 spawnpointLocation: { x: 85, y: 74, z: 0 },
                                 chestLocation: { x: 83, y: 74, z: 4 },
                                 island: { location: { x: 59, y: 60, z: -22 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                flagLocation: { from: { x: 80, y: 80, z: -7 }, to: { x: 90, y: 75, z: 7 }, },
+                                flagLocation: { from: { x: 80, y: 80, z: -7 }, to: { x: 90, y: 75, z: 7 } },
                                 trader: [
-                                    { type: "item", location: { x: 86, y: 74, z: 6 }, rotation: 180, teleportNearbyPlayerLocation: { x: 86, y: 74, z: 3 }, },
-                                    { type: "upgrade", location: { x: 86, y: 74, z: -6 }, rotation: 0, teleportNearbyPlayerLocation: { x: 86, y: 74, z: -3 }, },
+                                    {
+                                        type: "item",
+                                        location: { x: 86, y: 74, z: 6 },
+                                        rotation: 180,
+                                        teleportNearbyPlayerLocation: { x: 86, y: 74, z: 3 },
+                                    },
+                                    {
+                                        type: "upgrade",
+                                        location: { x: 86, y: 74, z: -6 },
+                                        rotation: 0,
+                                        teleportNearbyPlayerLocation: { x: 86, y: 74, z: -3 },
+                                    },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Green,
-                                bed: { location: { x: 0, y: 74, z: 75 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: 0, y: 74, z: 75 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 0, y: 73, z: 88 },
                                 spawnpointLocation: { x: 0, y: 74, z: 85 },
                                 chestLocation: { x: -4, y: 74, z: 83 },
                                 island: { location: { x: -22, y: 60, z: 59 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                flagLocation: { from: { x: 7, y: 80, z: 80 }, to: { x: -7, y: 75, z: 90 }, },
+                                flagLocation: { from: { x: 7, y: 80, z: 80 }, to: { x: -7, y: 75, z: 90 } },
                                 trader: [
-                                    { type: "item", location: { x: -6, y: 74, z: 86 }, rotation: 270, teleportNearbyPlayerLocation: { x: -3, y: 74, z: 86 }, },
-                                    { type: "upgrade", location: { x: 6, y: 74, z: 86 }, rotation: 90, teleportNearbyPlayerLocation: { x: 3, y: 74, z: 86 }, },
+                                    {
+                                        type: "item",
+                                        location: { x: -6, y: 74, z: 86 },
+                                        rotation: 270,
+                                        teleportNearbyPlayerLocation: { x: -3, y: 74, z: 86 },
+                                    },
+                                    {
+                                        type: "upgrade",
+                                        location: { x: 6, y: 74, z: 86 },
+                                        rotation: 90,
+                                        teleportNearbyPlayerLocation: { x: 3, y: 74, z: 86 },
+                                    },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Yellow,
-                                bed: { location: { x: -75, y: 74, z: 0 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -75, y: 74, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -88, y: 73, z: 0 },
                                 spawnpointLocation: { x: -85, y: 74, z: 0 },
                                 chestLocation: { x: -83, y: 74, z: -4 },
                                 island: { location: { x: -95, y: 60, z: -22 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                flagLocation: { from: { x: -80, y: 80, z: 7 }, to: { x: -90, y: 75, z: -7 }, },
+                                flagLocation: { from: { x: -80, y: 80, z: 7 }, to: { x: -90, y: 75, z: -7 } },
                                 trader: [
-                                    { type: "item", location: { x: -86, y: 74, z: -6 }, rotation: 0, teleportNearbyPlayerLocation: { x: -86, y: 74, z: -3 }, },
-                                    { type: "upgrade", location: { x: -86, y: 74, z: 6 }, rotation: 180, teleportNearbyPlayerLocation: { x: -86, y: 74, z: 3 }, },
+                                    {
+                                        type: "item",
+                                        location: { x: -86, y: 74, z: -6 },
+                                        rotation: 0,
+                                        teleportNearbyPlayerLocation: { x: -86, y: 74, z: -3 },
+                                    },
+                                    {
+                                        type: "upgrade",
+                                        location: { x: -86, y: 74, z: 6 },
+                                        rotation: 180,
+                                        teleportNearbyPlayerLocation: { x: -86, y: 74, z: 3 },
+                                    },
                                 ],
                             },
                         ],
@@ -1663,25 +1787,23 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             id: "diamond_island",
                             loadTime: 2,
                             islandData: [
-                                { location: { x: 22, y: 64, z: -53 }, },
-                                { location: { x: 25, y: 64, z: 22 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                { location: { x: -53, y: 64, z: 25 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                { location: { x: -53, y: 64, z: -53 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                { location: { x: 22, y: 64, z: -53 } },
+                                { location: { x: 25, y: 64, z: 22 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                { location: { x: -53, y: 64, z: 25 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                { location: { x: -53, y: 64, z: -53 }, rotation: minecraft.StructureRotation.Rotate270 },
                             ],
                         },
                         {
                             id: "center_island",
                             loadTime: 15,
-                            islandData: [
-                                { location: { x: -30, y: 55, z: -30 }, },
-                            ],
-                        }
+                            islandData: [{ location: { x: -30, y: 55, z: -30 } }],
+                        },
                     ],
                     size: {
                         heightLimitMax: 105,
                         heightLimitMin: 67,
-                    }
-                }
+                    },
+                },
             },
 
             /** 兰花 @type {BedwarsMapData} */
@@ -1693,63 +1815,111 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: 0, y: 70, z: -76 }, { x: 56, y: 70, z: 0 }, { x: 0, y: 70, z: 76 }, { x: -56, y: 70, z: 0 },],
-                        emeraldSpawnerLocation: [{ x: 0, y: 70, z: -8 }, { x: 0, y: 70, z: 8 },],
+                        diamondSpawnerLocation: [
+                            { x: 0, y: 70, z: -76 },
+                            { x: 56, y: 70, z: 0 },
+                            { x: 0, y: 70, z: 76 },
+                            { x: -56, y: 70, z: 0 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: 0, y: 70, z: -8 },
+                            { x: 0, y: 70, z: 8 },
+                        ],
                     },
                     team: {
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: 41, y: 71, z: -50 }, },
+                                bed: { location: { x: 41, y: 71, z: -50 } },
                                 resourceLocation: { x: 62, y: 71, z: -50 },
                                 spawnpointLocation: { x: 58, y: 71, z: -49 },
                                 chestLocation: { x: 55, y: 71, z: -47 },
-                                island: { location: { x: 36, y: 61, z: -64 }, },
-                                flagLocation: { from: { x: 49, y: 82, z: -56 }, to: { x: 52, y: 78, z: -45 }, },
+                                island: { location: { x: 36, y: 61, z: -64 } },
+                                flagLocation: { from: { x: 49, y: 82, z: -56 }, to: { x: 52, y: 78, z: -45 } },
                                 trader: [
-                                    { type: "item", location: { x: 58, y: 71, z: -45 }, rotation: 180, teleportNearbyPlayerLocation: { x: 58, y: 71, z: -48 } },
-                                    { type: "upgrade", location: { x: 55, y: 71, z: -54 }, rotation: 270, teleportNearbyPlayerLocation: { x: 58, y: 71, z: -54 } },
+                                    {
+                                        type: "item",
+                                        location: { x: 58, y: 71, z: -45 },
+                                        rotation: 180,
+                                        teleportNearbyPlayerLocation: { x: 58, y: 71, z: -48 },
+                                    },
+                                    {
+                                        type: "upgrade",
+                                        location: { x: 55, y: 71, z: -54 },
+                                        rotation: 270,
+                                        teleportNearbyPlayerLocation: { x: 58, y: 71, z: -54 },
+                                    },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: 41, y: 71, z: 50 }, },
+                                bed: { location: { x: 41, y: 71, z: 50 } },
                                 resourceLocation: { x: 62, y: 71, z: 50 },
                                 spawnpointLocation: { x: 58, y: 71, z: 49 },
                                 chestLocation: { x: 55, y: 71, z: 47 },
-                                island: { location: { x: 36, y: 61, z: 38 }, mirror: minecraft.StructureMirrorAxis.X, },
-                                flagLocation: { from: { x: 49, y: 82, z: 56 }, to: { x: 52, y: 78, z: 45 }, },
+                                island: { location: { x: 36, y: 61, z: 38 }, mirror: minecraft.StructureMirrorAxis.X },
+                                flagLocation: { from: { x: 49, y: 82, z: 56 }, to: { x: 52, y: 78, z: 45 } },
                                 trader: [
-                                    { type: "item", location: { x: 58, y: 71, z: 45 }, rotation: 0, teleportNearbyPlayerLocation: { x: 58, y: 71, z: 48 } },
-                                    { type: "upgrade", location: { x: 55, y: 71, z: 54 }, rotation: 270, teleportNearbyPlayerLocation: { x: 58, y: 71, z: 54 } },
+                                    {
+                                        type: "item",
+                                        location: { x: 58, y: 71, z: 45 },
+                                        rotation: 0,
+                                        teleportNearbyPlayerLocation: { x: 58, y: 71, z: 48 },
+                                    },
+                                    {
+                                        type: "upgrade",
+                                        location: { x: 55, y: 71, z: 54 },
+                                        rotation: 270,
+                                        teleportNearbyPlayerLocation: { x: 58, y: 71, z: 54 },
+                                    },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Green,
-                                bed: { location: { x: -41, y: 71, z: 50 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -41, y: 71, z: 50 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -62, y: 71, z: 50 },
                                 spawnpointLocation: { x: -58, y: 71, z: 49 },
                                 chestLocation: { x: -55, y: 71, z: 47 },
-                                island: { location: { x: -67, y: 61, z: 38 }, mirror: minecraft.StructureMirrorAxis.XZ, },
-                                flagLocation: { from: { x: -49, y: 82, z: 56 }, to: { x: -52, y: 78, z: 45 }, },
+                                island: { location: { x: -67, y: 61, z: 38 }, mirror: minecraft.StructureMirrorAxis.XZ },
+                                flagLocation: { from: { x: -49, y: 82, z: 56 }, to: { x: -52, y: 78, z: 45 } },
                                 trader: [
-                                    { type: "item", location: { x: -58, y: 71, z: 45 }, rotation: 0, teleportNearbyPlayerLocation: { x: -58, y: 71, z: 48 } },
-                                    { type: "upgrade", location: { x: -55, y: 71, z: 54 }, rotation: 90, teleportNearbyPlayerLocation: { x: -58, y: 71, z: 54 } },
+                                    {
+                                        type: "item",
+                                        location: { x: -58, y: 71, z: 45 },
+                                        rotation: 0,
+                                        teleportNearbyPlayerLocation: { x: -58, y: 71, z: 48 },
+                                    },
+                                    {
+                                        type: "upgrade",
+                                        location: { x: -55, y: 71, z: 54 },
+                                        rotation: 90,
+                                        teleportNearbyPlayerLocation: { x: -58, y: 71, z: 54 },
+                                    },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Yellow,
-                                bed: { location: { x: -41, y: 71, z: -50 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -41, y: 71, z: -50 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -62, y: 71, z: -50 },
                                 spawnpointLocation: { x: -58, y: 71, z: -49 },
                                 chestLocation: { x: -55, y: 71, z: -47 },
-                                island: { location: { x: -67, y: 61, z: -64 }, mirror: minecraft.StructureMirrorAxis.Z, },
-                                flagLocation: { from: { x: -49, y: 82, z: -56 }, to: { x: -52, y: 78, z: -45 }, },
+                                island: { location: { x: -67, y: 61, z: -64 }, mirror: minecraft.StructureMirrorAxis.Z },
+                                flagLocation: { from: { x: -49, y: 82, z: -56 }, to: { x: -52, y: 78, z: -45 } },
                                 trader: [
-                                    { type: "item", location: { x: -58, y: 71, z: -45 }, rotation: 180, teleportNearbyPlayerLocation: { x: -58, y: 71, z: -48 } },
-                                    { type: "upgrade", location: { x: -55, y: 71, z: -54 }, rotation: 90, teleportNearbyPlayerLocation: { x: -58, y: 71, z: -54 } },
+                                    {
+                                        type: "item",
+                                        location: { x: -58, y: 71, z: -45 },
+                                        rotation: 180,
+                                        teleportNearbyPlayerLocation: { x: -58, y: 71, z: -48 },
+                                    },
+                                    {
+                                        type: "upgrade",
+                                        location: { x: -55, y: 71, z: -54 },
+                                        rotation: 90,
+                                        teleportNearbyPlayerLocation: { x: -58, y: 71, z: -54 },
+                                    },
                                 ],
-                            }
+                            },
                         ],
                         islandLoadTime: 2,
                         healPoolRadius: 21,
@@ -1760,31 +1930,29 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             id: "diamond_island_1",
                             loadTime: 4,
                             islandData: [
-                                { location: { x: 35, y: 59, z: -20 }, },
-                                { location: { x: -65, y: 59, z: -20 }, mirror: minecraft.StructureMirrorAxis.Z, },
+                                { location: { x: 35, y: 59, z: -20 } },
+                                { location: { x: -65, y: 59, z: -20 }, mirror: minecraft.StructureMirrorAxis.Z },
                             ],
                         },
                         {
                             id: "diamond_island_2",
                             loadTime: 2,
                             islandData: [
-                                { location: { x: -13, y: 59, z: -89 }, },
-                                { location: { x: -13, y: 59, z: 62 }, mirror: minecraft.StructureMirrorAxis.X, },
+                                { location: { x: -13, y: 59, z: -89 } },
+                                { location: { x: -13, y: 59, z: 62 }, mirror: minecraft.StructureMirrorAxis.X },
                             ],
                         },
                         {
                             id: "center_island_1",
                             loadTime: 4,
-                            islandData: [
-                                { location: { x: -25, y: 56, z: -16 }, },
-                            ],
+                            islandData: [{ location: { x: -25, y: 56, z: -16 } }],
                         },
                         {
                             id: "center_island_2",
                             loadTime: 1,
                             islandData: [
-                                { location: { x: -10, y: 59, z: -56 }, },
-                                { location: { x: -10, y: 59, z: 17 }, mirror: minecraft.StructureMirrorAxis.X, },
+                                { location: { x: -10, y: 59, z: -56 } },
+                                { location: { x: -10, y: 59, z: 17 }, mirror: minecraft.StructureMirrorAxis.X },
                             ],
                         },
                     ],
@@ -1804,61 +1972,69 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: 31, y: 66, z: 29 }, { x: -29, y: 66, z: 31 }, { x: -31, y: 66, z: -29 }, { x: 29, y: 66, z: -31 },],
-                        emeraldSpawnerLocation: [{ x: 8, y: 70, z: 12 }, { x: -7, y: 70, z: -11 },]
+                        diamondSpawnerLocation: [
+                            { x: 31, y: 66, z: 29 },
+                            { x: -29, y: 66, z: 31 },
+                            { x: -31, y: 66, z: -29 },
+                            { x: 29, y: 66, z: -31 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: 8, y: 70, z: 12 },
+                            { x: -7, y: 70, z: -11 },
+                        ],
                     },
                     team: {
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: 66, y: 67, z: 0 }, },
+                                bed: { location: { x: 66, y: 67, z: 0 } },
                                 resourceLocation: { x: 82, y: 66, z: 0 },
                                 spawnpointLocation: { x: 78, y: 66, z: 0 },
                                 chestLocation: { x: 77, y: 66, z: 3 },
-                                island: { location: { x: 60, y: 57, z: -12 }, },
-                                flagLocation: { from: { x: 75, y: 79, z: -6 }, to: { x: 73, y: 83, z: 13 }, },
+                                island: { location: { x: 60, y: 57, z: -12 } },
+                                flagLocation: { from: { x: 75, y: 79, z: -6 }, to: { x: 73, y: 83, z: 13 } },
                                 trader: [
-                                    { type: "item", location: { x: 79.5, y: 66, z: 6 }, rotation: 180, },
-                                    { type: "upgrade", location: { x: 79.5, y: 66, z: -6 }, rotation: 0, },
+                                    { type: "item", location: { x: 79.5, y: 66, z: 6 }, rotation: 180 },
+                                    { type: "upgrade", location: { x: 79.5, y: 66, z: -6 }, rotation: 0 },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: 0, y: 67, z: 66 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: 0, y: 67, z: 66 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 0, y: 66, z: 82 },
                                 spawnpointLocation: { x: 0, y: 66, z: 78 },
                                 chestLocation: { x: -3, y: 66, z: 77 },
-                                island: { location: { x: -14, y: 57, z: 60 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                flagLocation: { from: { x: 6, y: 79, z: 75 }, to: { x: -13, y: 83, z: 73 }, },
+                                island: { location: { x: -14, y: 57, z: 60 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                flagLocation: { from: { x: 6, y: 79, z: 75 }, to: { x: -13, y: 83, z: 73 } },
                                 trader: [
-                                    { type: "item", location: { x: -6, y: 66, z: 79.5 }, rotation: 270, },
-                                    { type: "upgrade", location: { x: 6, y: 66, z: 79.5 }, rotation: 90, },
+                                    { type: "item", location: { x: -6, y: 66, z: 79.5 }, rotation: 270 },
+                                    { type: "upgrade", location: { x: 6, y: 66, z: 79.5 }, rotation: 90 },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Green,
-                                bed: { location: { x: -66, y: 67, z: 0 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -66, y: 67, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -82, y: 66, z: 0 },
                                 spawnpointLocation: { x: -78, y: 66, z: 0 },
                                 chestLocation: { x: -77, y: 66, z: -3 },
-                                island: { location: { x: -87, y: 57, z: -14 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                flagLocation: { from: { x: -75, y: 79, z: 6 }, to: { x: -73, y: 83, z: -13 }, },
+                                island: { location: { x: -87, y: 57, z: -14 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                flagLocation: { from: { x: -75, y: 79, z: 6 }, to: { x: -73, y: 83, z: -13 } },
                                 trader: [
-                                    { type: "item", location: { x: -79.5, y: 66, z: -6 }, rotation: 0, },
-                                    { type: "upgrade", location: { x: -79.5, y: 66, z: 6 }, rotation: 180, },
+                                    { type: "item", location: { x: -79.5, y: 66, z: -6 }, rotation: 0 },
+                                    { type: "upgrade", location: { x: -79.5, y: 66, z: 6 }, rotation: 180 },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Yellow,
-                                bed: { location: { x: 0, y: 67, z: -66 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: 0, y: 67, z: -66 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 0, y: 66, z: -82 },
                                 spawnpointLocation: { x: 0, y: 66, z: -78 },
                                 chestLocation: { x: 3, y: 66, z: -77 },
-                                island: { location: { x: -12, y: 57, z: -87 }, rotation: minecraft.StructureRotation.Rotate270, },
-                                flagLocation: { from: { x: -6, y: 79, z: -75 }, to: { x: 13, y: 83, z: -73 }, },
+                                island: { location: { x: -12, y: 57, z: -87 }, rotation: minecraft.StructureRotation.Rotate270 },
+                                flagLocation: { from: { x: -6, y: 79, z: -75 }, to: { x: 13, y: 83, z: -73 } },
                                 trader: [
-                                    { type: "item", location: { x: 6, y: 66, z: -79.5 }, rotation: 90, },
-                                    { type: "upgrade", location: { x: -6, y: 66, z: -79.5 }, rotation: 270, },
+                                    { type: "item", location: { x: 6, y: 66, z: -79.5 }, rotation: 90 },
+                                    { type: "upgrade", location: { x: -6, y: 66, z: -79.5 }, rotation: 270 },
                                 ],
                             },
                         ],
@@ -1870,18 +2046,16 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             id: "diamond_island",
                             loadTime: 1,
                             islandData: [
-                                { location: { x: 25, y: 61, z: 23 }, },
-                                { location: { x: -41, y: 61, z: 25 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                { location: { x: -43, y: 61, z: -41 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                { location: { x: 23, y: 61, z: -43 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                { location: { x: 25, y: 61, z: 23 } },
+                                { location: { x: -41, y: 61, z: 25 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                { location: { x: -43, y: 61, z: -41 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                { location: { x: 23, y: 61, z: -43 }, rotation: minecraft.StructureRotation.Rotate270 },
                             ],
                         },
                         {
                             id: "center_island",
                             loadTime: 10,
-                            islandData: [
-                                { location: { x: -21, y: 51, z: -22 }, },
-                            ],
+                            islandData: [{ location: { x: -21, y: 51, z: -22 } }],
                         },
                     ],
                     size: {
@@ -1900,17 +2074,25 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: 44, y: 39, z: 44 }, { x: -44, y: 39, z: 44 }, { x: -44, y: 39, z: -44 }, { x: 44, y: 39, z: -44 },],
-                        emeraldSpawnerLocation: [{ x: 0, y: 41, z: 0 }, { x: 0, y: 51, z: 0 },],
+                        diamondSpawnerLocation: [
+                            { x: 44, y: 39, z: 44 },
+                            { x: -44, y: 39, z: 44 },
+                            { x: -44, y: 39, z: -44 },
+                            { x: 44, y: 39, z: -44 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: 0, y: 41, z: 0 },
+                            { x: 0, y: 51, z: 0 },
+                        ],
                     },
                     team: {
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: 0, y: 40, z: -66 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: 0, y: 40, z: -66 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 chestLocation: { x: 4, y: 41, z: -75 },
-                                flagLocation: { from: { x: -12, y: 47, z: -72 }, to: { x: 12, y: 81, z: -88 }, },
-                                island: { location: { x: -14, y: 29, z: -90 }, },
+                                flagLocation: { from: { x: -12, y: 47, z: -72 }, to: { x: 12, y: 81, z: -88 } },
+                                island: { location: { x: -14, y: 29, z: -90 } },
                                 resourceLocation: { x: 0, y: 41, z: -81 },
                                 spawnpointLocation: { x: 0, y: 41, z: -77 },
                                 trader: [
@@ -1920,10 +2102,10 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: 66, y: 40, z: 0 }, },
+                                bed: { location: { x: 66, y: 40, z: 0 } },
                                 chestLocation: { x: 75, y: 41, z: 4 },
-                                flagLocation: { from: { x: 72, y: 47, z: -12 }, to: { x: 88, y: 81, z: 12 }, },
-                                island: { location: { x: 62, y: 29, z: -14 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                flagLocation: { from: { x: 72, y: 47, z: -12 }, to: { x: 88, y: 81, z: 12 } },
+                                island: { location: { x: 62, y: 29, z: -14 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 81, y: 41, z: 0 },
                                 spawnpointLocation: { x: 77, y: 41, z: 0 },
                                 trader: [
@@ -1933,10 +2115,10 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Green,
-                                bed: { location: { x: 0, y: 40, z: 66 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: 0, y: 40, z: 66 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 chestLocation: { x: -4, y: 41, z: 75 },
-                                flagLocation: { from: { x: 12, y: 47, z: 72 }, to: { x: -12, y: 81, z: 88 }, },
-                                island: { location: { x: -14, y: 29, z: 62 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                flagLocation: { from: { x: 12, y: 47, z: 72 }, to: { x: -12, y: 81, z: 88 } },
+                                island: { location: { x: -14, y: 29, z: 62 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: 0, y: 41, z: 81 },
                                 spawnpointLocation: { x: 0, y: 41, z: 77 },
                                 trader: [
@@ -1946,10 +2128,10 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Yellow,
-                                bed: { location: { x: -66, y: 40, z: 0 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -66, y: 40, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 chestLocation: { x: -75, y: 41, z: -4 },
-                                flagLocation: { from: { x: -72, y: 47, z: 12 }, to: { x: -88, y: 81, z: -12 }, },
-                                island: { location: { x: -90, y: 29, z: -14 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                flagLocation: { from: { x: -72, y: 47, z: 12 }, to: { x: -88, y: 81, z: -12 } },
+                                island: { location: { x: -90, y: 29, z: -14 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: -81, y: 41, z: 0 },
                                 spawnpointLocation: { x: -77, y: 41, z: 0 },
                                 trader: [
@@ -1959,7 +2141,7 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                         ],
                         islandLoadTime: 4,
-                        healPoolRadius: 18
+                        healPoolRadius: 18,
                     },
                     island: [
                         {
@@ -1970,20 +2152,18 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                                 { location: { x: 34, y: 31, z: 34 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 { location: { x: -54, y: 31, z: 34 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 { location: { x: -54, y: 31, z: -54 }, rotation: minecraft.StructureRotation.Rotate270 },
-                            ]
+                            ],
                         },
                         {
                             id: "center_island",
                             loadTime: 7,
-                            islandData: [
-                                { location: { x: -29, y: 31, z: -29 } },
-                            ]
+                            islandData: [{ location: { x: -29, y: 31, z: -29 } }],
                         },
                     ],
                     size: {
                         heightLimitMin: 35,
                         heightLimitMax: 83,
-                    }
+                    },
                 },
             },
 
@@ -1996,18 +2176,26 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: 35, y: 63, z: -35 }, { x: 35, y: 63, z: 35 }, { x: -35, y: 63, z: 35 }, { x: -35, y: 63, z: -35 },],
-                        emeraldSpawnerLocation: [{ x: -7, y: 63, z: -7 }, { x: 7, y: 63, z: 7 },],
+                        diamondSpawnerLocation: [
+                            { x: 35, y: 63, z: -35 },
+                            { x: 35, y: 63, z: 35 },
+                            { x: -35, y: 63, z: 35 },
+                            { x: -35, y: 63, z: -35 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: -7, y: 63, z: -7 },
+                            { x: 7, y: 63, z: 7 },
+                        ],
                     },
                     team: {
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: 0, y: 66, z: -70 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: 0, y: 66, z: -70 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 0, y: 64, z: -90 },
                                 spawnpointLocation: { x: 0, y: 64, z: -85 },
                                 chestLocation: { x: 3, y: 64, z: -83 },
-                                island: { location: { x: -14, y: 52, z: -95 }, },
+                                island: { location: { x: -14, y: 52, z: -95 } },
                                 flagLocation: { from: { x: 8, y: 103, z: -95 }, to: { x: -8, y: 64, z: -69 } },
                                 trader: [
                                     { type: "item", location: { x: 5, y: 64, z: -85 }, rotation: 90 },
@@ -2016,11 +2204,11 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: 70, y: 66, z: 0 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: 70, y: 66, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: 90, y: 64, z: 0 },
                                 spawnpointLocation: { x: 85, y: 64, z: 0 },
                                 chestLocation: { x: 83, y: 64, z: 3 },
-                                island: { location: { x: 55, y: 52, z: -14 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                island: { location: { x: 55, y: 52, z: -14 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 flagLocation: { from: { x: 95, y: 103, z: 8 }, to: { x: 69, y: 64, z: -8 } },
                                 trader: [
                                     { type: "item", location: { x: 85, y: 64, z: 5 }, rotation: 180 },
@@ -2029,11 +2217,11 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Green,
-                                bed: { location: { x: 0, y: 66, z: 70 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: 0, y: 66, z: 70 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 0, y: 64, z: 90 },
                                 spawnpointLocation: { x: 0, y: 64, z: 85 },
                                 chestLocation: { x: -3, y: 64, z: 83 },
-                                island: { location: { x: -14, y: 52, z: 55 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                island: { location: { x: -14, y: 52, z: 55 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 flagLocation: { from: { x: -8, y: 103, z: 95 }, to: { x: 8, y: 64, z: 69 } },
                                 trader: [
                                     { type: "item", location: { x: -5, y: 64, z: 85 }, rotation: 270 },
@@ -2042,11 +2230,11 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Yellow,
-                                bed: { location: { x: -70, y: 66, z: 0 }, },
+                                bed: { location: { x: -70, y: 66, z: 0 } },
                                 resourceLocation: { x: -90, y: 64, z: 0 },
                                 spawnpointLocation: { x: -85, y: 64, z: 0 },
                                 chestLocation: { x: -83, y: 64, z: -3 },
-                                island: { location: { x: -95, y: 52, z: -14 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                island: { location: { x: -95, y: 52, z: -14 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 flagLocation: { from: { x: -95, y: 103, z: -8 }, to: { x: -69, y: 64, z: 8 } },
                                 trader: [
                                     { type: "item", location: { x: -85, y: 64, z: -5 }, rotation: 0 },
@@ -2062,32 +2250,28 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             id: "diamond_island",
                             loadTime: 1,
                             islandData: [
-                                { location: { x: 27, y: 55, z: -47 }, },
-                                { location: { x: 27, y: 55, z: 27 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                { location: { x: -47, y: 55, z: 27 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                { location: { x: -47, y: 55, z: -47 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                { location: { x: 27, y: 55, z: -47 } },
+                                { location: { x: 27, y: 55, z: 27 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                { location: { x: -47, y: 55, z: 27 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                { location: { x: -47, y: 55, z: -47 }, rotation: minecraft.StructureRotation.Rotate270 },
                             ],
                         },
                         {
                             id: "center_island",
                             loadTime: 6,
-                            islandData: [
-                                { location: { x: -25, y: 57, z: -25 }, },
-                            ],
+                            islandData: [{ location: { x: -25, y: 57, z: -25 } }],
                         },
                     ],
                     size: {
                         heightLimitMin: 58,
                         heightLimitMax: 90,
                     },
-                }
+                },
             },
-
         },
 
         /** 8 队地图 */
         eightTeams: {
-
             /** 亚马逊 @type {BedwarsMapData} */
             amazon: {
                 description: {
@@ -2098,8 +2282,18 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: 76, y: 61, z: 75 }, { x: -75, y: 61, z: 76 }, { x: 75, y: 61, z: -76 }, { x: -76, y: 61, z: -75 },],
-                        emeraldSpawnerLocation: [{ x: 0, y: 78, z: 33 }, { x: 0, y: 78, z: -33 }, { x: 33, y: 78, z: 0 }, { x: -33, y: 78, z: 0 },],
+                        diamondSpawnerLocation: [
+                            { x: 76, y: 61, z: 75 },
+                            { x: -75, y: 61, z: 76 },
+                            { x: 75, y: 61, z: -76 },
+                            { x: -76, y: 61, z: -75 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: 0, y: 78, z: 33 },
+                            { x: 0, y: 78, z: -33 },
+                            { x: 33, y: 78, z: 0 },
+                            { x: -33, y: 78, z: 0 },
+                        ],
                         distributeResource: false,
                         ironSpawnTimes: 3,
                     },
@@ -2107,12 +2301,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: -33, y: 65, z: -80 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: -33, y: 65, z: -80 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: -33, y: 65, z: -100 },
                                 spawnpointLocation: { x: -33, y: 65, z: -95 },
                                 chestLocation: { x: -36, y: 66, z: -93 },
-                                island: { location: { x: -54, y: 53, z: -102 }, mirror: minecraft.StructureMirrorAxis.X, },
-                                flagLocation: { from: { x: -47, y: 68, z: -86 }, to: { x: -25, y: 83, z: -98 }, },
+                                island: { location: { x: -54, y: 53, z: -102 }, mirror: minecraft.StructureMirrorAxis.X },
+                                flagLocation: { from: { x: -47, y: 68, z: -86 }, to: { x: -25, y: 83, z: -98 } },
                                 trader: [
                                     { location: { x: -26, y: 65, z: -95.5 }, rotation: 90, type: "item" },
                                     { location: { x: -39, y: 65, z: -95.5 }, rotation: 270, type: "upgrade" },
@@ -2120,12 +2314,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: 33, y: 65, z: -80 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: 33, y: 65, z: -80 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 33, y: 65, z: -100 },
                                 spawnpointLocation: { x: 33, y: 65, z: -95 },
                                 chestLocation: { x: 36, y: 66, z: -93 },
-                                island: { location: { x: 20, y: 53, z: -102 }, mirror: minecraft.StructureMirrorAxis.XZ, },
-                                flagLocation: { from: { x: 47, y: 68, z: -86 }, to: { x: 25, y: 83, z: -98 }, },
+                                island: { location: { x: 20, y: 53, z: -102 }, mirror: minecraft.StructureMirrorAxis.XZ },
+                                flagLocation: { from: { x: 47, y: 68, z: -86 }, to: { x: 25, y: 83, z: -98 } },
                                 trader: [
                                     { location: { x: 39, y: 65, z: -95.5 }, rotation: 90, type: "item" },
                                     { location: { x: 26, y: 65, z: -95.5 }, rotation: 270, type: "upgrade" },
@@ -2133,12 +2327,16 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Green,
-                                bed: { location: { x: 80, y: 65, z: -33 }, },
+                                bed: { location: { x: 80, y: 65, z: -33 } },
                                 resourceLocation: { x: 100, y: 65, z: -33 },
                                 spawnpointLocation: { x: 95, y: 65, z: -33 },
                                 chestLocation: { x: 93, y: 66, z: -36 },
-                                island: { location: { x: 75, y: 53, z: -54 }, rotation: minecraft.StructureRotation.Rotate90, mirror: minecraft.StructureMirrorAxis.X, },
-                                flagLocation: { from: { x: 86, y: 68, z: -47 }, to: { x: 98, y: 83, z: -25 }, },
+                                island: {
+                                    location: { x: 75, y: 53, z: -54 },
+                                    rotation: minecraft.StructureRotation.Rotate90,
+                                    mirror: minecraft.StructureMirrorAxis.X,
+                                },
+                                flagLocation: { from: { x: 86, y: 68, z: -47 }, to: { x: 98, y: 83, z: -25 } },
                                 trader: [
                                     { location: { x: 95.5, y: 65, z: -26 }, rotation: 180, type: "item" },
                                     { location: { x: 95.5, y: 65, z: -39 }, rotation: 0, type: "upgrade" },
@@ -2146,12 +2344,16 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Yellow,
-                                bed: { location: { x: 80, y: 65, z: 33 }, },
+                                bed: { location: { x: 80, y: 65, z: 33 } },
                                 resourceLocation: { x: 100, y: 65, z: 33 },
                                 spawnpointLocation: { x: 95, y: 65, z: 33 },
                                 chestLocation: { x: 93, y: 66, z: 36 },
-                                island: { location: { x: 75, y: 53, z: 20 }, rotation: minecraft.StructureRotation.Rotate90, mirror: minecraft.StructureMirrorAxis.XZ, },
-                                flagLocation: { from: { x: 86, y: 68, z: 47 }, to: { x: 98, y: 83, z: 25 }, },
+                                island: {
+                                    location: { x: 75, y: 53, z: 20 },
+                                    rotation: minecraft.StructureRotation.Rotate90,
+                                    mirror: minecraft.StructureMirrorAxis.XZ,
+                                },
+                                flagLocation: { from: { x: 86, y: 68, z: 47 }, to: { x: 98, y: 83, z: 25 } },
                                 trader: [
                                     { location: { x: 95.5, y: 65, z: 39 }, rotation: 180, type: "item" },
                                     { location: { x: 95.5, y: 65, z: 26 }, rotation: 0, type: "upgrade" },
@@ -2159,12 +2361,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Cyan,
-                                bed: { location: { x: 33, y: 65, z: 80 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: 33, y: 65, z: 80 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 33, y: 65, z: 100 },
                                 spawnpointLocation: { x: 33, y: 65, z: 95 },
                                 chestLocation: { x: 36, y: 66, z: 93 },
-                                island: { location: { x: 20, y: 53, z: 75 }, mirror: minecraft.StructureMirrorAxis.Z, },
-                                flagLocation: { from: { x: 47, y: 68, z: 86 }, to: { x: 25, y: 83, z: 98 }, },
+                                island: { location: { x: 20, y: 53, z: 75 }, mirror: minecraft.StructureMirrorAxis.Z },
+                                flagLocation: { from: { x: 47, y: 68, z: 86 }, to: { x: 25, y: 83, z: 98 } },
                                 trader: [
                                     { location: { x: 26, y: 65, z: 95.5 }, rotation: 270, type: "item" },
                                     { location: { x: 39, y: 65, z: 95.5 }, rotation: 90, type: "upgrade" },
@@ -2172,11 +2374,11 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.White,
-                                bed: { location: { x: -33, y: 65, z: 80 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: -33, y: 65, z: 80 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: -33, y: 65, z: 100 },
                                 spawnpointLocation: { x: -33, y: 65, z: 95 },
                                 chestLocation: { x: -36, y: 66, z: 93 },
-                                island: { location: { x: -54, y: 53, z: 75 }, },
+                                island: { location: { x: -54, y: 53, z: 75 } },
                                 trader: [
                                     { location: { x: -39, y: 65, z: 95.5 }, rotation: 270, type: "item" },
                                     { location: { x: -26, y: 65, z: 95.5 }, rotation: 90, type: "upgrade" },
@@ -2184,12 +2386,16 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Pink,
-                                bed: { location: { x: -80, y: 65, z: 33 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -80, y: 65, z: 33 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -100, y: 65, z: 33 },
                                 spawnpointLocation: { x: -95, y: 65, z: 33 },
                                 chestLocation: { x: -93, y: 66, z: 36 },
-                                island: { location: { x: -102, y: 53, z: 20 }, rotation: minecraft.StructureRotation.Rotate90, mirror: minecraft.StructureMirrorAxis.Z, },
-                                flagLocation: { from: { x: -86, y: 68, z: 47 }, to: { x: -98, y: 83, z: 25 }, },
+                                island: {
+                                    location: { x: -102, y: 53, z: 20 },
+                                    rotation: minecraft.StructureRotation.Rotate90,
+                                    mirror: minecraft.StructureMirrorAxis.Z,
+                                },
+                                flagLocation: { from: { x: -86, y: 68, z: 47 }, to: { x: -98, y: 83, z: 25 } },
                                 trader: [
                                     { location: { x: -95.5, y: 65, z: 26 }, rotation: 0, type: "item" },
                                     { location: { x: -95.5, y: 65, z: 39 }, rotation: 180, type: "upgrade" },
@@ -2197,12 +2403,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Gray,
-                                bed: { location: { x: -80, y: 65, z: -33 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -80, y: 65, z: -33 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -100, y: 65, z: -33 },
                                 spawnpointLocation: { x: -95, y: 65, z: -33 },
                                 chestLocation: { x: -93, y: 66, z: -36 },
-                                island: { location: { x: -102, y: 53, z: -54 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                flagLocation: { from: { x: -86, y: 68, z: -47 }, to: { x: -98, y: 83, z: -25 }, },
+                                island: { location: { x: -102, y: 53, z: -54 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                flagLocation: { from: { x: -86, y: 68, z: -47 }, to: { x: -98, y: 83, z: -25 } },
                                 trader: [
                                     { location: { x: -95.5, y: 65, z: -39 }, rotation: 0, type: "item" },
                                     { location: { x: -95.5, y: 65, z: -26 }, rotation: 180, type: "upgrade" },
@@ -2217,39 +2423,31 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             id: "diamond_island",
                             loadTime: 1,
                             islandData: [
-                                { location: { x: -83, y: 56, z: 69 }, },
-                                { location: { x: -84, y: 56, z: -83 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                { location: { x: 68, y: 56, z: -84 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                { location: { x: 69, y: 56, z: 68 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                { location: { x: -83, y: 56, z: 69 } },
+                                { location: { x: -84, y: 56, z: -83 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                { location: { x: 68, y: 56, z: -84 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                { location: { x: 69, y: 56, z: 68 }, rotation: minecraft.StructureRotation.Rotate270 },
                             ],
                         },
                         {
                             id: "center_island_1",
                             loadTime: 11,
-                            islandData: [
-                                { location: { x: -62, y: 45, z: -62 }, }
-                            ],
+                            islandData: [{ location: { x: -62, y: 45, z: -62 } }],
                         },
                         {
                             id: "center_island_2",
                             loadTime: 10,
-                            islandData: [
-                                { location: { x: 2, y: 45, z: -62 }, }
-                            ],
+                            islandData: [{ location: { x: 2, y: 45, z: -62 } }],
                         },
                         {
                             id: "center_island_3",
                             loadTime: 11,
-                            islandData: [
-                                { location: { x: -62, y: 45, z: 0 }, }
-                            ],
+                            islandData: [{ location: { x: -62, y: 45, z: 0 } }],
                         },
                         {
                             id: "center_island_4",
                             loadTime: 10,
-                            islandData: [
-                                { location: { x: 2, y: 45, z: 0 }, }
-                            ],
+                            islandData: [{ location: { x: 2, y: 45, z: 0 } }],
                         },
                     ],
                     size: {
@@ -2269,20 +2467,30 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: 55, y: 64, z: 55 }, { x: -55, y: 64, z: 55 }, { x: 55, y: 64, z: -55 }, { x: -55, y: 64, z: -55 },],
-                        emeraldSpawnerLocation: [{ x: 18, y: 66, z: 18 }, { x: 18, y: 66, z: -18 }, { x: -18, y: 66, z: -18 }, { x: -18, y: 66, z: 18 },],
+                        diamondSpawnerLocation: [
+                            { x: 55, y: 64, z: 55 },
+                            { x: -55, y: 64, z: 55 },
+                            { x: 55, y: 64, z: -55 },
+                            { x: -55, y: 64, z: -55 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: 18, y: 66, z: 18 },
+                            { x: 18, y: 66, z: -18 },
+                            { x: -18, y: 66, z: -18 },
+                            { x: -18, y: 66, z: 18 },
+                        ],
                         ironSpawnTimes: 3,
                     },
                     team: {
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: -30, y: 64, z: -82 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: -30, y: 64, z: -82 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: -30, y: 66, z: -99 },
                                 spawnpointLocation: { x: -30, y: 66, z: -94 },
                                 chestLocation: { x: -28, y: 66, z: -92 },
-                                island: { location: { x: -41, y: 52, z: -105 }, mirror: minecraft.StructureMirrorAxis.X, },
-                                flagLocation: { from: { x: -35, y: 68, z: -90 }, to: { x: -23, y: 71, z: -93 }, },
+                                island: { location: { x: -41, y: 52, z: -105 }, mirror: minecraft.StructureMirrorAxis.X },
+                                flagLocation: { from: { x: -35, y: 68, z: -90 }, to: { x: -23, y: 71, z: -93 } },
                                 trader: [
                                     { location: { x: -25, y: 66, z: -93 }, rotation: 90, type: "item" },
                                     { location: { x: -34, y: 66, z: -93 }, rotation: 270, type: "upgrade" },
@@ -2290,12 +2498,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: 30, y: 64, z: -82 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: 30, y: 64, z: -82 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 30, y: 66, z: -99 },
                                 spawnpointLocation: { x: 30, y: 66, z: -94 },
                                 chestLocation: { x: 28, y: 66, z: -92 },
-                                island: { location: { x: 19, y: 52, z: -105 }, mirror: minecraft.StructureMirrorAxis.XZ, },
-                                flagLocation: { from: { x: 35, y: 68, z: -90 }, to: { x: 23, y: 71, z: -93 }, },
+                                island: { location: { x: 19, y: 52, z: -105 }, mirror: minecraft.StructureMirrorAxis.XZ },
+                                flagLocation: { from: { x: 35, y: 68, z: -90 }, to: { x: 23, y: 71, z: -93 } },
                                 trader: [
                                     { location: { x: 34, y: 66, z: -93 }, rotation: 90, type: "item" },
                                     { location: { x: 25, y: 66, z: -93 }, rotation: 270, type: "upgrade" },
@@ -2303,12 +2511,16 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Green,
-                                bed: { location: { x: 82, y: 64, z: -30 }, },
+                                bed: { location: { x: 82, y: 64, z: -30 } },
                                 resourceLocation: { x: 99, y: 66, z: -30 },
                                 spawnpointLocation: { x: 94, y: 66, z: -30 },
                                 chestLocation: { x: 92, y: 66, z: -28 },
-                                island: { location: { x: 74, y: 52, z: -41 }, rotation: minecraft.StructureRotation.Rotate90, mirror: minecraft.StructureMirrorAxis.X, },
-                                flagLocation: { from: { x: 90, y: 68, z: -35 }, to: { x: 93, y: 71, z: -23 }, },
+                                island: {
+                                    location: { x: 74, y: 52, z: -41 },
+                                    rotation: minecraft.StructureRotation.Rotate90,
+                                    mirror: minecraft.StructureMirrorAxis.X,
+                                },
+                                flagLocation: { from: { x: 90, y: 68, z: -35 }, to: { x: 93, y: 71, z: -23 } },
                                 trader: [
                                     { location: { x: 93, y: 66, z: -25 }, rotation: 180, type: "item" },
                                     { location: { x: 93, y: 66, z: -34 }, rotation: 0, type: "upgrade" },
@@ -2316,12 +2528,16 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Yellow,
-                                bed: { location: { x: 82, y: 64, z: 30 }, },
+                                bed: { location: { x: 82, y: 64, z: 30 } },
                                 resourceLocation: { x: 99, y: 66, z: 30 },
                                 spawnpointLocation: { x: 94, y: 66, z: 30 },
                                 chestLocation: { x: 92, y: 66, z: 28 },
-                                island: { location: { x: 74, y: 52, z: 19 }, rotation: minecraft.StructureRotation.Rotate90, mirror: minecraft.StructureMirrorAxis.XZ, },
-                                flagLocation: { from: { x: 90, y: 68, z: 35 }, to: { x: 93, y: 71, z: 23 }, },
+                                island: {
+                                    location: { x: 74, y: 52, z: 19 },
+                                    rotation: minecraft.StructureRotation.Rotate90,
+                                    mirror: minecraft.StructureMirrorAxis.XZ,
+                                },
+                                flagLocation: { from: { x: 90, y: 68, z: 35 }, to: { x: 93, y: 71, z: 23 } },
                                 trader: [
                                     { location: { x: 93, y: 66, z: 34 }, rotation: 180, type: "item" },
                                     { location: { x: 93, y: 66, z: 25 }, rotation: 0, type: "upgrade" },
@@ -2329,12 +2545,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Cyan,
-                                bed: { location: { x: 30, y: 64, z: 82 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: 30, y: 64, z: 82 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 30, y: 66, z: 99 },
                                 spawnpointLocation: { x: 30, y: 66, z: 94 },
                                 chestLocation: { x: 28, y: 66, z: 92 },
-                                island: { location: { x: 19, y: 52, z: 74 }, mirror: minecraft.StructureMirrorAxis.Z, },
-                                flagLocation: { from: { x: 35, y: 68, z: 90 }, to: { x: 23, y: 71, z: 93 }, },
+                                island: { location: { x: 19, y: 52, z: 74 }, mirror: minecraft.StructureMirrorAxis.Z },
+                                flagLocation: { from: { x: 35, y: 68, z: 90 }, to: { x: 23, y: 71, z: 93 } },
                                 trader: [
                                     { location: { x: 25, y: 66, z: 93 }, rotation: 270, type: "item" },
                                     { location: { x: 34, y: 66, z: 93 }, rotation: 90, type: "upgrade" },
@@ -2342,11 +2558,11 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.White,
-                                bed: { location: { x: -30, y: 64, z: 82 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: -30, y: 64, z: 82 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: -30, y: 66, z: 99 },
                                 spawnpointLocation: { x: -30, y: 66, z: 94 },
                                 chestLocation: { x: -28, y: 66, z: 92 },
-                                island: { location: { x: -41, y: 52, z: 74 }, },
+                                island: { location: { x: -41, y: 52, z: 74 } },
                                 trader: [
                                     { location: { x: -34, y: 66, z: 93 }, rotation: 270, type: "item" },
                                     { location: { x: -25, y: 66, z: 93 }, rotation: 90, type: "upgrade" },
@@ -2354,12 +2570,16 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Pink,
-                                bed: { location: { x: -82, y: 64, z: 30 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -82, y: 64, z: 30 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -99, y: 66, z: 30 },
                                 spawnpointLocation: { x: -94, y: 66, z: 30 },
                                 chestLocation: { x: -92, y: 66, z: 28 },
-                                island: { location: { x: -105, y: 52, z: 19 }, rotation: minecraft.StructureRotation.Rotate90, mirror: minecraft.StructureMirrorAxis.Z, },
-                                flagLocation: { from: { x: -90, y: 68, z: 35 }, to: { x: -93, y: 71, z: 23 }, },
+                                island: {
+                                    location: { x: -105, y: 52, z: 19 },
+                                    rotation: minecraft.StructureRotation.Rotate90,
+                                    mirror: minecraft.StructureMirrorAxis.Z,
+                                },
+                                flagLocation: { from: { x: -90, y: 68, z: 35 }, to: { x: -93, y: 71, z: 23 } },
                                 trader: [
                                     { location: { x: -93, y: 66, z: 25 }, rotation: 0, type: "item" },
                                     { location: { x: -93, y: 66, z: 34 }, rotation: 180, type: "upgrade" },
@@ -2367,12 +2587,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Gray,
-                                bed: { location: { x: -82, y: 64, z: -30 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -82, y: 64, z: -30 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -99, y: 66, z: -30 },
                                 spawnpointLocation: { x: -94, y: 66, z: -30 },
                                 chestLocation: { x: -92, y: 66, z: -28 },
-                                island: { location: { x: -105, y: 52, z: -41 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                flagLocation: { from: { x: -90, y: 68, z: -35 }, to: { x: -93, y: 71, z: -23 }, },
+                                island: { location: { x: -105, y: 52, z: -41 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                flagLocation: { from: { x: -90, y: 68, z: -35 }, to: { x: -93, y: 71, z: -23 } },
                                 trader: [
                                     { location: { x: -93, y: 66, z: -34 }, rotation: 0, type: "item" },
                                     { location: { x: -93, y: 66, z: -25 }, rotation: 180, type: "upgrade" },
@@ -2387,42 +2607,36 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             id: "side_island",
                             loadTime: 2,
                             islandData: [
-                                { location: { x: -15, y: 50, z: 50 }, },
-                                { location: { x: -90, y: 50, z: -15 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                { location: { x: -15, y: 50, z: -90 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                { location: { x: 50, y: 50, z: -15 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                { location: { x: -15, y: 50, z: 50 } },
+                                { location: { x: -90, y: 50, z: -15 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                { location: { x: -15, y: 50, z: -90 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                { location: { x: 50, y: 50, z: -15 }, rotation: minecraft.StructureRotation.Rotate270 },
                             ],
                         },
                         {
                             id: "diamond_island",
                             loadTime: 2,
                             islandData: [
-                                { location: { x: -69, y: 57, z: 24 }, },
-                                { location: { x: -69, y: 57, z: -69 }, mirror: minecraft.StructureMirrorAxis.X, },
-                                { location: { x: 24, y: 57, z: -69 }, mirror: minecraft.StructureMirrorAxis.XZ, },
-                                { location: { x: 24, y: 57, z: 24 }, mirror: minecraft.StructureMirrorAxis.Z, },
+                                { location: { x: -69, y: 57, z: 24 } },
+                                { location: { x: -69, y: 57, z: -69 }, mirror: minecraft.StructureMirrorAxis.X },
+                                { location: { x: 24, y: 57, z: -69 }, mirror: minecraft.StructureMirrorAxis.XZ },
+                                { location: { x: 24, y: 57, z: 24 }, mirror: minecraft.StructureMirrorAxis.Z },
                             ],
                         },
                         {
                             id: "center_island_1",
                             loadTime: 7,
-                            islandData: [
-                                { location: { x: -32, y: 50, z: -32 }, }
-                            ],
+                            islandData: [{ location: { x: -32, y: 50, z: -32 } }],
                         },
                         {
                             id: "center_island_2",
                             loadTime: 1,
-                            islandData: [
-                                { location: { x: 32, y: 61, z: -5 }, }
-                            ],
+                            islandData: [{ location: { x: 32, y: 61, z: -5 } }],
                         },
                         {
                             id: "center_island_3",
                             loadTime: 1,
-                            islandData: [
-                                { location: { x: -5, y: 61, z: 32 }, }
-                            ],
+                            islandData: [{ location: { x: -5, y: 61, z: 32 } }],
                         },
                     ],
                     size: {
@@ -2442,8 +2656,18 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: 0, y: 79, z: 50 }, { x: 0, y: 79, z: -50 }, { x: 50, y: 79, z: 0 }, { x: -50, y: 79, z: 0 },],
-                        emeraldSpawnerLocation: [{ x: 20, y: 78, z: 20 }, { x: 20, y: 78, z: -20 }, { x: -20, y: 78, z: 20 }, { x: -20, y: 78, z: -20 },],
+                        diamondSpawnerLocation: [
+                            { x: 0, y: 79, z: 50 },
+                            { x: 0, y: 79, z: -50 },
+                            { x: 50, y: 79, z: 0 },
+                            { x: -50, y: 79, z: 0 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: 20, y: 78, z: 20 },
+                            { x: 20, y: 78, z: -20 },
+                            { x: -20, y: 78, z: 20 },
+                            { x: -20, y: 78, z: -20 },
+                        ],
                         distributeResource: false,
                         ironSpawnTimes: 3,
                     },
@@ -2451,108 +2675,119 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: -32, y: 81, z: -65 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: -32, y: 81, z: -65 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: -32, y: 81, z: -86 },
                                 spawnpointLocation: { x: -32, y: 81, z: -80 },
                                 chestLocation: { x: -35, y: 81, z: -76 },
-                                island: { location: { x: -44, y: 66, z: -89 }, mirror: minecraft.StructureMirrorAxis.X, },
-                                flagLocation: { from: { x: -35, y: 81, z: -71 }, to: { x: -21, y: 95, z: -79 }, },
+                                island: { location: { x: -44, y: 66, z: -89 }, mirror: minecraft.StructureMirrorAxis.X },
+                                flagLocation: { from: { x: -35, y: 81, z: -71 }, to: { x: -21, y: 95, z: -79 } },
                                 trader: [
-                                    { location: { x: -28.5, y: 81, z: -87 }, rotation: 0, type: "item", },
-                                    { location: { x: -35.5, y: 81, z: -87 }, rotation: 0, type: "upgrade", },
+                                    { location: { x: -28.5, y: 81, z: -87 }, rotation: 0, type: "item" },
+                                    { location: { x: -35.5, y: 81, z: -87 }, rotation: 0, type: "upgrade" },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: 32, y: 81, z: -65 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: 32, y: 81, z: -65 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 32, y: 81, z: -86 },
                                 spawnpointLocation: { x: 32, y: 81, z: -80 },
                                 chestLocation: { x: 35, y: 81, z: -76 },
-                                island: { location: { x: 19, y: 66, z: -89 }, mirror: minecraft.StructureMirrorAxis.XZ, },
-                                flagLocation: { from: { x: 35, y: 81, z: -71 }, to: { x: 21, y: 95, z: -79 }, },
+                                island: { location: { x: 19, y: 66, z: -89 }, mirror: minecraft.StructureMirrorAxis.XZ },
+                                flagLocation: { from: { x: 35, y: 81, z: -71 }, to: { x: 21, y: 95, z: -79 } },
                                 trader: [
-                                    { location: { x: 35.5, y: 81, z: -87 }, rotation: 0, type: "item", },
-                                    { location: { x: 28.5, y: 81, z: -87 }, rotation: 0, type: "upgrade", },
+                                    { location: { x: 35.5, y: 81, z: -87 }, rotation: 0, type: "item" },
+                                    { location: { x: 28.5, y: 81, z: -87 }, rotation: 0, type: "upgrade" },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Green,
-                                bed: { location: { x: 65, y: 81, z: -32 }, },
+                                bed: { location: { x: 65, y: 81, z: -32 } },
                                 resourceLocation: { x: 86, y: 81, z: -32 },
                                 spawnpointLocation: { x: 80, y: 81, z: -32 },
                                 chestLocation: { x: 76, y: 81, z: -35 },
-                                island: { location: { x: 62, y: 66, z: -44 }, rotation: minecraft.StructureRotation.Rotate90, mirror: minecraft.StructureMirrorAxis.X, },
-                                flagLocation: { from: { x: 71, y: 81, z: -35 }, to: { x: 79, y: 95, z: -21 }, },
+                                island: {
+                                    location: { x: 62, y: 66, z: -44 },
+                                    rotation: minecraft.StructureRotation.Rotate90,
+                                    mirror: minecraft.StructureMirrorAxis.X,
+                                },
+                                flagLocation: { from: { x: 71, y: 81, z: -35 }, to: { x: 79, y: 95, z: -21 } },
                                 trader: [
-                                    { location: { x: 87, y: 81, z: -28.5 }, rotation: 90, type: "item", },
-                                    { location: { x: 87, y: 81, z: -35.5 }, rotation: 90, type: "upgrade", },
+                                    { location: { x: 87, y: 81, z: -28.5 }, rotation: 90, type: "item" },
+                                    { location: { x: 87, y: 81, z: -35.5 }, rotation: 90, type: "upgrade" },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Yellow,
-                                bed: { location: { x: 65, y: 81, z: 32 }, },
+                                bed: { location: { x: 65, y: 81, z: 32 } },
                                 resourceLocation: { x: 86, y: 81, z: 32 },
                                 spawnpointLocation: { x: 80, y: 81, z: 32 },
                                 chestLocation: { x: 76, y: 81, z: 35 },
-                                island: { location: { x: 62, y: 66, z: 19 }, rotation: minecraft.StructureRotation.Rotate90, mirror: minecraft.StructureMirrorAxis.XZ, },
-                                flagLocation: { from: { x: 71, y: 81, z: 35 }, to: { x: 79, y: 95, z: 21 }, },
+                                island: {
+                                    location: { x: 62, y: 66, z: 19 },
+                                    rotation: minecraft.StructureRotation.Rotate90,
+                                    mirror: minecraft.StructureMirrorAxis.XZ,
+                                },
+                                flagLocation: { from: { x: 71, y: 81, z: 35 }, to: { x: 79, y: 95, z: 21 } },
                                 trader: [
-                                    { location: { x: 87, y: 81, z: 35.5 }, rotation: 90, type: "item", },
-                                    { location: { x: 87, y: 81, z: 28.5 }, rotation: 90, type: "upgrade", },
+                                    { location: { x: 87, y: 81, z: 35.5 }, rotation: 90, type: "item" },
+                                    { location: { x: 87, y: 81, z: 28.5 }, rotation: 90, type: "upgrade" },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Cyan,
-                                bed: { location: { x: 32, y: 81, z: 65 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: 32, y: 81, z: 65 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 32, y: 81, z: 86 },
                                 spawnpointLocation: { x: 32, y: 81, z: 80 },
                                 chestLocation: { x: 35, y: 81, z: 76 },
-                                island: { location: { x: 19, y: 66, z: 62 }, mirror: minecraft.StructureMirrorAxis.Z, },
-                                flagLocation: { from: { x: 35, y: 81, z: 71 }, to: { x: 21, y: 95, z: 79 }, },
+                                island: { location: { x: 19, y: 66, z: 62 }, mirror: minecraft.StructureMirrorAxis.Z },
+                                flagLocation: { from: { x: 35, y: 81, z: 71 }, to: { x: 21, y: 95, z: 79 } },
                                 trader: [
-                                    { location: { x: 28.5, y: 81, z: 87 }, rotation: 180, type: "item", },
-                                    { location: { x: 35.5, y: 81, z: 87 }, rotation: 180, type: "upgrade", },
+                                    { location: { x: 28.5, y: 81, z: 87 }, rotation: 180, type: "item" },
+                                    { location: { x: 35.5, y: 81, z: 87 }, rotation: 180, type: "upgrade" },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.White,
-                                bed: { location: { x: -32, y: 81, z: 65 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: -32, y: 81, z: 65 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: -32, y: 81, z: 86 },
                                 spawnpointLocation: { x: -32, y: 81, z: 80 },
                                 chestLocation: { x: -35, y: 81, z: 76 },
-                                island: { location: { x: -44, y: 66, z: 62 }, },
+                                island: { location: { x: -44, y: 66, z: 62 } },
                                 trader: [
-                                    { location: { x: -35.5, y: 81, z: 87 }, rotation: 180, type: "item", },
-                                    { location: { x: -28.5, y: 81, z: 87 }, rotation: 180, type: "upgrade", },
+                                    { location: { x: -35.5, y: 81, z: 87 }, rotation: 180, type: "item" },
+                                    { location: { x: -28.5, y: 81, z: 87 }, rotation: 180, type: "upgrade" },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Pink,
-                                bed: { location: { x: -65, y: 81, z: 32 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -65, y: 81, z: 32 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -86, y: 81, z: 32 },
                                 spawnpointLocation: { x: -80, y: 81, z: 32 },
                                 chestLocation: { x: -76, y: 81, z: 35 },
-                                island: { location: { x: -89, y: 66, z: 19 }, rotation: minecraft.StructureRotation.Rotate90, mirror: minecraft.StructureMirrorAxis.Z, },
-                                flagLocation: { from: { x: -71, y: 81, z: 35 }, to: { x: -79, y: 95, z: 21 }, },
+                                island: {
+                                    location: { x: -89, y: 66, z: 19 },
+                                    rotation: minecraft.StructureRotation.Rotate90,
+                                    mirror: minecraft.StructureMirrorAxis.Z,
+                                },
+                                flagLocation: { from: { x: -71, y: 81, z: 35 }, to: { x: -79, y: 95, z: 21 } },
                                 trader: [
-                                    { location: { x: -87, y: 81, z: 28.5 }, rotation: 270, type: "item", },
-                                    { location: { x: -87, y: 81, z: 35.5 }, rotation: 270, type: "upgrade", },
+                                    { location: { x: -87, y: 81, z: 28.5 }, rotation: 270, type: "item" },
+                                    { location: { x: -87, y: 81, z: 35.5 }, rotation: 270, type: "upgrade" },
                                 ],
                             },
                             {
                                 id: BedwarsTeamType.Gray,
-                                bed: { location: { x: -65, y: 81, z: -32 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -65, y: 81, z: -32 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -86, y: 81, z: -32 },
                                 spawnpointLocation: { x: -80, y: 81, z: -32 },
                                 chestLocation: { x: -76, y: 81, z: -35 },
-                                island: { location: { x: -89, y: 66, z: -44 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                flagLocation: { from: { x: -71, y: 81, z: -35 }, to: { x: -79, y: 95, z: -21 }, },
+                                island: { location: { x: -89, y: 66, z: -44 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                flagLocation: { from: { x: -71, y: 81, z: -35 }, to: { x: -79, y: 95, z: -21 } },
                                 trader: [
-                                    { location: { x: -87, y: 81, z: -35.5 }, rotation: 270, type: "item", },
-                                    { location: { x: -87, y: 81, z: -28.5 }, rotation: 270, type: "upgrade", },
+                                    { location: { x: -87, y: 81, z: -35.5 }, rotation: 270, type: "item" },
+                                    { location: { x: -87, y: 81, z: -28.5 }, rotation: 270, type: "upgrade" },
                                 ],
                             },
-
                         ],
                         healPoolRadius: 18,
                         islandLoadTime: 2,
@@ -2562,18 +2797,16 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             id: "diamond_island",
                             loadTime: 1,
                             islandData: [
-                                { location: { x: -9, y: 75, z: 43 }, },
-                                { location: { x: -56, y: 75, z: -9 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                { location: { x: -9, y: 75, z: -56 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                { location: { x: 43, y: 75, z: -9 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                { location: { x: -9, y: 75, z: 43 } },
+                                { location: { x: -56, y: 75, z: -9 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                { location: { x: -9, y: 75, z: -56 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                { location: { x: 43, y: 75, z: -9 }, rotation: minecraft.StructureRotation.Rotate270 },
                             ],
                         },
                         {
                             id: "center_island",
                             loadTime: 8,
-                            islandData: [
-                                { location: { x: -27, y: 55, z: -27 }, }
-                            ],
+                            islandData: [{ location: { x: -27, y: 55, z: -27 } }],
                         },
                     ],
                     size: {
@@ -2593,8 +2826,18 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: -49, y: 66, z: -52 }, { x: 55, y: 66, z: -52 }, { x: 55, y: 66, z: 52 }, { x: -49, y: 66, z: 52 },],
-                        emeraldSpawnerLocation: [{ x: -7, y: 64, z: 14 }, { x: 13, y: 64, z: -14 }, { x: 3, y: 86, z: -7 }, { x: 3, y: 86, z: 7 },],
+                        diamondSpawnerLocation: [
+                            { x: -49, y: 66, z: -52 },
+                            { x: 55, y: 66, z: -52 },
+                            { x: 55, y: 66, z: 52 },
+                            { x: -49, y: 66, z: 52 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: -7, y: 64, z: 14 },
+                            { x: 13, y: 64, z: -14 },
+                            { x: 3, y: 86, z: -7 },
+                            { x: 3, y: 86, z: 7 },
+                        ],
                         distributeResource: false,
                         ironSpawnTimes: 3,
                     },
@@ -2602,12 +2845,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: -23, y: 66, z: -75 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: -23, y: 66, z: -75 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: -23, y: 65, z: -91 },
                                 spawnpointLocation: { x: -23, y: 65, z: -87 },
                                 chestLocation: { x: -19, y: 65, z: -86 },
-                                island: { location: { x: -35, y: 55, z: -95 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                flagLocation: { from: { x: -35, y: 81, z: -84 }, to: { x: -16, y: 68, z: -76 }, },
+                                island: { location: { x: -35, y: 55, z: -95 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                flagLocation: { from: { x: -35, y: 81, z: -84 }, to: { x: -16, y: 68, z: -76 } },
                                 trader: [
                                     { location: { x: -17, y: 65, z: -88.5 }, rotation: 90, type: "item" },
                                     { location: { x: -28, y: 65, z: -88.5 }, rotation: 270, type: "upgrade" },
@@ -2615,12 +2858,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: 29, y: 66, z: -75 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: 29, y: 66, z: -75 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 29, y: 65, z: -91 },
                                 spawnpointLocation: { x: 29, y: 65, z: -87 },
                                 chestLocation: { x: 33, y: 65, z: -86 },
-                                island: { location: { x: 17, y: 55, z: -95 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                flagLocation: { from: { x: 17, y: 81, z: -84 }, to: { x: 36, y: 68, z: -76 }, },
+                                island: { location: { x: 17, y: 55, z: -95 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                flagLocation: { from: { x: 17, y: 81, z: -84 }, to: { x: 36, y: 68, z: -76 } },
                                 trader: [
                                     { location: { x: 35, y: 65, z: -88.5 }, rotation: 90, type: "item" },
                                     { location: { x: 24, y: 65, z: -88.5 }, rotation: 270, type: "upgrade" },
@@ -2628,12 +2871,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Green,
-                                bed: { location: { x: 78, y: 66, z: -26 }, },
+                                bed: { location: { x: 78, y: 66, z: -26 } },
                                 resourceLocation: { x: 94, y: 65, z: -26 },
                                 spawnpointLocation: { x: 90, y: 65, z: -26 },
                                 chestLocation: { x: 89, y: 65, z: -22 },
-                                island: { location: { x: 72, y: 55, z: -38 }, rotation: minecraft.StructureRotation.Rotate270, },
-                                flagLocation: { from: { x: 87, y: 81, z: -38 }, to: { x: 79, y: 68, z: -19 }, },
+                                island: { location: { x: 72, y: 55, z: -38 }, rotation: minecraft.StructureRotation.Rotate270 },
+                                flagLocation: { from: { x: 87, y: 81, z: -38 }, to: { x: 79, y: 68, z: -19 } },
                                 trader: [
                                     { location: { x: 91.5, y: 65, z: -20 }, rotation: 180, type: "item" },
                                     { location: { x: 91.5, y: 65, z: -30.5 }, rotation: 0, type: "upgrade" },
@@ -2641,12 +2884,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Yellow,
-                                bed: { location: { x: 78, y: 66, z: 26 }, },
+                                bed: { location: { x: 78, y: 66, z: 26 } },
                                 resourceLocation: { x: 94, y: 65, z: 26 },
                                 spawnpointLocation: { x: 90, y: 65, z: 26 },
                                 chestLocation: { x: 89, y: 65, z: 30 },
-                                island: { location: { x: 72, y: 55, z: 14 }, rotation: minecraft.StructureRotation.Rotate270, },
-                                flagLocation: { from: { x: 87, y: 81, z: 14 }, to: { x: 79, y: 68, z: 33 }, },
+                                island: { location: { x: 72, y: 55, z: 14 }, rotation: minecraft.StructureRotation.Rotate270 },
+                                flagLocation: { from: { x: 87, y: 81, z: 14 }, to: { x: 79, y: 68, z: 33 } },
                                 trader: [
                                     { location: { x: 91.5, y: 65, z: 32 }, rotation: 180, type: "item" },
                                     { location: { x: 91.5, y: 65, z: 21 }, rotation: 0, type: "upgrade" },
@@ -2654,12 +2897,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Cyan,
-                                bed: { location: { x: 29, y: 66, z: 75 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: 29, y: 66, z: 75 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 29, y: 65, z: 91 },
                                 spawnpointLocation: { x: 29, y: 65, z: 87 },
                                 chestLocation: { x: 25, y: 65, z: 86 },
-                                island: { location: { x: 19, y: 55, z: 69 }, },
-                                flagLocation: { from: { x: 41, y: 81, z: 84 }, to: { x: 22, y: 68, z: 76 }, },
+                                island: { location: { x: 19, y: 55, z: 69 } },
+                                flagLocation: { from: { x: 41, y: 81, z: 84 }, to: { x: 22, y: 68, z: 76 } },
                                 trader: [
                                     { location: { x: 23, y: 65, z: 88.5 }, rotation: 270, type: "item" },
                                     { location: { x: 34, y: 65, z: 88.5 }, rotation: 90, type: "upgrade" },
@@ -2667,11 +2910,11 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.White,
-                                bed: { location: { x: -23, y: 66, z: 75 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: -23, y: 66, z: 75 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: -23, y: 65, z: 91 },
                                 spawnpointLocation: { x: -23, y: 65, z: 87 },
                                 chestLocation: { x: -27, y: 65, z: 86 },
-                                island: { location: { x: -33, y: 55, z: 69 }, },
+                                island: { location: { x: -33, y: 55, z: 69 } },
                                 trader: [
                                     { location: { x: -29, y: 65, z: 88.5 }, rotation: 270, type: "item" },
                                     { location: { x: -18, y: 65, z: 88.5 }, rotation: 90, type: "upgrade" },
@@ -2679,12 +2922,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Pink,
-                                bed: { location: { x: -72, y: 66, z: 26 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -72, y: 66, z: 26 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -88, y: 65, z: 26 },
                                 spawnpointLocation: { x: -84, y: 65, z: 26 },
                                 chestLocation: { x: -83, y: 65, z: 22 },
-                                island: { location: { x: -92, y: 55, z: 16 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                flagLocation: { from: { x: -81, y: 81, z: 38 }, to: { x: -73, y: 68, z: 19 }, },
+                                island: { location: { x: -92, y: 55, z: 16 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                flagLocation: { from: { x: -81, y: 81, z: 38 }, to: { x: -73, y: 68, z: 19 } },
                                 trader: [
                                     { location: { x: -85.5, y: 65, z: 20 }, rotation: 0, type: "item" },
                                     { location: { x: -85.5, y: 65, z: 31 }, rotation: 180, type: "upgrade" },
@@ -2692,18 +2935,17 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Gray,
-                                bed: { location: { x: -72, y: 66, z: -26 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -72, y: 66, z: -26 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -88, y: 65, z: -26 },
                                 spawnpointLocation: { x: -84, y: 65, z: -26 },
                                 chestLocation: { x: -83, y: 65, z: -30 },
-                                island: { location: { x: -92, y: 55, z: -36 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                flagLocation: { from: { x: -81, y: 81, z: -14 }, to: { x: -73, y: 68, z: -33 }, },
+                                island: { location: { x: -92, y: 55, z: -36 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                flagLocation: { from: { x: -81, y: 81, z: -14 }, to: { x: -73, y: 68, z: -33 } },
                                 trader: [
                                     { location: { x: -85.5, y: 65, z: -32 }, rotation: 0, type: "item" },
                                     { location: { x: -85.5, y: 65, z: -21 }, rotation: 180, type: "upgrade" },
                                 ],
                             },
-
                         ],
                         healPoolRadius: 19,
                         islandLoadTime: 1,
@@ -2713,28 +2955,26 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             id: "diamond_island",
                             loadTime: 1,
                             islandData: [
-                                { location: { x: -64, y: 57, z: 44 }, },
-                                { location: { x: -61, y: 57, z: -67 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                { location: { x: 47, y: 57, z: -64 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                { location: { x: 47, y: 57, z: 44 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                { location: { x: -64, y: 57, z: 44 } },
+                                { location: { x: -61, y: 57, z: -67 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                { location: { x: 47, y: 57, z: -64 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                { location: { x: 47, y: 57, z: 44 }, rotation: minecraft.StructureRotation.Rotate270 },
                             ],
                         },
                         {
                             id: "side_island",
                             loadTime: 3,
                             islandData: [
-                                { location: { x: -17, y: 50, z: 25 }, },
-                                { location: { x: -49, y: 50, z: -20 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                { location: { x: -17, y: 50, z: -52 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                { location: { x: 28, y: 50, z: -20 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                { location: { x: -17, y: 50, z: 25 } },
+                                { location: { x: -49, y: 50, z: -20 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                { location: { x: -17, y: 50, z: -52 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                { location: { x: 28, y: 50, z: -20 }, rotation: minecraft.StructureRotation.Rotate270 },
                             ],
                         },
                         {
                             id: "center_island",
                             loadTime: 8,
-                            islandData: [
-                                { location: { x: -17, y: 46, z: -20 }, }
-                            ],
+                            islandData: [{ location: { x: -17, y: 46, z: -20 } }],
                         },
                     ],
                     size: {
@@ -2754,8 +2994,18 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: -62, y: 61, z: 0 }, { x: 0, y: 61, z: -62 }, { x: 62, y: 61, z: 0 }, { x: 0, y: 61, z: 62 },],
-                        emeraldSpawnerLocation: [{ x: 26, y: 70, z: 26 }, { x: 26, y: 70, z: -26 }, { x: -26, y: 70, z: 26 }, { x: -26, y: 70, z: -26 },],
+                        diamondSpawnerLocation: [
+                            { x: -62, y: 61, z: 0 },
+                            { x: 0, y: 61, z: -62 },
+                            { x: 62, y: 61, z: 0 },
+                            { x: 0, y: 61, z: 62 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: 26, y: 70, z: 26 },
+                            { x: 26, y: 70, z: -26 },
+                            { x: -26, y: 70, z: 26 },
+                            { x: -26, y: 70, z: -26 },
+                        ],
                         distributeResource: false,
                         ironSpawnTimes: 3,
                     },
@@ -2763,11 +3013,11 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: -38, y: 62, z: -80 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: -38, y: 62, z: -80 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: -38, y: 62, z: -97 },
                                 spawnpointLocation: { x: -38, y: 62, z: -92 },
                                 chestLocation: { x: -41, y: 62, z: -89 },
-                                island: { location: { x: -51, y: 57, z: -101 }, mirror: minecraft.StructureMirrorAxis.X, },
+                                island: { location: { x: -51, y: 57, z: -101 }, mirror: minecraft.StructureMirrorAxis.X },
                                 flagLocation: { from: { x: -46, y: 58, z: -78 }, to: { x: -30, y: 72, z: -99 } },
                                 trader: [
                                     { location: { x: -33, y: 62, z: -93.5 }, rotation: 90, type: "item" },
@@ -2776,12 +3026,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: 38, y: 62, z: -80 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: 38, y: 62, z: -80 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 38, y: 62, z: -97 },
                                 spawnpointLocation: { x: 38, y: 62, z: -92 },
                                 chestLocation: { x: 41, y: 62, z: -89 },
-                                island: { location: { x: 29, y: 57, z: -101 }, mirror: minecraft.StructureMirrorAxis.XZ, },
-                                flagLocation: { from: { x: 46, y: 58, z: -78 }, to: { x: 30, y: 72, z: -99 }, },
+                                island: { location: { x: 29, y: 57, z: -101 }, mirror: minecraft.StructureMirrorAxis.XZ },
+                                flagLocation: { from: { x: 46, y: 58, z: -78 }, to: { x: 30, y: 72, z: -99 } },
                                 trader: [
                                     { location: { x: 33, y: 62, z: -90.5 }, rotation: 270, type: "item" },
                                     { location: { x: 33, y: 62, z: -93.5 }, rotation: 270, type: "upgrade" },
@@ -2789,12 +3039,16 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Green,
-                                bed: { location: { x: 80, y: 62, z: -38 }, },
+                                bed: { location: { x: 80, y: 62, z: -38 } },
                                 resourceLocation: { x: 97, y: 62, z: -38 },
                                 spawnpointLocation: { x: 92, y: 62, z: -38 },
                                 chestLocation: { x: 89, y: 62, z: -41 },
-                                island: { location: { x: 76, y: 57, z: -51 }, rotation: minecraft.StructureRotation.Rotate90, mirror: minecraft.StructureMirrorAxis.X, },
-                                flagLocation: { from: { x: 78, y: 58, z: -46 }, to: { x: 99, y: 72, z: -30 }, },
+                                island: {
+                                    location: { x: 76, y: 57, z: -51 },
+                                    rotation: minecraft.StructureRotation.Rotate90,
+                                    mirror: minecraft.StructureMirrorAxis.X,
+                                },
+                                flagLocation: { from: { x: 78, y: 58, z: -46 }, to: { x: 99, y: 72, z: -30 } },
                                 trader: [
                                     { location: { x: 93.5, y: 62, z: -33 }, rotation: 180, type: "item" },
                                     { location: { x: 90.5, y: 62, z: -33 }, rotation: 180, type: "upgrade" },
@@ -2802,12 +3056,16 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Yellow,
-                                bed: { location: { x: 80, y: 62, z: 38 }, },
+                                bed: { location: { x: 80, y: 62, z: 38 } },
                                 resourceLocation: { x: 97, y: 62, z: 38 },
                                 spawnpointLocation: { x: 92, y: 62, z: 38 },
                                 chestLocation: { x: 89, y: 62, z: 41 },
-                                island: { location: { x: 76, y: 57, z: 29 }, rotation: minecraft.StructureRotation.Rotate90, mirror: minecraft.StructureMirrorAxis.XZ, },
-                                flagLocation: { from: { x: 78, y: 58, z: 46 }, to: { x: 99, y: 72, z: 30 }, },
+                                island: {
+                                    location: { x: 76, y: 57, z: 29 },
+                                    rotation: minecraft.StructureRotation.Rotate90,
+                                    mirror: minecraft.StructureMirrorAxis.XZ,
+                                },
+                                flagLocation: { from: { x: 78, y: 58, z: 46 }, to: { x: 99, y: 72, z: 30 } },
                                 trader: [
                                     { location: { x: 90.5, y: 62, z: 33 }, rotation: 0, type: "item" },
                                     { location: { x: 93.5, y: 62, z: 33 }, rotation: 0, type: "upgrade" },
@@ -2815,12 +3073,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Cyan,
-                                bed: { location: { x: 38, y: 62, z: 80 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: 38, y: 62, z: 80 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 38, y: 62, z: 97 },
                                 spawnpointLocation: { x: 38, y: 62, z: 92 },
                                 chestLocation: { x: 41, y: 62, z: 89 },
-                                island: { location: { x: 29, y: 57, z: 76 }, mirror: minecraft.StructureMirrorAxis.Z, },
-                                flagLocation: { from: { x: 46, y: 58, z: 78 }, to: { x: 30, y: 72, z: 99 }, },
+                                island: { location: { x: 29, y: 57, z: 76 }, mirror: minecraft.StructureMirrorAxis.Z },
+                                flagLocation: { from: { x: 46, y: 58, z: 78 }, to: { x: 30, y: 72, z: 99 } },
                                 trader: [
                                     { location: { x: 33, y: 62, z: 93.5 }, rotation: 270, type: "item" },
                                     { location: { x: 33, y: 62, z: 90.5 }, rotation: 270, type: "upgrade" },
@@ -2828,11 +3086,11 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.White,
-                                bed: { location: { x: -38, y: 62, z: 80 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: -38, y: 62, z: 80 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: -38, y: 62, z: 97 },
                                 spawnpointLocation: { x: -38, y: 62, z: 92 },
                                 chestLocation: { x: -41, y: 62, z: 89 },
-                                island: { location: { x: -51, y: 57, z: 76 }, },
+                                island: { location: { x: -51, y: 57, z: 76 } },
                                 trader: [
                                     { location: { x: -33, y: 62, z: 90.5 }, rotation: 90, type: "item" },
                                     { location: { x: -33, y: 62, z: 93.5 }, rotation: 90, type: "upgrade" },
@@ -2840,12 +3098,16 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Pink,
-                                bed: { location: { x: -80, y: 62, z: 38 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -80, y: 62, z: 38 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -97, y: 62, z: 38 },
                                 spawnpointLocation: { x: -92, y: 62, z: 38 },
                                 chestLocation: { x: -89, y: 62, z: 41 },
-                                island: { location: { x: -101, y: 57, z: 29 }, rotation: minecraft.StructureRotation.Rotate90, mirror: minecraft.StructureMirrorAxis.Z, },
-                                flagLocation: { from: { x: -78, y: 58, z: 46 }, to: { x: -99, y: 72, z: 30 }, },
+                                island: {
+                                    location: { x: -101, y: 57, z: 29 },
+                                    rotation: minecraft.StructureRotation.Rotate90,
+                                    mirror: minecraft.StructureMirrorAxis.Z,
+                                },
+                                flagLocation: { from: { x: -78, y: 58, z: 46 }, to: { x: -99, y: 72, z: 30 } },
                                 trader: [
                                     { location: { x: -93.5, y: 62, z: 33 }, rotation: 0, type: "item" },
                                     { location: { x: -90.5, y: 62, z: 33 }, rotation: 0, type: "upgrade" },
@@ -2853,18 +3115,17 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Gray,
-                                bed: { location: { x: -80, y: 62, z: -38 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -80, y: 62, z: -38 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -97, y: 62, z: -38 },
                                 spawnpointLocation: { x: -92, y: 62, z: -38 },
                                 chestLocation: { x: -89, y: 62, z: -41 },
-                                island: { location: { x: -101, y: 57, z: -51 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                flagLocation: { from: { x: -78, y: 58, z: -46 }, to: { x: -99, y: 72, z: -30 }, },
+                                island: { location: { x: -101, y: 57, z: -51 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                flagLocation: { from: { x: -78, y: 58, z: -46 }, to: { x: -99, y: 72, z: -30 } },
                                 trader: [
                                     { location: { x: -90.5, y: 62, z: -33 }, rotation: 180, type: "item" },
                                     { location: { x: -93.5, y: 62, z: -33 }, rotation: 180, type: "upgrade" },
                                 ],
                             },
-
                         ],
                         healPoolRadius: 17,
                         islandLoadTime: 1,
@@ -2874,46 +3135,38 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             id: "diamond_island",
                             loadTime: 2,
                             islandData: [
-                                { location: { x: -70, y: 51, z: -26 }, },
-                                { location: { x: -26, y: 51, z: -70 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                { location: { x: 38, y: 51, z: -26 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                { location: { x: -26, y: 51, z: 38 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                { location: { x: -70, y: 51, z: -26 } },
+                                { location: { x: -26, y: 51, z: -70 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                { location: { x: 38, y: 51, z: -26 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                { location: { x: -26, y: 51, z: 38 }, rotation: minecraft.StructureRotation.Rotate270 },
                             ],
                         },
                         {
                             id: "center_island_1",
                             loadTime: 10,
-                            islandData: [
-                                { location: { x: -36, y: 62, z: -36 }, }
-                            ],
+                            islandData: [{ location: { x: -36, y: 62, z: -36 } }],
                         },
                         {
                             id: "center_island_2",
                             loadTime: 1,
-                            islandData: [
-                                { location: { x: 28, y: 62, z: -36 }, }
-                            ],
+                            islandData: [{ location: { x: 28, y: 62, z: -36 } }],
                         },
                         {
                             id: "center_island_3",
                             loadTime: 1,
-                            islandData: [
-                                { location: { x: -36, y: 62, z: 28 }, }
-                            ],
+                            islandData: [{ location: { x: -36, y: 62, z: 28 } }],
                         },
                         {
                             id: "center_island_4",
                             loadTime: 1,
-                            islandData: [
-                                { location: { x: 28, y: 62, z: 28 }, }
-                            ],
+                            islandData: [{ location: { x: 28, y: 62, z: 28 } }],
                         },
                     ],
                     size: {
                         heightLimitMax: 87,
                         heightLimitMin: 57,
                     },
-                    removeItemEntity: ["minecraft:white_carpet"]
+                    removeItemEntity: ["minecraft:white_carpet"],
                 },
             },
 
@@ -2927,8 +3180,18 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: 39, y: 70, z: 39 }, { x: -39, y: 70, z: 39 }, { x: 39, y: 70, z: -39 }, { x: -39, y: 70, z: -39 },],
-                        emeraldSpawnerLocation: [{ x: 11, y: 79, z: 11 }, { x: -11, y: 79, z: -11 }, { x: 11, y: 70, z: 13 }, { x: -11, y: 70, z: -13 },],
+                        diamondSpawnerLocation: [
+                            { x: 39, y: 70, z: 39 },
+                            { x: -39, y: 70, z: 39 },
+                            { x: 39, y: 70, z: -39 },
+                            { x: -39, y: 70, z: -39 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: 11, y: 79, z: 11 },
+                            { x: -11, y: 79, z: -11 },
+                            { x: 11, y: 70, z: 13 },
+                            { x: -11, y: 70, z: -13 },
+                        ],
                         distributeResource: false,
                         ironSpawnTimes: 3,
                     },
@@ -2936,12 +3199,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: -34, y: 66, z: -79 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: -34, y: 66, z: -79 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: -34, y: 66, z: -96 },
                                 spawnpointLocation: { x: -34, y: 66, z: -89 },
                                 chestLocation: { x: -38, y: 66, z: -85 },
-                                island: { location: { x: -47, y: 20, z: -100 }, mirror: minecraft.StructureMirrorAxis.X, },
-                                flagLocation: { from: { x: -42, y: 66, z: -83 }, to: { x: -40, y: 81, z: -87 }, },
+                                island: { location: { x: -47, y: 20, z: -100 }, mirror: minecraft.StructureMirrorAxis.X },
+                                flagLocation: { from: { x: -42, y: 66, z: -83 }, to: { x: -40, y: 81, z: -87 } },
                                 trader: [
                                     { location: { x: -28, y: 66, z: -90.5 }, rotation: 90, type: "item" },
                                     { location: { x: -40, y: 66, z: -90.5 }, rotation: 270, type: "upgrade" },
@@ -2949,12 +3212,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: 34, y: 66, z: -79 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: 34, y: 66, z: -79 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 34, y: 66, z: -96 },
                                 spawnpointLocation: { x: 34, y: 66, z: -89 },
                                 chestLocation: { x: 38, y: 66, z: -85 },
-                                island: { location: { x: 21, y: 20, z: -100 }, mirror: minecraft.StructureMirrorAxis.XZ, },
-                                flagLocation: { from: { x: 42, y: 66, z: -83 }, to: { x: 40, y: 81, z: -87 }, },
+                                island: { location: { x: 21, y: 20, z: -100 }, mirror: minecraft.StructureMirrorAxis.XZ },
+                                flagLocation: { from: { x: 42, y: 66, z: -83 }, to: { x: 40, y: 81, z: -87 } },
                                 trader: [
                                     { location: { x: 40, y: 66, z: -90.5 }, rotation: 90, type: "item" },
                                     { location: { x: 28, y: 66, z: -90.5 }, rotation: 270, type: "upgrade" },
@@ -2962,12 +3225,16 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Green,
-                                bed: { location: { x: 79, y: 66, z: -34 }, },
+                                bed: { location: { x: 79, y: 66, z: -34 } },
                                 resourceLocation: { x: 96, y: 66, z: -34 },
                                 spawnpointLocation: { x: 89, y: 66, z: -34 },
                                 chestLocation: { x: 85, y: 66, z: -38 },
-                                island: { location: { x: 75, y: 20, z: -47 }, rotation: minecraft.StructureRotation.Rotate90, mirror: minecraft.StructureMirrorAxis.X, },
-                                flagLocation: { from: { x: 83, y: 66, z: -42 }, to: { x: 87, y: 81, z: -40 }, },
+                                island: {
+                                    location: { x: 75, y: 20, z: -47 },
+                                    rotation: minecraft.StructureRotation.Rotate90,
+                                    mirror: minecraft.StructureMirrorAxis.X,
+                                },
+                                flagLocation: { from: { x: 83, y: 66, z: -42 }, to: { x: 87, y: 81, z: -40 } },
                                 trader: [
                                     { location: { x: 90.5, y: 66, z: -28 }, rotation: 180, type: "item" },
                                     { location: { x: 90.5, y: 66, z: -40 }, rotation: 0, type: "upgrade" },
@@ -2975,12 +3242,16 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Yellow,
-                                bed: { location: { x: 79, y: 66, z: 34 }, },
+                                bed: { location: { x: 79, y: 66, z: 34 } },
                                 resourceLocation: { x: 96, y: 66, z: 34 },
                                 spawnpointLocation: { x: 89, y: 66, z: 34 },
                                 chestLocation: { x: 85, y: 66, z: 38 },
-                                island: { location: { x: 75, y: 20, z: 21 }, rotation: minecraft.StructureRotation.Rotate90, mirror: minecraft.StructureMirrorAxis.XZ, },
-                                flagLocation: { from: { x: 83, y: 66, z: 42 }, to: { x: 87, y: 81, z: 40 }, },
+                                island: {
+                                    location: { x: 75, y: 20, z: 21 },
+                                    rotation: minecraft.StructureRotation.Rotate90,
+                                    mirror: minecraft.StructureMirrorAxis.XZ,
+                                },
+                                flagLocation: { from: { x: 83, y: 66, z: 42 }, to: { x: 87, y: 81, z: 40 } },
                                 trader: [
                                     { location: { x: 90.5, y: 66, z: 40 }, rotation: 180, type: "item" },
                                     { location: { x: 90.5, y: 66, z: 28 }, rotation: 0, type: "upgrade" },
@@ -2988,12 +3259,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Cyan,
-                                bed: { location: { x: 34, y: 66, z: 79 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: 34, y: 66, z: 79 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 34, y: 66, z: 96 },
                                 spawnpointLocation: { x: 34, y: 66, z: 89 },
                                 chestLocation: { x: 38, y: 66, z: 85 },
-                                island: { location: { x: 21, y: 20, z: 75 }, mirror: minecraft.StructureMirrorAxis.Z, },
-                                flagLocation: { from: { x: 42, y: 66, z: 83 }, to: { x: 40, y: 81, z: 87 }, },
+                                island: { location: { x: 21, y: 20, z: 75 }, mirror: minecraft.StructureMirrorAxis.Z },
+                                flagLocation: { from: { x: 42, y: 66, z: 83 }, to: { x: 40, y: 81, z: 87 } },
                                 trader: [
                                     { location: { x: 28, y: 66, z: 90.5 }, rotation: 270, type: "item" },
                                     { location: { x: 40, y: 66, z: 90.5 }, rotation: 90, type: "upgrade" },
@@ -3001,11 +3272,11 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.White,
-                                bed: { location: { x: -34, y: 66, z: 79 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: -34, y: 66, z: 79 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: -34, y: 66, z: 96 },
                                 spawnpointLocation: { x: -34, y: 66, z: 89 },
                                 chestLocation: { x: -38, y: 66, z: 85 },
-                                island: { location: { x: -47, y: 20, z: 75 }, },
+                                island: { location: { x: -47, y: 20, z: 75 } },
                                 trader: [
                                     { location: { x: -40, y: 66, z: 90.5 }, rotation: 270, type: "item" },
                                     { location: { x: -28, y: 66, z: 90.5 }, rotation: 90, type: "upgrade" },
@@ -3013,12 +3284,16 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Pink,
-                                bed: { location: { x: -79, y: 66, z: 34 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -79, y: 66, z: 34 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -96, y: 66, z: 34 },
                                 spawnpointLocation: { x: -89, y: 66, z: 34 },
                                 chestLocation: { x: -85, y: 66, z: 38 },
-                                island: { location: { x: -100, y: 20, z: 21 }, rotation: minecraft.StructureRotation.Rotate90, mirror: minecraft.StructureMirrorAxis.Z, },
-                                flagLocation: { from: { x: -83, y: 66, z: 42 }, to: { x: -87, y: 81, z: 40 }, },
+                                island: {
+                                    location: { x: -100, y: 20, z: 21 },
+                                    rotation: minecraft.StructureRotation.Rotate90,
+                                    mirror: minecraft.StructureMirrorAxis.Z,
+                                },
+                                flagLocation: { from: { x: -83, y: 66, z: 42 }, to: { x: -87, y: 81, z: 40 } },
                                 trader: [
                                     { location: { x: -90.5, y: 66, z: 28 }, rotation: 0, type: "item" },
                                     { location: { x: -90.5, y: 66, z: 40 }, rotation: 180, type: "upgrade" },
@@ -3026,12 +3301,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Gray,
-                                bed: { location: { x: -79, y: 66, z: -34 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -79, y: 66, z: -34 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -96, y: 66, z: -34 },
                                 spawnpointLocation: { x: -89, y: 66, z: -34 },
                                 chestLocation: { x: -85, y: 66, z: -38 },
-                                island: { location: { x: -100, y: 20, z: -47 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                flagLocation: { from: { x: -83, y: 66, z: -42 }, to: { x: -87, y: 81, z: -40 }, },
+                                island: { location: { x: -100, y: 20, z: -47 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                flagLocation: { from: { x: -83, y: 66, z: -42 }, to: { x: -87, y: 81, z: -40 } },
                                 trader: [
                                     { location: { x: -90.5, y: 66, z: -40 }, rotation: 0, type: "item" },
                                     { location: { x: -90.5, y: 66, z: -28 }, rotation: 180, type: "upgrade" },
@@ -3046,28 +3321,26 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             id: "diamond_island",
                             loadTime: 2,
                             islandData: [
-                                { location: { x: -49, y: 20, z: -49 }, },
-                                { location: { x: 29, y: 20, z: -49 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                { location: { x: 29, y: 20, z: 29 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                { location: { x: -49, y: 20, z: 29 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                { location: { x: -49, y: 20, z: -49 } },
+                                { location: { x: 29, y: 20, z: -49 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                { location: { x: 29, y: 20, z: 29 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                { location: { x: -49, y: 20, z: 29 }, rotation: minecraft.StructureRotation.Rotate270 },
                             ],
                         },
                         {
                             id: "center_island_1",
                             loadTime: 9,
                             islandData: [
-                                { location: { x: -22, y: 20, z: 24 }, },
-                                { location: { x: -70, y: 20, z: -18 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                { location: { x: -18, y: 20, z: -70 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                { location: { x: 24, y: 20, z: -22 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                { location: { x: -22, y: 20, z: 24 } },
+                                { location: { x: -70, y: 20, z: -18 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                { location: { x: -18, y: 20, z: -70 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                { location: { x: 24, y: 20, z: -22 }, rotation: minecraft.StructureRotation.Rotate270 },
                             ],
                         },
                         {
                             id: "center_island_2",
                             loadTime: 11,
-                            islandData: [
-                                { location: { x: -22, y: 20, z: -22 }, }
-                            ],
+                            islandData: [{ location: { x: -22, y: 20, z: -22 } }],
                         },
                     ],
                     size: {
@@ -3088,8 +3361,18 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 },
                 components: {
                     resource: {
-                        diamondSpawnerLocation: [{ x: 0, y: 63, z: -52 }, { x: 52, y: 63, z: 0 }, { x: 0, y: 63, z: 52 }, { x: -52, y: 63, z: 0 },],
-                        emeraldSpawnerLocation: [{ x: 12, y: 77, z: 12 }, { x: 12, y: 77, z: -12 }, { x: -12, y: 77, z: 12 }, { x: -12, y: 77, z: -12 },],
+                        diamondSpawnerLocation: [
+                            { x: 0, y: 63, z: -52 },
+                            { x: 52, y: 63, z: 0 },
+                            { x: 0, y: 63, z: 52 },
+                            { x: -52, y: 63, z: 0 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: 12, y: 77, z: 12 },
+                            { x: 12, y: 77, z: -12 },
+                            { x: -12, y: 77, z: 12 },
+                            { x: -12, y: 77, z: -12 },
+                        ],
                         distributeResource: false,
                         ironSpawnTimes: 3,
                     },
@@ -3097,12 +3380,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: -33, y: 66, z: -64 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: -33, y: 66, z: -64 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: -34, y: 66, z: -77 },
                                 spawnpointLocation: { x: -34, y: 66, z: -74 },
                                 chestLocation: { x: -31, y: 66, z: -71 },
-                                island: { location: { x: -45, y: 57, z: -84 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                flagLocation: { from: { x: -28, y: 86, z: -72 }, to: { x: -22, y: 79, z: -74 }, },
+                                island: { location: { x: -45, y: 57, z: -84 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                flagLocation: { from: { x: -28, y: 86, z: -72 }, to: { x: -22, y: 79, z: -74 } },
                                 trader: [
                                     { location: { x: -29, y: 66, z: -73.5 }, rotation: 90, type: "item" },
                                     { location: { x: -39, y: 66, z: -73.5 }, rotation: 270, type: "upgrade" },
@@ -3110,12 +3393,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: 33, y: 66, z: -64 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: 33, y: 66, z: -64 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 32, y: 66, z: -77 },
                                 spawnpointLocation: { x: 32, y: 66, z: -74 },
                                 chestLocation: { x: 35, y: 66, z: -71 },
-                                island: { location: { x: 21, y: 57, z: -84 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                flagLocation: { from: { x: 38, y: 86, z: -72 }, to: { x: 44, y: 79, z: -74 }, },
+                                island: { location: { x: 21, y: 57, z: -84 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                flagLocation: { from: { x: 38, y: 86, z: -72 }, to: { x: 44, y: 79, z: -74 } },
                                 trader: [
                                     { location: { x: 37, y: 66, z: -73.5 }, rotation: 90, type: "item" },
                                     { location: { x: 27, y: 66, z: -73.5 }, rotation: 270, type: "upgrade" },
@@ -3123,12 +3406,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Green,
-                                bed: { location: { x: 64, y: 66, z: -33 }, },
+                                bed: { location: { x: 64, y: 66, z: -33 } },
                                 resourceLocation: { x: 77, y: 66, z: -34 },
                                 spawnpointLocation: { x: 74, y: 66, z: -34 },
                                 chestLocation: { x: 71, y: 66, z: -31 },
-                                island: { location: { x: 60, y: 57, z: -45 }, rotation: minecraft.StructureRotation.Rotate270, },
-                                flagLocation: { from: { x: 72, y: 86, z: -28 }, to: { x: 74, y: 79, z: -22 }, },
+                                island: { location: { x: 60, y: 57, z: -45 }, rotation: minecraft.StructureRotation.Rotate270 },
+                                flagLocation: { from: { x: 72, y: 86, z: -28 }, to: { x: 74, y: 79, z: -22 } },
                                 trader: [
                                     { location: { x: 73.5, y: 66, z: -29 }, rotation: 180, type: "item" },
                                     { location: { x: 73.5, y: 66, z: -39 }, rotation: 0, type: "upgrade" },
@@ -3136,12 +3419,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Yellow,
-                                bed: { location: { x: 64, y: 66, z: 33 }, },
+                                bed: { location: { x: 64, y: 66, z: 33 } },
                                 resourceLocation: { x: 77, y: 66, z: 32 },
                                 spawnpointLocation: { x: 74, y: 66, z: 32 },
                                 chestLocation: { x: 71, y: 66, z: 35 },
-                                island: { location: { x: 60, y: 57, z: 21 }, rotation: minecraft.StructureRotation.Rotate270, },
-                                flagLocation: { from: { x: 72, y: 86, z: 38 }, to: { x: 74, y: 79, z: 44 }, },
+                                island: { location: { x: 60, y: 57, z: 21 }, rotation: minecraft.StructureRotation.Rotate270 },
+                                flagLocation: { from: { x: 72, y: 86, z: 38 }, to: { x: 74, y: 79, z: 44 } },
                                 trader: [
                                     { location: { x: 73.5, y: 66, z: 37 }, rotation: 180, type: "item" },
                                     { location: { x: 73.5, y: 66, z: 27 }, rotation: 0, type: "upgrade" },
@@ -3149,12 +3432,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Cyan,
-                                bed: { location: { x: 33, y: 66, z: 64 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: 33, y: 66, z: 64 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 34, y: 66, z: 77 },
                                 spawnpointLocation: { x: 34, y: 66, z: 74 },
                                 chestLocation: { x: 31, y: 66, z: 71 },
-                                island: { location: { x: 22, y: 57, z: 60 }, },
-                                flagLocation: { from: { x: 28, y: 86, z: 72 }, to: { x: 22, y: 79, z: 74 }, },
+                                island: { location: { x: 22, y: 57, z: 60 } },
+                                flagLocation: { from: { x: 28, y: 86, z: 72 }, to: { x: 22, y: 79, z: 74 } },
                                 trader: [
                                     { location: { x: 29, y: 66, z: 73.5 }, rotation: 270, type: "item" },
                                     { location: { x: 39, y: 66, z: 73.5 }, rotation: 90, type: "upgrade" },
@@ -3162,11 +3445,11 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.White,
-                                bed: { location: { x: -33, y: 66, z: 64 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: -33, y: 66, z: 64 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: -32, y: 66, z: 77 },
                                 spawnpointLocation: { x: -32, y: 66, z: 74 },
                                 chestLocation: { x: -35, y: 66, z: 71 },
-                                island: { location: { x: -44, y: 57, z: 60 }, },
+                                island: { location: { x: -44, y: 57, z: 60 } },
                                 trader: [
                                     { location: { x: -37, y: 66, z: 73.5 }, rotation: 270, type: "item" },
                                     { location: { x: -27, y: 66, z: 73.5 }, rotation: 90, type: "upgrade" },
@@ -3174,12 +3457,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Pink,
-                                bed: { location: { x: -64, y: 66, z: 33 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -64, y: 66, z: 33 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -77, y: 66, z: 34 },
                                 spawnpointLocation: { x: -74, y: 66, z: 34 },
                                 chestLocation: { x: -71, y: 66, z: 31 },
-                                island: { location: { x: -84, y: 57, z: 22 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                flagLocation: { from: { x: -72, y: 86, z: 28 }, to: { x: -74, y: 79, z: 22 }, },
+                                island: { location: { x: -84, y: 57, z: 22 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                flagLocation: { from: { x: -72, y: 86, z: 28 }, to: { x: -74, y: 79, z: 22 } },
                                 trader: [
                                     { location: { x: -73.5, y: 66, z: 29 }, rotation: 0, type: "item" },
                                     { location: { x: -73.5, y: 66, z: 39 }, rotation: 180, type: "upgrade" },
@@ -3187,18 +3470,17 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Gray,
-                                bed: { location: { x: -64, y: 66, z: -33 }, rotation: minecraft.StructureRotation.Rotate180, },
+                                bed: { location: { x: -64, y: 66, z: -33 }, rotation: minecraft.StructureRotation.Rotate180 },
                                 resourceLocation: { x: -77, y: 66, z: -32 },
                                 spawnpointLocation: { x: -74, y: 66, z: -32 },
                                 chestLocation: { x: -71, y: 66, z: -35 },
-                                island: { location: { x: -84, y: 57, z: -44 }, rotation: minecraft.StructureRotation.Rotate90, },
-                                flagLocation: { from: { x: -72, y: 86, z: -38 }, to: { x: -74, y: 79, z: -44 }, },
+                                island: { location: { x: -84, y: 57, z: -44 }, rotation: minecraft.StructureRotation.Rotate90 },
+                                flagLocation: { from: { x: -72, y: 86, z: -38 }, to: { x: -74, y: 79, z: -44 } },
                                 trader: [
                                     { location: { x: -73.5, y: 66, z: -37 }, rotation: 0, type: "item" },
                                     { location: { x: -73.5, y: 66, z: -27 }, rotation: 180, type: "upgrade" },
                                 ],
                             },
-
                         ],
                         healPoolRadius: 12,
                         islandLoadTime: 2,
@@ -3207,30 +3489,22 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                         {
                             id: "center_island_1",
                             loadTime: 15,
-                            islandData: [
-                                { location: { x: -58, y: 45, z: -58 }, }
-                            ],
+                            islandData: [{ location: { x: -58, y: 45, z: -58 } }],
                         },
                         {
                             id: "center_island_2",
                             loadTime: 16,
-                            islandData: [
-                                { location: { x: -58, y: 45, z: 0 }, }
-                            ],
+                            islandData: [{ location: { x: -58, y: 45, z: 0 } }],
                         },
                         {
                             id: "center_island_3",
                             loadTime: 15,
-                            islandData: [
-                                { location: { x: 1, y: 45, z: 0 }, }
-                            ],
+                            islandData: [{ location: { x: 1, y: 45, z: 0 } }],
                         },
                         {
                             id: "center_island_4",
                             loadTime: 15,
-                            islandData: [
-                                { location: { x: 1, y: 45, z: -58 }, }
-                            ],
+                            islandData: [{ location: { x: 1, y: 45, z: -58 } }],
                         },
                     ],
                     size: {
@@ -3239,16 +3513,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                     },
                 },
             },
-
         },
-
     },
 
     /** 夺点模式地图数据 */
     capture: {
-
         twoTeams: {
-
             /** 地图：野餐 @type {BedwarsMapData} */
             picnic: {
                 description: {
@@ -3259,28 +3529,36 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                 components: {
                     capture: {
                         validBeds: [
-                            { location: { x: 0, y: 64, z: -63 }, teamId: BedwarsTeamType.Red, },
-                            { location: { x: 0, y: 64, z: 61 }, teamId: BedwarsTeamType.Blue, },
-                            { location: { x: 48, y: 64, z: 10 }, },
-                            { location: { x: 0, y: 64, z: -1 }, },
-                            { location: { x: -48, y: 64, z: -11 }, },
+                            { location: { x: 0, y: 64, z: -63 }, teamId: BedwarsTeamType.Red },
+                            { location: { x: 0, y: 64, z: 61 }, teamId: BedwarsTeamType.Blue },
+                            { location: { x: 48, y: 64, z: 10 } },
+                            { location: { x: 0, y: 64, z: -1 } },
+                            { location: { x: -48, y: 64, z: -11 } },
                         ],
                         score: 1500,
                     },
                     resource: {
-                        diamondSpawnerLocation: [{ x: -36, y: 65, z: -38 }, { x: 36, y: 65, z: -33 }, { x: 36, y: 65, z: 37 }, { x: -36, y: 65, z: 32 },],
-                        emeraldSpawnerLocation: [{ x: -7, y: 69, z: -11 }, { x: 8, y: 69, z: 12 },],
+                        diamondSpawnerLocation: [
+                            { x: -36, y: 65, z: -38 },
+                            { x: 36, y: 65, z: -33 },
+                            { x: 36, y: 65, z: 37 },
+                            { x: -36, y: 65, z: 32 },
+                        ],
+                        emeraldSpawnerLocation: [
+                            { x: -7, y: 69, z: -11 },
+                            { x: 8, y: 69, z: 12 },
+                        ],
                         distributeResource: false,
                     },
                     team: {
                         teamData: [
                             {
                                 id: BedwarsTeamType.Red,
-                                bed: { location: { x: 0, y: 64, z: -63 }, rotation: minecraft.StructureRotation.Rotate270, },
+                                bed: { location: { x: 0, y: 64, z: -63 }, rotation: minecraft.StructureRotation.Rotate270 },
                                 resourceLocation: { x: 0, y: 63, z: -78 },
                                 spawnpointLocation: { x: 0, y: 63, z: -74 },
                                 chestLocation: { x: 3, y: 63, z: -73 },
-                                island: { location: { x: -12, y: 54, z: -82 }, },
+                                island: { location: { x: -12, y: 54, z: -82 } },
                                 flagLocation: { from: { x: -5, y: 63, z: -59 }, to: { x: 13, y: 80, z: -72 } },
                                 trader: [
                                     { location: { x: 6, y: 63, z: -75.5 }, rotation: 90, type: "item" },
@@ -3289,12 +3567,12 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             },
                             {
                                 id: BedwarsTeamType.Blue,
-                                bed: { location: { x: 0, y: 64, z: 61 }, rotation: minecraft.StructureRotation.Rotate90, },
+                                bed: { location: { x: 0, y: 64, z: 61 }, rotation: minecraft.StructureRotation.Rotate90 },
                                 resourceLocation: { x: 0, y: 63, z: 77 },
                                 spawnpointLocation: { x: 0, y: 63, z: 73 },
                                 chestLocation: { x: -3, y: 63, z: 72 },
-                                island: { location: { x: -16, y: 54, z: 33 }, rotation: minecraft.StructureRotation.Rotate180, },
-                                flagLocation: { from: { x: 5, y: 63, z: 58 }, to: { x: -13, y: 80, z: 71 }, },
+                                island: { location: { x: -16, y: 54, z: 33 }, rotation: minecraft.StructureRotation.Rotate180 },
+                                flagLocation: { from: { x: 5, y: 63, z: 58 }, to: { x: -13, y: 80, z: 71 } },
                                 trader: [
                                     { location: { x: -6, y: 63, z: 74.5 }, rotation: 270, type: "item" },
                                     { location: { x: 6, y: 63, z: 74.5 }, rotation: 90, type: "upgrade" },
@@ -3309,39 +3587,34 @@ export const mapData: Record<string, Record<string, Record<string, BedwarsMapDat
                             id: "side_island",
                             loadTime: 1,
                             islandData: [
-                                { location: { x: 38, y: 57, z: -5 }, },
-                                { location: { x: -63, y: 57, z: -23 }, rotation: minecraft.StructureRotation.Rotate180, }
+                                { location: { x: 38, y: 57, z: -5 } },
+                                { location: { x: -63, y: 57, z: -23 }, rotation: minecraft.StructureRotation.Rotate180 },
                             ],
                         },
                         {
                             id: "diamond_island",
                             loadTime: 1,
                             islandData: [
-                                { location: { x: 29, y: 58, z: -44 }, },
-                                { location: { x: 29, y: 58, z: 31 }, mirror: minecraft.StructureMirrorAxis.X, },
-                                { location: { x: -48, y: 58, z: -49 }, mirror: minecraft.StructureMirrorAxis.Z, },
-                                { location: { x: -48, y: 58, z: 26 }, mirror: minecraft.StructureMirrorAxis.XZ, },
+                                { location: { x: 29, y: 58, z: -44 } },
+                                { location: { x: 29, y: 58, z: 31 }, mirror: minecraft.StructureMirrorAxis.X },
+                                { location: { x: -48, y: 58, z: -49 }, mirror: minecraft.StructureMirrorAxis.Z },
+                                { location: { x: -48, y: 58, z: 26 }, mirror: minecraft.StructureMirrorAxis.XZ },
                             ],
                         },
                         {
                             id: "center_island",
                             loadTime: 10,
-                            islandData: [
-                                { location: { x: -21, y: 48, z: -22 }, }
-                            ],
+                            islandData: [{ location: { x: -21, y: 48, z: -22 } }],
                         },
                     ],
                     size: {
                         heightLimitMax: 89,
                         heightLimitMin: 59,
                     },
-                }
-            }
-
-        }
-
+                },
+            },
+        },
     },
-
 };
 
 // ===== 商人数据 =====
@@ -3520,7 +3793,6 @@ export interface BedwarsItemTierComponent {
 
 /** 物品类商店物品基本信息 */
 export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
-
     // ===== 方块 =====
 
     /** 羊毛，4 铁锭 -> 16 羊毛 @type {BedwarsItemShopitemData} */
@@ -3549,7 +3821,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
             id: "stained_hardened_clay",
             amount: 16,
             resource: { type: BedwarsResourceType.Iron, amount: 12 },
-            realItemId: { isColored: true }
+            realItemId: { isColored: true },
         },
     },
     /** 防爆玻璃，12 铁锭 -> 4 防爆玻璃 @type {BedwarsItemShopitemData} */
@@ -3563,7 +3835,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
             id: "blast_proof_glass",
             amount: 4,
             resource: { type: BedwarsResourceType.Iron, amount: 12 },
-            realItemId: { isColored: true }
+            realItemId: { isColored: true },
         },
     },
     /** 末地石，24 铁锭 -> 12 末地石 @type {BedwarsItemShopitemData} */
@@ -3591,7 +3863,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
             id: "ladder",
             amount: 8,
             resource: { type: BedwarsResourceType.Iron, amount: 4 },
-            realItemId: { isVanilla: true }
+            realItemId: { isVanilla: true },
         },
     },
     /** 木板，4 金锭 -> 16 木板 @type {BedwarsItemShopitemData} */
@@ -3614,7 +3886,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
             format: "item",
             category: BedwarsItemShopitemCategory.Blocks,
             description: ["百分百保护你的床。"],
-            modeEnabled: { rush: false, }
+            modeEnabled: { rush: false },
         },
         component: {
             id: "obsidian",
@@ -3697,7 +3969,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
             amount: 1,
             resource: { type: BedwarsResourceType.Iron, amount: 24 },
             // enchantment: { applyFeatherFalling: true }, （该物品是永久性物品，指定此参数无效）,
-            tier: { tier: 2 }
+            tier: { tier: 2 },
         },
     },
     /** 永久的铁盔甲，12 金锭 -> 1 永久的铁盔甲 @type {BedwarsItemShopitemData} */
@@ -3714,7 +3986,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
             amount: 1,
             resource: { type: BedwarsResourceType.Gold, amount: 12 },
             // enchantment: { applyFeatherFalling: true }, （该物品是永久性物品，指定此参数无效）
-            tier: { tier: 3 }
+            tier: { tier: 3 },
         },
     },
     /** 永久的钻石盔甲，6 绿宝石 -> 1 永久的钻石盔甲 @type {BedwarsItemShopitemData} */
@@ -3785,7 +4057,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
                 resource: { type: BedwarsResourceType.Gold, amount: 6 },
                 removeItem: ["bedwars:wooden_pickaxe", "bedwars:iron_pickaxe", "bedwars:golden_pickaxe"],
                 tier: { tier: 4, showCurrentTier: true, loseTierUponDeath: true },
-            }
+            },
         ],
     },
     /** 斧 @type {BedwarsItemShopitemData} */
@@ -3827,7 +4099,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
                 // enchantment: { applySharpness: true }, （该物品是永久性物品，指定此参数无效）
                 removeItem: ["bedwars:wooden_axe", "bedwars:stone_axe", "bedwars:iron_axe"],
                 tier: { tier: 4, showCurrentTier: true, loseTierUponDeath: true },
-            }
+            },
         ],
     },
 
@@ -3886,7 +4158,12 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
             amount: 1,
             resource: { type: BedwarsResourceType.Emerald, amount: 6 },
             realItemId: { id: "minecraft:bow" },
-            enchantment: { list: [{ id: "power", level: 1 }, { id: "punch", level: 1 }] },
+            enchantment: {
+                list: [
+                    { id: "power", level: 1 },
+                    { id: "punch", level: 1 },
+                ],
+            },
         },
     },
 
@@ -3951,7 +4228,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
             id: "golden_apple",
             amount: 1,
             resource: { type: BedwarsResourceType.Gold, amount: 3 },
-            realItemId: { isVanilla: true }
+            realItemId: { isVanilla: true },
         },
     },
     /** 床虱，24 铁锭 -> 1 床虱 @type {BedwarsItemShopitemData} */
@@ -4074,7 +4351,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
             id: "sponge",
             amount: 4,
             resource: { type: BedwarsResourceType.Gold, amount: 3, amountInSolo: 2 },
-            realItemId: { isVanilla: true }
+            realItemId: { isVanilla: true },
         },
     },
     // /** 紧凑式速建塔，24 铁锭 -> 1 紧凑式速建塔 @type {BedwarsItemShopitemData} */
@@ -4105,8 +4382,8 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
             id: "bed",
             amount: 1,
             resource: { type: BedwarsResourceType.Diamond, amount: 2 },
-            realItemId: { isColored: true }
-        }
+            realItemId: { isColored: true },
+        },
     },
     /** 铁锭，(铁锭价值) 等级 -> 铁锭 @type {BedwarsItemShopitemData} */
     ironIngot: {
@@ -4120,8 +4397,8 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
             id: "iron_ingot_shareable",
             amount: 1,
             resource: { type: BedwarsResourceType.Level, amount: 1, amplifier: BedwarsResourceType.Iron },
-            lore: ["§r§7扔出此物品并拾起以获取经验。"]
-        }
+            lore: ["§r§7扔出此物品并拾起以获取经验。"],
+        },
     },
     /** 金锭，(金锭价值) 等级 -> 金锭 @type {BedwarsItemShopitemData} */
     goldIngot: {
@@ -4135,8 +4412,8 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
             id: "gold_ingot_shareable",
             amount: 1,
             resource: { type: BedwarsResourceType.Level, amount: 1, amplifier: BedwarsResourceType.Gold },
-            lore: ["§r§7扔出此物品并拾起以获取经验。"]
-        }
+            lore: ["§r§7扔出此物品并拾起以获取经验。"],
+        },
     },
     /** 绿宝石，(绿宝石价值) 等级 -> 绿宝石 @type {BedwarsItemShopitemData} */
     emeraldIngot: {
@@ -4150,10 +4427,9 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
             id: "emerald_shareable",
             amount: 1,
             resource: { type: BedwarsResourceType.Level, amount: 1, amplifier: BedwarsResourceType.Emerald },
-            lore: ["§r§7扔出此物品并拾起以获取经验。"]
-        }
+            lore: ["§r§7扔出此物品并拾起以获取经验。"],
+        },
     },
-
 };
 
 // 团队升级类商店物品基本信息
@@ -4204,7 +4480,6 @@ export interface BedwarsUpgradeTierComponent {
 
 /** 团队升级类商店物品基本信息 */
 export const upgradeShopitemData: Record<string, BedwarsUpgradeShopitemData> = {
-
     // --- 团队升级 ---
 
     /** 锋利附魔 @type {BedwarsUpgradeShopitemData} */
@@ -4220,7 +4495,7 @@ export const upgradeShopitemData: Record<string, BedwarsUpgradeShopitemData> = {
             amount: 1,
             resource: { type: BedwarsResourceType.Diamond, amount: 8, amountInSolo: 4 },
             tier: { tier: 1 },
-        }
+        },
     },
     /** 盔甲强化 @type {BedwarsUpgradeShopitemData} */
     reinforcedArmor: {
@@ -4257,8 +4532,8 @@ export const upgradeShopitemData: Record<string, BedwarsUpgradeShopitemData> = {
                 amount: 4,
                 resource: { type: BedwarsResourceType.Diamond, amount: 30, amountInSolo: 16 },
                 tier: { tier: 4, thisTierDescription: ["保护 IV"] },
-            }
-        ]
+            },
+        ],
     },
     /** 疯狂矿工 @type {BedwarsUpgradeShopitemData} */
     maniacMiner: {
@@ -4281,8 +4556,8 @@ export const upgradeShopitemData: Record<string, BedwarsUpgradeShopitemData> = {
                 amount: 2,
                 resource: { type: BedwarsResourceType.Diamond, amount: 6, amountInSolo: 4 },
                 tier: { tier: 2, thisTierDescription: ["急迫 II"] },
-            }
-        ]
+            },
+        ],
     },
     /** 锻炉 @type {BedwarsUpgradeShopitemData} */
     forge: {
@@ -4319,8 +4594,8 @@ export const upgradeShopitemData: Record<string, BedwarsUpgradeShopitemData> = {
                 amount: 4,
                 resource: { type: BedwarsResourceType.Diamond, amount: 16, amountInSolo: 8 },
                 tier: { tier: 4, thisTierDescription: ["+200%资源"] },
-            }
-        ]
+            },
+        ],
     },
     /** 治愈池 @type {BedwarsUpgradeShopitemData} */
     healPool: {
@@ -4334,8 +4609,8 @@ export const upgradeShopitemData: Record<string, BedwarsUpgradeShopitemData> = {
             shopitemId: "bedwars:upgrade_heal_pool",
             amount: 1,
             resource: { type: BedwarsResourceType.Diamond, amount: 3, amountInSolo: 1 },
-            tier: { tier: 1 }
-        }
+            tier: { tier: 1 },
+        },
     },
     /** 缓冲靴子 @type {BedwarsUpgradeShopitemData} */
     cushionedBoots: {
@@ -4358,8 +4633,8 @@ export const upgradeShopitemData: Record<string, BedwarsUpgradeShopitemData> = {
                 amount: 2,
                 resource: { type: BedwarsResourceType.Diamond, amount: 4, amountInSolo: 2 },
                 tier: { tier: 2, thisTierDescription: ["摔落缓冲 II"] },
-            }
-        ]
+            },
+        ],
     },
     /** 末影龙增益 @type {BedwarsUpgradeShopitemData} */
     dragonBuff: {
@@ -4375,7 +4650,7 @@ export const upgradeShopitemData: Record<string, BedwarsUpgradeShopitemData> = {
             amount: 1,
             resource: { type: BedwarsResourceType.Diamond, amount: 5 },
             tier: { tier: 1 },
-        }
+        },
     },
 
     // --- 陷阱 ---
@@ -4392,7 +4667,7 @@ export const upgradeShopitemData: Record<string, BedwarsUpgradeShopitemData> = {
             shopitemId: "bedwars:upgrade_blindness_trap",
             amount: 1,
             resource: { type: BedwarsResourceType.Diamond, amount: 1 },
-        }
+        },
     },
     /** 反击陷阱 @type {BedwarsUpgradeShopitemData} */
     counterOffensiveTrap: {
@@ -4436,7 +4711,6 @@ export const upgradeShopitemData: Record<string, BedwarsUpgradeShopitemData> = {
             resource: { type: BedwarsResourceType.Diamond, amount: 1 },
         },
     },
-
 };
 
 /** 陷阱信息 */
@@ -4482,99 +4756,11 @@ export const trapInformationData: Record<string, BedwarsTrapInformation> = {
     },
 };
 
-// ===== 击杀样式数据 =====
-
-/** 击杀样式数据 */
-export interface killStyleData {
-    /** 击杀样式的 ID */
-    id: string;
-    /** 击杀样式的名称 */
-    name: string;
-    /** 击杀样式对应的数字 ID，用于记分板中 */
-    numberId: number;
-}
-
-/** 击杀样式信息 */
-export const killStyle: Record<string, killStyleData> = {
-
-    /** @type {killStyleData} */
-    default: {
-        id: "default",
-        name: "默认",
-        numberId: 0,
-    },
-    /** @type {killStyleData} */
-    flame: {
-        id: "flame",
-        name: "火焰",
-        numberId: 1,
-    },
-    /** @type {killStyleData} */
-    west: {
-        id: "west",
-        name: "西部",
-        numberId: 2,
-    },
-    /** @type {killStyleData} */
-    glory: {
-        id: "glory",
-        name: "光荣",
-        numberId: 3,
-    },
-    /** @type {killStyleData} */
-    pirate: {
-        id: "pirate",
-        name: "海盗",
-        numberId: 4,
-    },
-    /** @type {killStyleData} */
-    love: {
-        id: "love",
-        name: "爱情",
-        numberId: 5,
-    },
-    /** @type {killStyleData} */
-    christmas: {
-        id: "christmas",
-        name: "圣诞老人工坊",
-        numberId: 6,
-    },
-    /** @type {killStyleData} */
-    meme: {
-        id: "meme",
-        name: "表情包",
-        numberId: 7,
-    },
-    /** @type {killStyleData} */
-    pack: {
-        id: "pack",
-        name: "打包",
-        numberId: 8,
-    },
-    /** @type {killStyleData} */
-    newThreeKingdom: {
-        id: "newThreeKingdom",
-        name: "新三国（原创）",
-        numberId: 9,
-    },
-};
-
-/** 通过玩家的记分板数值获取击杀样式 ID
- * @param player 待获取击杀样式的玩家
- */
-export function getKillStyleByNumberId(player: minecraft.Player): string {
-    const killStyleNumberId = lib.ScoreboardUtils.player.getOrSetDefault("killStyle", player, 0);
-    const killStyleId = new Map(Object.values(killStyle).map((k): [number, string] => [k.numberId, k.id])).get(killStyleNumberId) ?? "default";
-    return killStyleId;
-}
-
 // ===== 更新日志数据 =====
 
 /** 更新日志 */
 export const updateLog = {
-    version1_0: [
-        "该版本是初代版本，使用 SAPI 实现了起床战争经典模式和夺点模式的基础功能。",
-    ],
+    version1_0: ["该版本是初代版本，使用 SAPI 实现了起床战争经典模式和夺点模式的基础功能。"],
     version1_1: [
         "§l性能优化",
         "§7- §l§b重要更新§r§7 全面重写脚本底层，以应对糟糕的性能问题表现。",
@@ -4670,4 +4856,4 @@ export const updateLog = {
         "§7- #94 现在开始游戏后不再提示无效队伍已被淘汰",
         "§7- #95 现在使用特定资源包一次性扔出所有商店物品后，不再导致商店物品可被获取",
     ],
-}
+};

@@ -6,7 +6,7 @@
 import * as minecraft from "@minecraft/server";
 import * as lib from "./lib.js";
 import * as data from "./data.js";
-import { BedwarsSettings, settings } from "./system/settings.js";
+import { BedwarsSettings, LoseLevelTier, TeamAssignMode, settings } from "./system/settings.js";
 
 /**
  * 为原版 Entity 增加脚本运行时附加的属性。
@@ -4304,7 +4304,7 @@ class BedwarsMap {
         /** 设置规定的上限人数 */
         let maxPlayerAmount = settings.waiting.maxPlayerCount;
 
-        /** 队伍分配模式，0：标准组队，1：随机组队，2：胜率组队 */
+        /** 队伍分配模式 */
         const assignMode = settings.teamAssign.mode;
 
         /** 所有队伍列表并打乱顺序 */
@@ -4384,7 +4384,7 @@ class BedwarsMap {
         // - (2) 5/8 3/8 -> ... -> 5/8 4/8 -> 5/8 5/8 -> 6/8 6/8 -> ... -> 8/8 8/8 循环结束（players剩余0人）
 
         // 如果为按照胜率排序，则重新排序随机分配的玩家列表 debug 未按照胜率重新排序玩家
-        // if (assignMode === 2) ;
+        // if (assignMode === TeamAssignMode.WinRate) ;
 
         // 从 0 个玩家的队伍开始分配，一直到有 minPlayerPerTeam - 1 个玩家的队伍分配完玩家为止
         for (let currentPlayerAmount = 0; currentPlayerAmount < minPlayerPerTeam; currentPlayerAmount++) {
@@ -4411,7 +4411,7 @@ class BedwarsMap {
 
         if (players.length != 0) {
             // 如果按照标准组队，则从红队 -> 蓝队 -> ...的顺序依次分配玩家
-            if (assignMode == 0) {
+            if (assignMode === TeamAssignMode.Standard) {
                 teams = this.teams.filter(team => team.players.length == minPlayerPerTeam);
             }
             // 如果按照随机组队或胜率组队，则随机选定队伍排序
@@ -5367,14 +5367,14 @@ class BedwarsPlayer {
         // --- 其它功能 ---、
         // 移除玩家的物品和经验
         lib.ItemUtils.removeItem(this.player);
-        switch (settings.resource.loseLevelTier) {
-            case 0:
+        switch (settings.killBonus.loseLevelTierInExpMode) {
+            case LoseLevelTier.Never:
             default:
                 break;
-            case 1:
+            case LoseLevelTier.LoseHalf:
                 this.player.addLevels(-Math.floor(this.player.level / 2));
                 break;
-            case 2:
+            case LoseLevelTier.LoseAll:
                 this.player.resetLevel();
                 break;
         }
@@ -5524,13 +5524,13 @@ class BedwarsPlayer {
             const resourceData = data.resourceData(data.BedwarsResourceType.Level);
             // 获取经验对应的数量，如果没有经验则直接终止运行
             const levelAmount = (() => {
-                switch (settings.resource.loseLevelTier) {
-                    case 0:
+                switch (settings.killBonus.loseLevelTierInExpMode) {
+                    case LoseLevelTier.Never:
                     default:
                         return 0;
-                    case 1:
+                    case LoseLevelTier.LoseHalf:
                         return Math.floor(killedPlayer.level / 2);
-                    case 2:
+                    case LoseLevelTier.LoseAll:
                         return killedPlayer.level;
                 }
             })();

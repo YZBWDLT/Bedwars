@@ -47,24 +47,28 @@ interface BedwarsWaitingSettings {
     gameStartWaitingTime: number;
 }
 
-// （在这里添加设置类型）
-
 /** 重加载设置。 */
 interface BedwarsReloadSettings {
-    /** 清除地图的速度，0：非常慢，1：慢，2：较慢，3：中等，4：较快，5：快，6：非常快。 */
-    clearSpeed: number;
+    /** 清除地图的速度，`0`：非常慢，`1`：慢，`2`：较慢，`3`：中等，`4`：较快，`5`：快，`6`：非常快。 */
+    clearSpeed: 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
-    /** 加载地图的速度，0：非常慢，1：慢，2：较慢，3：中等，4：较快，5：快，6：非常快。 */
-    loadSpeed: number;
+    /** 加载地图的速度，`0`：非常慢，`1`：慢，`2`：较慢，`3`：中等，`4`：较快，`5`：快，`6`：非常快。 */
+    loadSpeed: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+}
+
+/** 代表队伍分配模式。 */
+export enum TeamAssignMode {
+    /** 标准组队方法，将所有玩家按照红队、蓝队、绿队、黄队等顺序依次排列完毕，越靠前的队伍人数越多。 */
+    Standard = "standard",
+
+    /** 随机组队方法，优势队伍打乱分布。 */
+    Random = "random",
 }
 
 /** 队伍分配设置。 */
 interface BedwarsTeamAssignSettings {
-    /** 队伍分配模式，0：标准组队，1：随机组队，2：胜率组队。 */
-    mode: number;
-
-    /** 是否在开始前就随机组队。 */
-    assignBeforeGaming: boolean;
+    /** 队伍分配模式。 */
+    mode: TeamAssignMode;
 
     /** 是否启用自由选队。 */
     playerSelectEnabled: boolean;
@@ -128,9 +132,6 @@ interface BedwarsResourceSettings {
 
     /** 队伍资源生成点共享资源。 */
     allowSharedTeamResourceGenerator: boolean;
-
-    /** 经验模式损失资源，损失的资源将给予击杀者，0：不损失，1：损失一半，2：完全损失。 */
-    loseLevelTier: number;
 }
 
 /** 重生时间设置。 */
@@ -172,16 +173,25 @@ interface BedwarsSpectatorModeSettings {
     headUpTeleportEnabled: boolean;
 }
 
+/** 代表在经验模式中，玩家死亡后如何损失经验。 */
+export enum LoseLevelTier {
+    /** 玩家死亡后不会损失经验。 */
+    Never = "never",
+
+    /** 玩家死亡后只损失一半的经验，另一半归击杀者所有。 */
+    LoseHalf = "loseHalf",
+
+    /** 玩家死亡后损失全部的经验，全部归击杀者所有。 */
+    LoseAll = "loseAll",
+}
+
 /** 击杀奖励设置。 */
 interface BedwarsKillBonusSettings {
     /** 是否给予击杀者以击杀奖励。 */
     enabled: boolean;
 
-    /** 击杀奖励模式，0：直接给予资源，1：玩家的全部物品直接散落。 */
-    mode: number;
-
     /** 经验模式损失资源，损失的资源将给予击杀者，0：不损失，1：损失一半，2：完全损失。 */
-    loseLevelTierInExpMode: number;
+    loseLevelTierInExpMode: LoseLevelTier;
 
     /** 虚空玩家可扔物品。 */
     playerCanThrowItemsInVoid: boolean;
@@ -228,9 +238,6 @@ interface BedwarsMiscellaneousSettings {
     /** 虚空玩家可扔物品。 */
     playerCanThrowItemsInVoid: boolean;
 
-    /** 是否备份和恢复设置。 */
-    backupAndRecoverSettings: boolean;
-
     /** 恢复饱食度间隔，单位：秒。 */
     saturationInterval: number;
 
@@ -254,6 +261,29 @@ interface BedwarsDeveloperSettings {
     debugMode: boolean;
 }
 
+// ===== 备份与加载 =====
+
+/** 设置所保存到的世界动态属性键。 */
+const settingsSaveKey = "bedwars:settings";
+
+/** 将存档中的设置按默认值的结构写回目标对象。
+ * @param target 目标设置对象，其内容作为默认值与类型基准。
+ * @param source 从存档中解析出的设置对象。
+ * @description 仅覆盖 `target` 已经声明的字段：存档里缺少的字段保留默认值，
+ * 已废弃的字段被忽略，类型不符的值也会被丢弃。
+ */
+function applySettings(target: any, source: any): void {
+    if (typeof source !== "object" || source === null) return;
+    Object.keys(target).forEach(key => {
+        const defaultValue = target[key];
+        const savedValue = source[key];
+        if (savedValue === undefined) return;
+        // 如果是对象，则继续向下比对
+        if (typeof defaultValue === "object" && defaultValue !== null) applySettings(defaultValue, savedValue);
+        // 否则仅在类型一致时覆盖（如枚举与字符串、数字与数字）
+        else if (typeof savedValue === typeof defaultValue) target[key] = savedValue;
+    });
+}
 
 /** 代表一个起床战争的全局设置，可调控整体的设置。 */
 export class BedwarsSettings {
@@ -261,298 +291,138 @@ export class BedwarsSettings {
 
     /** 等待设置。 */
     waiting: BedwarsWaitingSettings = {
-        /** 玩家人数下限。 */
         minPlayerCount: 2,
-
-        /** 玩家人数上限。 */
         maxPlayerCount: 16,
-
-        /** 游戏开始时长，单位：秒。 */
         gameStartWaitingTime: 20,
     };
 
     /** 重加载设置。 */
     reload: BedwarsReloadSettings = {
-        /** 清除地图的速度，0：非常慢，1：慢，2：较慢，3：中等，4：较快，5：快，6：非常快。 */
         clearSpeed: 3,
-
-        /** 加载地图的速度，0：非常慢，1：慢，2：较慢，3：中等，4：较快，5：快，6：非常快。 */
         loadSpeed: 3,
     };
 
     /** 队伍分配设置。 */
     teamAssign: BedwarsTeamAssignSettings = {
-        /** 队伍分配模式，0：标准组队，1：随机组队，2：胜率组队。 */
-        mode: 1,
-
-        /** 是否在开始前就随机组队。 */
-        assignBeforeGaming: false,
-
-        /** 是否启用自由选队。 */
+        mode: TeamAssignMode.Random,
         playerSelectEnabled: false,
     };
-
-    /** 资源设置。 */
     resource: BedwarsResourceSettings = {
         // ===== 生成上限 =====
-
-        /** 铁生成上限。 */
         ironLimit: 72,
-
-        /** 金生成上限。 */
         goldLimit: 7,
-
-        /** 钻石生成上限。 */
         diamondLimit: 8,
-
-        /** 绿宝石生成上限。 */
         emeraldLimit: 4,
-
         // ===== 生成间隔 =====
-
-        /** 平均每个铁的基准生成间隔，单位：游戏刻。实际生成间隔为（基准间隔*每次生成的铁锭数/(1+速度加成)）。 */
         ironInterval: 6,
-
-        /** 金基准生成间隔，单位：游戏刻。实际生成间隔为（基准间隔/(1+速度加成)）。 */
         goldInterval: 75,
-
-        /** 钻石基准生成间隔，单位：秒。实际生成间隔为（基准间隔-10*等级）。 */
         diamondInterval: 40,
-
-        /** 绿宝石基准生成间隔，单位：秒。实际生成间隔为（基准间隔-10*等级）。 */
         emeraldInterval: 75,
-
         // ===== 经验模式资源价值 =====
-
-        /** 1 个铁价值多少经验。 */
         ironValue: 1,
-
-        /** 1 个金锭价值多少经验。 */
         goldValue: 10,
-
-        /** 1 个绿宝石价值多少经验。 */
         emeraldValue: 100,
-
-        /** 1 个铁在商店中需要花费的经验。 */
         ironPrice: 1,
-
-        /** 1 个金锭在商店中需要花费的经验。 */
         goldPrice: 10,
-
-        /** 1 个绿宝石在商店中需要花费的经验。 */
         emeraldPrice: 150,
-
         // ===== 其他设置 =====
-
-        /** 单挑模式下生成资源的速度，影响铁锭和金锭。 */
         soloSpeedMultiplier: 0.6,
-
-        /** 疾速模式下生成资源的速度，影响铁锭和金锭。 */
         rushSpeedMultiplier: 0.5,
-
-        /** 经验模式下生成绿宝石的速度。 */
         experienceEmeraldSpeedMultiplier: 1.5,
-
-        /** 经验模式下生成队伍岛资源的速度。 */
         experienceTeamResourceSpeedMultiplier: 0.5,
-
-        /** 队伍资源生成点共享资源。 */
         allowSharedTeamResourceGenerator: true,
-
-        /** 经验模式损失资源，损失的资源将给予击杀者，0：不损失，1：损失一半，2：完全损失。 */
-        loseLevelTier: 1,
     };
 
     /** 重生时间设置。 */
     respawnTime: BedwarsRespawnTimeSettings = {
-        /** 普通玩家重生的时长，单位：秒。 */
         normalPlayers: 6,
-
-        /** 重进玩家重生的时长，单位：秒。 */
         rejoinedPlayers: 11,
     };
 
     /** 击杀样式设置。 */
     killStyle: BedwarsKillStyleSettings = {
-        /** 是否启用击杀样式。 */
         isEnabled: true,
-
-        /** 是否在每局随机玩家的击杀样式。 */
         randomKillStyle: false,
     };
 
     /** 无效队伍设置。 */
     invalidTeam: BedwarsInvalidTeamSettings = {
-        /** 是否启用无效队伍检测。 */
         enableTest: true,
-
-        /** 是否启用无效队伍的资源池。 */
         spawnResources: true,
-
-        /** 是否启用无效队伍的商人。 */
         spawnTraders: true,
     };
 
     /** 旁观模式设置。 */
     spectatorMode: BedwarsSpectatorModeSettings = {
-        /** 是否启用主动旁观模式。 */
         spectateActivelyEnabled: false,
-
-        /** 是否启用旁观传送功能。 */
         headUpTeleportEnabled: false,
     };
 
     /** 击杀奖励设置。 */
     killBonus: BedwarsKillBonusSettings = {
-        /** 是否给予击杀者以击杀奖励。 */
         enabled: true,
-
-        /** 击杀奖励模式，0：直接给予资源，1：玩家的全部物品直接散落。 */
-        mode: 0,
-
-        /** 经验模式损失资源，损失的资源将给予击杀者，0：不损失，1：损失一半，2：完全损失。 */
-        loseLevelTierInExpMode: 1,
-
-        /** 虚空玩家可扔物品。 */
+        loseLevelTierInExpMode: LoseLevelTier.LoseHalf,
         playerCanThrowItemsInVoid: false,
     };
 
     /** 地图启用设置。 */
     mapEnabled: BedwarsMapEnabledSettings = {
-        /** 是否启用经典两队模式。 */
         classicTwoTeamsEnabled: true,
-
-        /** 是否启用经典四队模式。 */
         classicFourTeamsEnabled: true,
-
-        /** 是否启用经典八队模式。 */
         classicEightTeamsEnabled: true,
-
-        /** 是否启用夺点两队模式。 */
         captureTwoTeamsEnabled: true,
-
-        /** 是否启用经验两队模式。 */
         experienceTwoTeamsEnabled: true,
-
-        /** 是否启用经验四队模式。 */
         experienceFourTeamsEnabled: true,
-
-        /** 是否启用经验八队模式。 */
         experienceEightTeamsEnabled: true,
-
-        /** 是否启用疾速两队模式。 */
         rushTwoTeamsEnabled: true,
-
-        /** 是否启用疾速四队模式。 */
         rushFourTeamsEnabled: true,
-
-        /** 是否启用疾速八队模式。 */
         rushEightTeamsEnabled: true,
     };
 
     /** 杂项设置。 */
     miscellaneous: BedwarsMiscellaneousSettings = {
-        /** 创造模式的管理员允许破坏方块。 */
         adminCanBreakBlocks: false,
-
-        /** 虚空玩家可扔物品。 */
         playerCanThrowItemsInVoid: false,
-
-        /** 是否备份和恢复设置。 */
-        backupAndRecoverSettings: true,
-
-        /** 恢复饱食度间隔，单位：秒。 */
         saturationInterval: 3,
-
-        /** 信息板最后一行的黄字内容。 */
         infoboardLastLine: "一只卑微的量筒",
-
-        /** 购买物品是否通知玩家。 */
         purchaseInformation: true,
     };
 
     /** 开发者设置。 */
     developer: BedwarsDeveloperSettings = {
-        /** 是否开启调试模式，打开它将会：
-         *
-         * 1. 将地图清除和加载速度调整至最快；
-         * 2. 设置为单人可游玩；
-         * 3. 自动关闭无效队伍检测；
-         * 4. 在游戏重启时将管理员调整为创造模式，并且阻止传送出界的代码执行；
-         * 5. 调整开始游戏的速度为 1 秒。
-         */
         debugMode: false,
     };
 
-    /** 备份设置
-     * @param {BedwarsSystem} system
-     * @description 该函数将 settings 的设置保存到世界动态属性上，保存方法为 "bedwars:settings.[设置1].[设置2]..." = value
+    // ===== 备份与加载 =====
+
+    /** 保存设置，将其序列化后写入世界的动态属性。
+     * @remarks 设置被视为强制备份：每次应用设置后都会自动调用本方法，不再提供开关。
      */
     static save() {
-        // 如果禁用了备份与恢复设置，记录备份设置已被禁用并直接终止
-        if (!settings.miscellaneous.backupAndRecoverSettings) {
-            minecraft.world.setDynamicProperty("bedwars:settings.miscellaneous.backupAndRecoverSettings", false);
-            return;
-        }
-        function applySettings(object: any, currentPath: string) {
-            // 对输入的对象判断类型
-            Object.keys(object).forEach(key => {
-                const value = object[key];
-                // 如果不是对象（基本类型），则保存 currentPath.key = value
-                if (typeof value !== "object") {
-                    minecraft.world.setDynamicProperty(`${currentPath}.${key}`, value);
-                }
-                // 否则，继续遍历下去
-                else {
-                    applySettings(value, `${currentPath}.${key}`);
-                }
-            });
-        }
-        applySettings(settings, "bedwars:settings");
+        minecraft.world.setDynamicProperty(settingsSaveKey, JSON.stringify(settings));
     }
 
-    /** 恢复设置
-     * @param {BedwarsSystem} system
-     * @description 该函数将世界动态属性上保存的 "settings.[设置1].[设置2]..." = value 还原到 settings 去
+    /** 恢复设置，将世界动态属性中保存的设置写回 `settings`。
+     * @description 存档中缺少的设置项保留默认值，已废弃的设置项被忽略；
+     * 若存档不存在或无法解析，则改为备份一次当前设置作为基线。
      */
     static load() {
-        // 如果备份与恢复设置选项被关闭，则直接终止
-        if (minecraft.world.getDynamicProperty("bedwars:settings.miscellaneous.backupAndRecoverSettings") === false) {
-            settings.miscellaneous.backupAndRecoverSettings = false;
+        const saved = minecraft.world.getDynamicProperty(settingsSaveKey);
+        // 首次运行（没有存档）或存档类型异常时，备份一次当前设置并终止
+        if (typeof saved !== "string") {
+            BedwarsSettings.save();
             return;
         }
-        // 如果无法找到备份与恢复设置选项，则尝试备份一次并终止
-        if (minecraft.world.getDynamicProperty("bedwars:settings.miscellaneous.backupAndRecoverSettings") === undefined) {
-            this.save();
+        let parsed: unknown;
+        try {
+            parsed = JSON.parse(saved);
+        } catch {
+            // 存档损坏时不做任何覆盖，重新备份为合法内容
+            BedwarsSettings.save();
             return;
         }
-        // 查找开头为 settings 的设置项
-        minecraft.world
-            .getDynamicPropertyIds()
-            .filter(settingsId => settingsId.split(".")[0] == "bedwars:settings")
-            .forEach(settingsId => {
-                // 如果该设置值未定义，则直接终止
-                const value = minecraft.world.getDynamicProperty(settingsId);
-                if (value === undefined) return;
-                const path = settingsId.split(".");
-                // 逐项遍历
-                path.slice(1).reduce((current: any, key: string, index: number) => {
-                    // 在遍历过程中，如果当前设置项遇到了 undefined 则直接终止
-                    try {
-                        if (current[key] === undefined) return;
-                    } catch {
-                        return;
-                    }
-                    // 遍历到最后一项时，将对应设置项设置成原来保存的值
-                    if (index == path.slice(1).length - 1) current[key] = value;
-                    return current[key];
-                }, settings);
-            });
+        applySettings(settings, parsed);
     }
-
-    /** 对玩家显示系统设置 UI
-     * @param {minecraft.Player} player
-     * @param {BedwarsSystem} system
 
     // ===== UI =====
 
@@ -577,7 +447,7 @@ export class BedwarsSettings {
                 .dropdown(
                     "地图清除速度",
                     value => {
-                        reload.clearSpeed = value;
+                        reload.clearSpeed = value as 0 | 1 | 2 | 3 | 4 | 5 | 6;
                     },
                     speedItems(reload.clearSpeed),
                     {
@@ -587,7 +457,7 @@ export class BedwarsSettings {
                 .dropdown(
                     "地图加载速度",
                     value => {
-                        reload.loadSpeed = value;
+                        reload.loadSpeed = value as 0 | 1 | 2 | 3 | 4 | 5 | 6;
                     },
                     speedItems(reload.loadSpeed),
                     {
@@ -700,12 +570,13 @@ export class BedwarsSettings {
          * @param back 返回上一页的回调
          */
         const assignTeamSettings = async (player: Player, back: () => void) => {
-            /** 组队模式的可选项 */
-            const modeLabels = [
-                "标准组队（随机平均分队，排列靠前的队伍人多）",
-                "随机组队（随机平均分队，何队人多不定）",
-                "胜率组队（按照胜率平均分队）",
-            ];
+            /** 组队模式的可选项，下标即下拉栏返回的值。 */
+            const modes = [TeamAssignMode.Standard, TeamAssignMode.Random];
+            /** 组队模式对应的显示文本。 */
+            const modeLabels: Record<TeamAssignMode, string> = {
+                [TeamAssignMode.Standard]: "标准组队（随机平均分队，排列靠前的队伍人多）",
+                [TeamAssignMode.Random]: "随机组队（随机平均分队，何队人多不定）",
+            };
             const teamAssign = () => settings.teamAssign;
 
             const form = new lib.CustomForm(player, "组队设置", "modal");
@@ -716,21 +587,11 @@ export class BedwarsSettings {
                 .dropdown(
                     "组队模式",
                     value => {
-                        teamAssign().mode = value;
+                        teamAssign().mode = modes[value];
                     },
-                    modeLabels.map((label, value) => ({ label, value, isDefault: value === teamAssign().mode })),
+                    modes.map((mode, value) => ({ label: modeLabels[mode], value, isDefault: mode === teamAssign().mode })),
                     {
-                        tooltip: `如何为各个队伍分配玩家。§c目前未实装胜率组队的功能。§f当前值：§a${modeLabels[teamAssign().mode]}`,
-                    },
-                )
-                .toggle(
-                    "开始前组队",
-                    value => {
-                        teamAssign().assignBeforeGaming = value;
-                    },
-                    {
-                        default: teamAssign().assignBeforeGaming,
-                        tooltip: `游戏将在开始前就随机组队，而非开始后随机组队。§c暂时未实装此功能。§f当前值：§a${teamAssign().assignBeforeGaming}`,
+                        tooltip: `如何为各个队伍分配玩家。§f当前值：§a${modeLabels[teamAssign().mode]}`,
                     },
                 )
                 .toggle(
@@ -833,6 +694,14 @@ export class BedwarsSettings {
         const resourceSettings = async (player: Player, back: () => void) => {
             /** 始终取当前的资源设置对象，避免「恢复默认」替换对象后写入旧引用 */
             const resource = () => settings.resource;
+            /** 经验损失档位的可选项，下标即下拉栏返回的值。 */
+            const loseLevelTiers = [LoseLevelTier.Never, LoseLevelTier.LoseHalf, LoseLevelTier.LoseAll];
+            /** 经验损失档位对应的显示文本。 */
+            const loseLevelTierLabels: Record<LoseLevelTier, string> = {
+                [LoseLevelTier.Never]: "不损失经验",
+                [LoseLevelTier.LoseHalf]: "损失一半经验",
+                [LoseLevelTier.LoseAll]: "损失全部经验",
+            };
 
             const form = new lib.CustomForm(player, "资源设置", "modal");
             form.header("资源设置")
@@ -1084,19 +953,22 @@ export class BedwarsSettings {
                 .dropdown(
                     "经验模式损失资源",
                     v => {
-                        resource().loseLevelTier = v;
+                        settings.killBonus.loseLevelTierInExpMode = loseLevelTiers[v];
                     },
-                    ["不损失经验", "损失一半经验", "损失全部经验"].map((label, value) => ({
-                        label,
+                    loseLevelTiers.map((tier, value) => ({
+                        label: loseLevelTierLabels[tier],
                         value,
-                        isDefault: value === resource().loseLevelTier,
+                        isDefault: tier === settings.killBonus.loseLevelTierInExpMode,
                     })),
-                    { tooltip: `在经验模式下，玩家死亡后损失多少经验，损失的经验将给予击杀者。当前值：§a${resource().loseLevelTier}` },
+                    { tooltip: `在经验模式下，玩家死亡后损失多少经验，损失的经验将给予击杀者。当前值：§a${loseLevelTierLabels[settings.killBonus.loseLevelTierInExpMode]}` },
                 )
                 .toggle(
                     "恢复默认设置",
                     v => {
-                        if (v) settings.resource = new BedwarsSettings().resource;
+                        if (!v) return;
+                        settings.resource = new BedwarsSettings().resource;
+                        // 「经验模式损失资源」存放在击杀奖励设置中，一并恢复其默认值
+                        settings.killBonus.loseLevelTierInExpMode = new BedwarsSettings().killBonus.loseLevelTierInExpMode;
                     },
                     { tooltip: "将上述选项设置为我们预设的默认设置。", default: false },
                 );
@@ -1109,15 +981,13 @@ export class BedwarsSettings {
                 map.teamResourceSpawnSpeed = (() => {
                     let result = 1;
                     if (map.isSolo) result *= settings.resource.soloSpeedMultiplier;
-                    if (map.mode == data.BedwarsModeType.Experience)
-                        result *= settings.resource.experienceTeamResourceSpeedMultiplier;
+                    if (map.mode == data.BedwarsModeType.Experience) result *= settings.resource.experienceTeamResourceSpeedMultiplier;
                     if (map.mode == data.BedwarsModeType.Rush) result *= settings.resource.rushSpeedMultiplier;
                     return result;
                 })();
                 map.emeraldSpawnerInfo.speed = (() => {
                     let result = 1;
-                    if (map.mode == data.BedwarsModeType.Experience)
-                        result *= settings.resource.experienceEmeraldSpeedMultiplier;
+                    if (map.mode == data.BedwarsModeType.Experience) result *= settings.resource.experienceEmeraldSpeedMultiplier;
                     return result;
                 })();
                 BedwarsSettings.save();
@@ -1376,16 +1246,6 @@ export class BedwarsSettings {
                     {
                         default: misc().playerCanThrowItemsInVoid,
                         tooltip: `在虚空中掉落的玩家是否允许扔出物品。当前值：§a${misc().playerCanThrowItemsInVoid}`,
-                    },
-                )
-                .toggle(
-                    "备份与恢复设置",
-                    v => {
-                        misc().backupAndRecoverSettings = v;
-                    },
-                    {
-                        default: misc().backupAndRecoverSettings,
-                        tooltip: `在每次应用设置时备份，并在地图重新加载或/reload后自动恢复上一次的设置。当前值：§a${misc().backupAndRecoverSettings}`,
                     },
                 )
                 .slider(

@@ -8,14 +8,14 @@ import type { BedwarsItemDefinition } from "../../system/item";
 export const magicMilk: BedwarsItemDefinition = {
     description: {
         id: "magicMilk",
-        itemId: "bedwars:magic_milk",
         listenItemUseId: ["bedwars:magic_milk"],
     },
     shopData: {
         category: ItemShopCategory.Utility,
         iconId: "minecraft:milk_bucket",
         price: { resource: ResourceType.Gold, amount: 4 },
-        description: [{ text: "使用后，30秒内避免触发陷阱。" }], // [TODO Later] 之后加上文本键名
+        resultId: "bedwars:magic_milk",
+        description: [{ text: "使用后，30秒内避免触发陷阱。" }],
     },
     components: {
         // 使用物品后，获得 30 秒的倒计时
@@ -25,7 +25,7 @@ export const magicMilk: BedwarsItemDefinition = {
         },
 
         // 倒计时结束后，提示玩家
-        countdownEnded: (playerData, _, __, reason) => {
+        countdownEnded: (playerData, _, reason) => {
             playerData.ablilities.canImmuneTrap = false;
             if (reason === CountdownEndedReason.TimeUp)
                 PlayerUtils.notify(playerData.player, { message: { translate: "message.magicMilkTimeOut" } });

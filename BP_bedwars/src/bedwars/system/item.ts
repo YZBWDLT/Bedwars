@@ -1,7 +1,7 @@
 // *-*-*-*-*-*-* 起床战争物品 *-*-*-*-*-*-*
 // 保存起床战争的物品数据及相关方法。
 
-import { world, type RawMessage } from "@minecraft/server";
+import { Block, Direction, world, type RawMessage } from "@minecraft/server";
 import { CountdownEndedReason, type ItemShopCategory, type ModeType, type ResourceType } from "./common";
 import type { BedwarsPlayer } from "./player";
 import type { BedwarsGame } from "./game";
@@ -26,9 +26,6 @@ export interface BedwarsItemDescription {
     /** 起床战争物品 ID。 */
     readonly id: string;
 
-    /** 该物品对应的 Minecraft 物品 ID。不指定时则不给予物品。 */
-    readonly itemId?: string;
-
     /** 当玩家使用哪些物品时，会触发物品使用的相关组件。 */
     readonly listenItemUseId?: string[];
 }
@@ -41,8 +38,14 @@ export interface BedwarsItemShopData {
     /** 物品所对应的商店物品 ID。 */
     readonly iconId: string;
 
+    /** 物品在商店内的简介，通过 lore 显示到商店物品上。 */
+    readonly description: RawMessage[];
+
     /** 物品的价格。 */
     readonly price: Price;
+
+    /** 购买该物品后给予的物品 ID。 */
+    readonly resultId?: string | ((purchaser: BedwarsPlayer) => string);
 
     /** 物品在单挑模式的价格。默认值：`price`。 */
     readonly priceInSolo?: Price;
@@ -51,9 +54,6 @@ export interface BedwarsItemShopData {
      * @remarks 该配置可由设置自定义。
      */
     priceInExperienceMode?: number;
-
-    /** 物品在商店内的简介，通过 lore 显示到商店物品上。 */
-    readonly description: RawMessage[];
 
     /** 一次可购买多少物品。默认值：`1`。
      * @remarks 该配置可由设置自定义。
@@ -69,7 +69,7 @@ export interface BedwarsItemShopData {
     disabledMode?: Partial<Record<ModeType, boolean>>;
 
     /** 当成功购买后执行的函数。 */
-    readonly onPurchased?: (purchaser: BedwarsPlayer, game: BedwarsGame) => void;
+    readonly onPurchased?: (purchaser: BedwarsPlayer) => void;
 }
 
 /** 物品的价格。 */
@@ -88,16 +88,30 @@ export interface Price {
 /** 起床战争物品组件。 */
 export interface BedwarsItemComponent {
     /** 游戏开始组件，当游戏开始后执行的函数。 */
-    gameStarted?: (item: BedwarsItem, game: BedwarsGame) => void;
+    gameStarted?: (item: BedwarsItem) => void;
 
-    /** 物品使用完毕组件，当`description.itemId`的物品使用完成后执行的函数。
+    /** 物品使用组件，当`description.listenItemUseId`的物品使用后执行的函数。
      * @remarks 必须在描述中指定`listenItemUseId`。
      * @remarks 该组件仅在有玩家购买了该物品后开始运行。
      */
-    itemCompleteUse?: (playerData: BedwarsPlayer, item: BedwarsItem, game: BedwarsGame) => void;
+    itemUse?: (playerData: BedwarsPlayer, item: BedwarsItem) => void;
+
+    /** 物品使用完毕组件，当`description.listenItemUseId`的物品使用完成后执行的函数。
+     * @remarks 必须在描述中指定`listenItemUseId`。
+     * @remarks 该组件仅在有玩家购买了该物品后开始运行。
+     */
+    itemCompleteUse?: (playerData: BedwarsPlayer, item: BedwarsItem) => void;
+
+    /** 放置方块组件，当`description.listenItemUseId`的方块放置后执行的函数。
+     * @param block 被放置出来的方块。
+     * @param blockFace 放置该方块时，放置于被放置方块的哪个面。
+     * @remarks 必须在描述中指定`listenItemUseId`，并且其中至少有一项是方块的 ID。
+     * @remarks 该组件仅在有玩家购买了该物品后开始运行。
+     */
+    blockPlaced?: (playerData: BedwarsPlayer, item: BedwarsItem, block: Block, blockFace: Direction) => void;
 
     /** 物品倒计时结束组件，当物品倒计时结束后执行的函数。 */
-    countdownEnded?: (playerData: BedwarsPlayer, item: BedwarsItem, game: BedwarsGame, reason: CountdownEndedReason) => void;
+    countdownEnded?: (playerData: BedwarsPlayer, item: BedwarsItem, reason: CountdownEndedReason) => void;
 }
 
 // --- 物品定义的倒计时操作 ---
@@ -137,7 +151,7 @@ export class BedwarsItem {
             const playerData = this.game.getBedwarsPlayer(player);
             const validItemIds = this.itemDefinition.description.listenItemUseId ?? [];
             if (!validItemIds.includes(item.typeId)) return;
-            this.itemDefinition.components.itemCompleteUse?.(playerData, this, this.game);
+            this.itemDefinition.components.itemCompleteUse?.(playerData, this);
         });
     }
 
@@ -179,7 +193,7 @@ export class BedwarsItem {
 
                 if (reason) {
                     this.countdownManager.delete(playerId);
-                    this.itemDefinition.components.countdownEnded?.(playerData, this, this.game, reason);
+                    this.itemDefinition.components.countdownEnded?.(playerData, this, reason);
                     return false;
                 }
 

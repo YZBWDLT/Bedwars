@@ -26,7 +26,7 @@ export class ResourceSpawner {
         this.game = game;
         this.type = type;
         this.location = location;
-        this.team = options?.team;
+        if (options?.team) this.team = options?.team;
     }
 
     /** 本局起床战争游戏。 */
@@ -47,6 +47,15 @@ export class ResourceSpawner {
     /** 展示的动画实体，不指定时则不展示动画。 */
     animEntity?: minecraft.Entity;
 
+    /** 资源生成点当前的等级。 */
+    tier: number = 1;
+
+    /** 生成资源时是否分散，如果是则在每次生成时 3*3 地分散式生成资源。 */
+    distributeResource: boolean = false;
+
+    /** 生成资源时是否清除向量，否则资源将会在生成时溅开。 */
+    clearVelocity: boolean = true;
+
     // #region - 资源生成
 
     /** 资源生成点是否已启用。 */
@@ -54,6 +63,12 @@ export class ResourceSpawner {
 
     /** 下一次生成资源的倒计时。 */
     spawnCountdown: number = 5;
+
+    /** 每次生成时产出的资源数量。
+     * @remarks
+     * 单次生成会产出这些数量的资源，并视为生成了这些次。例如，当指定为`5`时，一次生成产出 5 个资源，`spawnedTimes`增加 5。
+     */
+    spawnAmount: number = 1;
 
     /** 目前已生成过多少次资源。在生成次数达到上限后将不再能生成资源。当有玩家靠近该资源点时，会将此值清零。 */
     spawnedTimes: number = 0;

@@ -23,8 +23,11 @@ interface SetDeadData {
 
 /** 表达玩家此时的的特殊能力。 */
 export interface BedwarsPlayerAbility {
-    /** 能够免疫陷阱。 */
+    /** 能够免疫陷阱。当该能力启用时，玩家将能够免疫陷阱。 */
     canImmuneTrap: boolean;
+
+    /** 能够快速搭桥。当该能力启用时，会在放置该方块的方向上再依次放置 5 个新的方块。 */
+    canBridge: boolean;
 }
 
 /** 代表一个起床战争玩家。 */
@@ -57,6 +60,7 @@ export class BedwarsPlayer {
     /** 该玩家此时所有的特殊能力。 */
     readonly ablilities: BedwarsPlayerAbility = {
         canImmuneTrap: false,
+        canBridge: false,
     };
 
     // #region - 受伤判定

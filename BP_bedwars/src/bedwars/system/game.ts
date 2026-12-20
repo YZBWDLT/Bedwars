@@ -13,6 +13,7 @@ import { KillStyleManager } from "./features/killStyle";
 import { OptOutSpectateManager } from "./features/optOutSpectate";
 import { BedwarsItemManager } from "./item";
 import { itemDefinitions } from "../registry/item";
+import { BedwarsTeam, type TeamData } from "./team";
 
 // [TODO] 一个简单的介绍：我计划将原来的 BedwarsSystem 和 BedwarsMode 合并为一个 BedwarsGame，
 //        并由这个 Game 充当总控台。
@@ -61,7 +62,7 @@ export class BedwarsGame {
         //        如果没有传入 mapData，则代表在所有的可能中随机一张地图。
     }
 
-    // ===== 游戏版本 =====
+    // #region - 游戏版本
 
     /** 系统版本。 */
     readonly version = "1.2 - Snapshot 1";
@@ -69,7 +70,8 @@ export class BedwarsGame {
     /** 是否为稳定版本。该参数会影响部分设置的运行。 */
     readonly isReleaseVersion = false;
 
-    // ===== 游戏基本数据 =====
+    // #endregion
+    // #region - 游戏基本数据
 
     /** 游戏 ID。
      * - 这个值用于判断退出重进的玩家是否可以回到游戏，玩家的游戏 ID 只有和此值相同时才能进入游戏。
@@ -82,7 +84,7 @@ export class BedwarsGame {
     /** 游戏设置。 */
     readonly settings: BedwarsSettings;
 
-    // ===== 功能管理器 =====
+    // #region - 功能管理器
 
     /** 玩家自主选队管理器，用于管理游戏前选队的各项事宜。 */
     readonly teamSelectManager: TeamSelectManager;
@@ -96,7 +98,8 @@ export class BedwarsGame {
     /** 物品管理器，用于管理本局使用的物品。 */
     readonly itemManager: BedwarsItemManager;
 
-    // ===== 游戏阶段控制 =====
+    // #endregion
+    // #region - 游戏阶段控制
 
     /** 游戏阶段。 */
     gameStage: GameStage = GameStage.ClearStage;
@@ -141,12 +144,14 @@ export class BedwarsGame {
     /** 令游戏进入结束阶段（第 5 阶段），准备结束运行游戏并创建一个新的游戏实例。 */
     enterGameOverStage() {}
 
-    // ===== 地图 =====
+    // #endregion
+    // #region - 地图
 
     /** 游戏使用的地图。 */
     readonly map: BedwarsMap;
 
-    // ===== 玩家管理 =====
+    // #endregion
+    // #region - 玩家管理
 
     /** 游戏中的全部玩家，包括旁观者玩家。 */
     readonly players: BedwarsPlayer[] = [];
@@ -202,13 +207,39 @@ export class BedwarsGame {
         return players;
     }
 
-    // ===== 信息板 =====
+    // #endregion
+    // #region - 队伍管理
+
+    readonly teams: BedwarsTeam[] = [];
+
+    /** 添加一个队伍。
+     * @param teamData 队伍的定义数据。
+     * @returns 新创建的队伍。
+     */
+    addTeam(teamData: TeamData): BedwarsTeam {
+        const team = new BedwarsTeam(this, teamData);
+        this.teams.push(team);
+        return team;
+    }
+
+    /** 移除一个队伍。 */
+    removeTeam() {}
+
+    /** 获取仍未被淘汰的队伍。 */
+    getAliveTeams(): BedwarsTeam[] {
+        return this.teams.filter(team => !team.isEliminated);
+    }
+
+    // #endregion
+    // #region - 信息板
 
     /** 对所有玩家展示游戏中的信息板。 */
     showGamingInfoboard(playerData: BedwarsPlayer) {}
 
     /** 对所有玩家展示游戏前的信息板。 */
     showBeforeGamingInfoboard(playerData: BedwarsPlayer) {}
+
+    // #endregion
 }
 
 /** 起床战争的游戏主程序。一切和游戏相关的内容都可以在这里调用。 */

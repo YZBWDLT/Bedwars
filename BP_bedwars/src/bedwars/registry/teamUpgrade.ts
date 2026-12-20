@@ -155,15 +155,21 @@ export const teamUpgrades: Record<string, TeamUpgradeDefinition> = {
                 const team = upgrade.team;
                 if (tier === 1) {
                     team.ironSpawner.spawnSpeedMultiplier = 1.5;
+                    team.ironSpawner.tier++;
                     team.goldSpawner.spawnSpeedMultiplier = 1.5;
+                    team.goldSpawner.tier++;
                 } else if (tier === 2) {
                     team.ironSpawner.spawnSpeedMultiplier = 2;
+                    team.ironSpawner.tier++;
                     team.goldSpawner.spawnSpeedMultiplier = 2;
+                    team.goldSpawner.tier++;
                 } else if (tier === 3) {
                     team.emeraldSpawner.enabled = true;
                 } else if (tier === 4) {
                     team.ironSpawner.spawnSpeedMultiplier = 3;
+                    team.ironSpawner.tier++;
                     team.goldSpawner.spawnSpeedMultiplier = 3;
+                    team.goldSpawner.tier++;
                 }
             },
         },

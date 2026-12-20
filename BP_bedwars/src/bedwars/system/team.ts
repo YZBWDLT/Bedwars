@@ -1,38 +1,405 @@
 // *-*-*-*-*-*-* 队伍 *-*-*-*-*-*-*
 // 保存起床战争的队伍数据及相关方法。
 
-/** 所有的队伍 ID。 */
-export enum TeamType {
-    /** 红队。 */
-    Red = "red",
+import * as minecraft from "@minecraft/server";
+import * as lib from "../lib";
+import { ModeType, ResourceType, TeamType } from "./common";
+import type { StructureLoadData } from "./map";
+import type { BedwarsGame } from "./game";
+import { ResourceSpawner } from "./resource";
+import type { BedwarsPlayer } from "./player";
+import type { Price } from "./item";
 
-    /** 蓝队。 */
-    Blue = "blue",
+// #region 队伍
 
-    /** 黄队。 */
-    Yellow = "yellow",
+/** 表达队伍的数据。 */
+export interface TeamData {
+    /** 定义该队伍的 ID。 */
+    readonly id: TeamType;
 
-    /** 绿队。 */
-    Green = "green",
+    /** 定义床脚的位置。 */
+    readonly bedLocation: minecraft.Vector3;
 
-    /** 粉队。 */
-    Pink = "pink",
+    /** 定义床的旋转。 */
+    readonly bedRotation?: minecraft.StructureRotation;
 
-    /** 青队。 */
-    Cyan = "cyan",
+    /** 定义该队伍的资源点的位置，若为分散式生成资源应选取中心点。 */
+    readonly resourceLocation: minecraft.Vector3;
 
-    /** 白队。 */
-    White = "white",
+    /** 定义该队伍的重生点的位置，若玩家能够重生则重生到此位置上。 */
+    readonly spawnpointLocation: minecraft.Vector3;
 
-    /** 灰队。 */
-    Gray = "gray",
+    /** 定义该队伍的箱子的位置，在该队伍未淘汰时禁止其他队伍的玩家打开。 */
+    readonly chestLocation: minecraft.Vector3;
 
-    /** 紫队。 */
-    Purple = "purple",
+    /** 定义该队伍的岛屿加载信息。 */
+    readonly island: StructureLoadData;
 
-    /** 棕队。 */
-    Brown = "brown",
+    /** 定义该队伍的旗帜位置起始点，若不指定则不更换旗帜的颜色。 */
+    readonly flagFrom?: minecraft.Vector3;
 
-    /** 橙队。 */
-    Orange = "orange",
+    /** 定义该队伍的旗帜位置终止点，若不指定则不更换旗帜的颜色。 */
+    readonly flagTo?: minecraft.Vector3;
+
+    /** 定义该队伍的商人信息。 */
+    readonly trader: TraderData[];
 }
+
+/** 每个队伍的商人信息。 */
+export interface TraderData {
+    /** 商人位置。 */
+    location: minecraft.Vector3;
+
+    /** 商人旋转角度，为 0°~360°。 */
+    rotation: number;
+
+    /** 商人类型。 */
+    type: "item" | "upgrade";
+
+    /** 皮肤 ID，若未指定则随机指定皮肤。默认值：`0`~`30`间的随机值。 */
+    skin?: number;
+
+    /** 当玩家过于接近商人后，将玩家传送到何处。若未指定则不做任何操作。 */
+    teleportNearbyPlayerLocation?: minecraft.Vector3;
+}
+
+/** 代表起床战争中的一支队伍。 */
+export class BedwarsTeam {
+    constructor(game: BedwarsGame, teamDefinition: TeamData) {
+        this.game = game;
+        this.teamDefinition = teamDefinition;
+        this.id = teamDefinition.id;
+        this.bedLocation = teamDefinition.bedLocation;
+        this.bedRotation = teamDefinition.bedRotation ?? minecraft.StructureRotation.None;
+        this.spawnpoint = teamDefinition.spawnpointLocation;
+        this.chestLocation = teamDefinition.chestLocation;
+
+        this.ironSpawner = new ResourceSpawner(game, ResourceType.Iron, teamDefinition.resourceLocation, {
+            team: this,
+            initialSpawnCountdown: game.settings.resource.ironInterval,
+        });
+        this.goldSpawner = new ResourceSpawner(game, ResourceType.Gold, teamDefinition.resourceLocation, {
+            team: this,
+            initialSpawnCountdown: game.settings.resource.goldInterval,
+        });
+        this.emeraldSpawner = new ResourceSpawner(game, ResourceType.Emerald, teamDefinition.resourceLocation, {
+            team: this,
+            initialSpawnCountdown: game.settings.resource.emeraldInterval,
+            enabled: false,
+        });
+    }
+
+    /** 本局起床战争游戏。 */
+    readonly game: BedwarsGame;
+
+    /** 队伍的定义数据。 */
+    readonly teamDefinition: TeamData;
+
+    /** 队伍的 ID。 */
+    readonly id: TeamType;
+
+    /** 队伍是否有效，若开局未分配到任何玩家的队伍将被视为无效队伍，没有床、商人，也不会生成资源。 */
+    isValid: boolean = true;
+
+    // #endregion
+    // #region - 队伍名称
+
+    getTeamNameWithColor(): minecraft.RawMessage {
+        return { translate: `team.${this.id}` };
+    }
+
+    // #region - 玩家重生
+
+    /** 床的位置。 */
+    readonly bedLocation: minecraft.Vector3;
+
+    /** 床的旋转。 */
+    readonly bedRotation: minecraft.StructureRotation;
+
+    /** 队伍的重生点，该队伍中的玩家将重生于此。 */
+    readonly spawnpoint: minecraft.Vector3;
+
+    /** 床是否仍然存在。 */
+    bedIsExist: boolean = true;
+
+    /** 队伍是否已经被淘汰。 */
+    isEliminated: boolean = false;
+
+    // #endregion
+    // #region - 箱子
+
+    readonly chestLocation: minecraft.Vector3;
+
+    /** 检查玩家是否能够打开箱子。如果这个箱子归属于未淘汰的队伍，则不能打开。 */
+    static canOpenChest(opener: minecraft.Player, openedChest: minecraft.Block): boolean {
+        return true;
+    }
+
+    // #endregion
+    // #region - 资源生成
+
+    /** 铁锭资源生成点。 */
+    readonly ironSpawner: ResourceSpawner;
+
+    /** 金锭资源生成点。 */
+    readonly goldSpawner: ResourceSpawner;
+
+    /** 绿宝石资源生成点。 */
+    readonly emeraldSpawner: ResourceSpawner;
+
+    // #endregion
+    // #region - 团队升级与陷阱
+
+    /** 该队伍当前拥有的陷阱。 */
+    trap: TeamTrap[] = [];
+
+    /** 陷阱冷却，在冷却期间无法触发陷阱。 */
+    trapCooldown: number = 0;
+
+    /** 为队伍添加一个陷阱队列。
+     * @remarks 当陷阱数目多于 3 个时，会无法继续添加。
+     * @returns 返回是否成功添加。
+     */
+    addTrap(definition: TeamTrapDefinition): boolean {
+        if (this.trap.length >= 3) return false;
+        this.trap.push(new TeamTrap(this.game, this, definition));
+        this.runTrapTrigger();
+        return true;
+    }
+
+    /** 运行陷阱。 */
+    private runTrapTrigger() {
+        lib.gameSystem.subscribeTimeline(
+            `${this.id}TeamTrap`,
+            () => {
+                // 当该队伍正处于陷阱冷却中时，进行冷却
+                if (this.trapCooldown > 0) {
+                    this.trapCooldown--;
+                    return;
+                }
+
+                // 如果该队伍不再存在陷阱，则终止运行
+                // P.S. 这一步放在冷却后面，防止触发最后一个陷阱不冷却直接终止
+                if (this.trap.length === 0) return false;
+
+                // 检查本队周围是否有符合条件的敌人
+                const enemy = this.game.getPlayers({ includeDeadPlayer: false, excludeTeams: [this.id] }).filter(playerData => {
+                    // 敌人如果不在本队床周围，返回不符合
+                    const enemyIsNearby = lib.EntityUtils.isNearby(playerData.player, this.bedLocation, 10);
+                    if (!enemyIsNearby) return false;
+
+                    // 敌人如果免疫陷阱，返回不符合
+                    if (playerData.ablilities.canImmuneTrap) return false;
+
+                    // 否则返回符合
+                    return true;
+                })[0];
+                if (!enemy) return;
+
+                // 如果有敌人，触发本队的第一个陷阱
+                const firstTrap = this.trap.shift() as TeamTrap; // P.S. 前文已经确保陷阱有至少一个，因此这里不会是 undefined
+                firstTrap.trigger(enemy);
+                this.trapCooldown = 30;
+            },
+            20,
+        );
+    }
+
+    // #endregion
+    // #region - 其他
+
+    /** 在绝杀模式下，本队生成的末影龙数量。 */
+    dragonAmount: number = 1;
+
+    // #endregion
+}
+
+// #endregion
+
+// #region 团队升级
+
+/** 表达团队升级的数据。 */
+export interface TeamUpgradeDefinition {
+    /** 团队升级描述。 */
+    readonly description: TeamUpgradeDescription;
+
+    /** 团队升级商店信息。 */
+    readonly shopData: TeamUpgradeShopData;
+
+    /** 团队升级组件。 */
+    readonly components: TeamUpgradeComponents;
+}
+
+/** 团队升级描述。 */
+export interface TeamUpgradeDescription {
+    /** 团队升级的 ID。 */
+    readonly id: string;
+}
+
+/** 团队升级单个等级的数据。 */
+export interface TeamUpgradeTierData {
+    /** 该等级的价格。 */
+    readonly price: Price;
+
+    /** 单挑模式下的价格，若不指定则使用`price`。 */
+    readonly priceInSolo?: Price;
+
+    /** 该等级在商店中显示的物品 ID，若不指定则使用`TeamUpgradeShopData.iconId`。 */
+    readonly iconId?: string;
+
+    /** 该等级在商店中的简短描述。
+     * @remarks
+     * - 描述格式为【`tier`级：`tierDescription`, `price`】，例如【2 级：保护 II，10 钻石】
+     */
+    readonly tierDescription?: minecraft.RawMessage[];
+
+    /** 该等级在商店中显示的物品数量，默认值为该等级的序号。 */
+    readonly amount?: number;
+}
+
+/** 团队升级在商店内的信息。 */
+export interface TeamUpgradeShopData {
+    /** 默认的商店物品 ID。 */
+    readonly iconId: string;
+
+    /** 物品在商店内的简介，通过 lore 显示到商店物品上。 */
+    readonly description: minecraft.RawMessage[];
+
+    /** 各等级的数据。 */
+    readonly tiers: TeamUpgradeTierData[];
+
+    /** 在何模式下禁用。 */
+    disabledMode?: Partial<Record<ModeType, boolean>>;
+
+    /** 当成功购买后执行的函数。 */
+    readonly onPurchased?: (purchaser: BedwarsPlayer, game: BedwarsGame) => void;
+}
+
+/** 团队升级组件。 */
+export interface TeamUpgradeComponents {
+    /** 添加药效组件，团队升级会添加的药效信息。 */
+    readonly applyEffect?: (teamUpgrade: TeamUpgrade) => {
+        /** 施加的药效 ID。 */ effectId: string;
+        /** 施加的药效强度。默认值为`0`。 */ amplifier?: number;
+        /** 玩家距离重生点多远时才施加药效。默认值为`若不指定则任意远`。 */ range?: number;
+    };
+
+    /** 添加附魔组件，在玩家购买物品、重生、或该团队升级得到升级时会执行此函数附魔玩家身上的所有可附魔装备。 */
+    readonly applyEnchantments?: (TeamUpgrade: TeamUpgrade) => minecraft.Enchantment;
+
+    /** 升级组件。升级时执行一次此函数。 */
+    readonly upgrade?: (TeamUpgrade: TeamUpgrade) => void;
+}
+
+/** 代表一项团队升级。 */
+export class TeamUpgrade {
+    constructor(game: BedwarsGame, team: BedwarsTeam, definition: TeamUpgradeDefinition) {
+        this.game = game;
+        this.team = team;
+        this.definition = definition;
+        this.highestTier = definition.shopData.tiers.length;
+    }
+
+    /** 本局起床战争游戏。 */
+    readonly game: BedwarsGame;
+
+    /** 该团队升级所归属的队伍。 */
+    readonly team: BedwarsTeam;
+
+    /** 该团队升级的定义。 */
+    readonly definition: TeamUpgradeDefinition;
+
+    // #region - 升级
+
+    /** 该团队升级的最高等级。 */
+    readonly highestTier: number;
+
+    /** 当前的团队升级等级。 */
+    currentTier: number = 0;
+
+    /** 为团队升级添加 1 级。 */
+    upgrade() {}
+
+    /** 将团队升级直接设定到特定的等级。
+     * @remarks 如果是从低升到高，则会调用`upgrade`方法一级一级地升上去。
+     * @remarks 如果是从高降到低，则会直接设置。
+     */
+    setTier() {}
+
+    // #endregion
+}
+
+// #endregion
+// #region 陷阱
+
+/** 表达陷阱的数据。 */
+export interface TeamTrapDefinition {
+    /** 陷阱描述。 */
+    readonly description: TeamTrapDescription;
+
+    /** 陷阱商店信息。 */
+    readonly shopData: TeamTrapShopData;
+
+    /** 陷阱组件。 */
+    readonly components: TeamTrapComponents;
+}
+
+/** 陷阱描述。 */
+export interface TeamTrapDescription {
+    /** 陷阱的 ID。 */
+    readonly id: string;
+}
+
+/** 陷阱在商店内的信息。 */
+export interface TeamTrapShopData {
+    /** 物品所对应的商店物品 ID。 */
+    readonly iconId: string | string[];
+
+    /** 物品在商店内的简介，通过 lore 显示到商店物品上。 */
+    readonly description: minecraft.RawMessage[];
+
+    /** 在何模式下禁用。 */
+    disabledMode?: Partial<Record<ModeType, boolean>>;
+
+    /** 当成功购买后执行的函数。 */
+    readonly onPurchased?: (purchaser: BedwarsPlayer, game: BedwarsGame) => void;
+}
+
+/** 陷阱组件。 */
+export interface TeamTrapComponents {
+    /** 敌人进家组件，当敌人进入到家附近时执行的命令。 */
+    onEnemyEntered?: (enemy: BedwarsPlayer, trap: TeamTrap) => void;
+}
+
+/** 代表一个团队陷阱。 */
+export class TeamTrap {
+    constructor(game: BedwarsGame, team: BedwarsTeam, definition: TeamTrapDefinition) {
+        this.game = game;
+        this.team = team;
+        this.definition = definition;
+        this.id = definition.description.id;
+    }
+
+    /** 本局起床战争游戏。 */
+    readonly game: BedwarsGame;
+
+    /** 该团队陷阱所归属的队伍。 */
+    readonly team: BedwarsTeam;
+
+    /** 该团队陷阱的定义。 */
+    readonly definition: TeamTrapDefinition;
+
+    /** 该团队陷阱的 ID。 */
+    readonly id: string;
+
+    // #region - 陷阱触发
+
+    /** 触发陷阱。 */
+    trigger(enemy: BedwarsPlayer) {
+        this.definition.components.onEnemyEntered?.(enemy, this);
+    }
+
+    // #endregion
+}
+
+// #endregion

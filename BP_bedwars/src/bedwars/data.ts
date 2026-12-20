@@ -3,9 +3,8 @@
 
 // ===== 模块导入 =====
 
-import * as lib from "./lib.js";
-import * as minecraft from "@minecraft/server";
-import { TeamType } from "./system/team.js";
+import * as lib from "./lib";
+import { ItemShopCategory } from "./system/common";
 
 // ===== enum 定义 =====
 
@@ -19,22 +18,6 @@ export const BedwarsModeType = {
 
 /** 所有起床战争模式的联合类型 */
 export type BedwarsModeType = (typeof BedwarsModeType)[keyof typeof BedwarsModeType];
-
-/** 商店物品类型 */
-export const BedwarsItemShopitemCategory = {
-    QuickBuy: "quickBuy",
-    Blocks: "blocks",
-    Melee: "melee",
-    Armor: "armor",
-    Tools: "tools",
-    Ranged: "ranged",
-    Potions: "potions",
-    Utility: "utility",
-    RotatingItems: "rotatingItems",
-} as const;
-
-/** 商店物品类型的联合类型 */
-export type BedwarsItemShopitemCategory = (typeof BedwarsItemShopitemCategory)[keyof typeof BedwarsItemShopitemCategory];
 
 /** 资源类型 */
 export const BedwarsResourceType = {
@@ -105,3501 +88,6 @@ export const BedwarsTrapType = {
 /** 所有陷阱的联合类型 */
 export type BedwarsTrapType = (typeof BedwarsTrapType)[keyof typeof BedwarsTrapType];
 
-// ===== 地图数据 =====
-
-// ===== 地图数据类型 =====
-
-/** 定义一张地图的基本信息 */
-export interface BedwarsMapData {
-    /** 地图描述 */
-    description: BedwarsMapDescription;
-    /** 地图使用的组件 */
-    components: BedwarsMapComponent;
-}
-
-/** 地图描述 */
-export interface BedwarsMapDescription {
-    /** ID，它将控制地图的运行方式 */
-    id: string;
-    /** 名称，它将按照给定名称在游戏开始前显示出来 */
-    name: string;
-    /** 模式，该地图将按照什么模式执行 */
-    mode: BedwarsModeType;
-    /** 是否为单挑模式（通常意义上是 8 队模式），单挑模式会影响资源的生成速度和物资售价 | 默认值：false */
-    isSolo?: boolean;
-}
-
-/** 地图组件 */
-export interface BedwarsMapComponent {
-    /** 规定地图的资源点运行 */
-    resource: BedwarsMapResourceComponent;
-    /** 规定地图的队伍信息 */
-    team: BedwarsMapTeamComponent;
-    /** 规定地图的非队伍岛屿 */
-    island: BedwarsMapIslandComponent[];
-    /** 规定地图大小，包括长、宽、高的规定 */
-    size?: BedwarsMapSizeComponent;
-    /** （游戏使用夺点模式后必须使用，仅夺点模式可用）规定夺点模式的有效床点位等 */
-    capture?: BedwarsMapCaptureModeComponent;
-    /** 地图将移除物品掉落物的类型 */
-    removeItemEntity?: string[];
-}
-
-/** 地图资源组件 */
-export interface BedwarsMapResourceComponent {
-    /** 钻石生成点位置（请选定生成点下方钻石块所在的位置） */
-    diamondSpawnerLocation: minecraft.Vector3[];
-    /** 绿宝石生成点位置（请选定生成点下方绿宝石块所在的位置） */
-    emeraldSpawnerLocation: minecraft.Vector3[];
-    /** 生成资源时是否分散，如果是则在每次生成时 3*3 地分散式生成资源 | 默认值：true */
-    distributeResource?: boolean;
-    /** 生成资源时是否清除资源的速度向量 | 默认值：true */
-    clearVelocity?: boolean;
-    /** 一次最多生成铁的数量 | 默认值：5 */
-    ironSpawnTimes?: number;
-}
-
-/** 地图尺寸组件 */
-export interface BedwarsMapSizeComponent {
-    /** 地图的 x 方向半边长大小 | 默认值：105 */
-    sizeX?: number;
-    /** 地图的 z 方向半边长大小 | 默认值：105 */
-    sizeZ?: number;
-    /** 最高高度限制，在高于此高度的位置放置方块时会阻止之，并且同时规定该地图中旁观模式的玩家重生在何高度（高于该高度 7 格） | 默认值：110 */
-    heightLimitMax?: number;
-    /** 最低高度限制，在低于此高度的位置放置方块时会阻止之 | 默认值：50 */
-    heightLimitMin?: number;
-}
-
-/** 地图队伍组件 */
-export interface BedwarsMapTeamComponent {
-    /** 定义各队伍的信息 */
-    teamData: TeamData[];
-    /** 定义岛屿加载时间，单位：秒，必须定义结构"(地图 ID):team_island"，推荐以结构文件大小为基准，每 100 kB 加 1 秒 */
-    islandLoadTime: number;
-    /** 治愈池半径 | 默认值：20 */
-    healPoolRadius?: number;
-    /** 玩家是否能够进入商店，若设置为 false 则在玩家接近商人后将玩家传送出去 | 默认值：true */
-    playerCouldIntoShop?: boolean;
-}
-
-/** 地图岛屿组件（非队伍岛屿） */
-export interface BedwarsMapIslandComponent {
-    /** 结构名称，在加载时会自动查找"(地图 ID):(此 id)"结构并加载之 */
-    id: string;
-    /** 定义岛屿加载时间，单位：秒，必须定义结构"(地图 ID):(此 id)"，推荐以结构文件大小为基准，每 100 kB 加 1 秒 */
-    loadTime: number;
-    /** 定义该队伍的岛屿加载信息 */
-    islandData: StructureLoadData[];
-}
-
-/** 地图夺点模式组件 */
-export interface BedwarsMapCaptureModeComponent {
-    /** 所有床的有效点位 */
-    validBeds: ValidBedData[];
-    /** 开始游戏时，每队的分数 */
-    score: number;
-}
-
-/** 队伍数据 */
-export interface TeamData {
-    /** 定义该队伍的 ID */
-    id: TeamType;
-    /** 定义该队伍的床的信息 */
-    bed: BedData;
-    /** 定义该队伍的资源点的位置，若为分散式生成资源应选取中心点 */
-    resourceLocation: minecraft.Vector3;
-    /** 定义该队伍的重生点的位置，若玩家能够重生则重生到此位置上 */
-    spawnpointLocation: minecraft.Vector3;
-    /** 定义该队伍的箱子的位置，在该队伍未淘汰时禁止其他队伍的玩家打开 */
-    chestLocation: minecraft.Vector3;
-    /** 定义该队伍的岛屿加载信息 */
-    island: StructureLoadData;
-    /** 定义该队伍的旗帜位置起始点与终止点，若不指定则不更换旗帜的颜色 | 默认值：—— */
-    flagLocation?: FlagLocationData;
-    /** 定义该队伍的商人信息 */
-    trader: TraderData[];
-}
-
-/** 床信息 */
-export interface BedData {
-    /** 定义床脚的位置 */
-    location: minecraft.Vector3;
-    /** 定义床的旋转 */
-    rotation?: minecraft.StructureRotation;
-}
-
-/** 旗帜位置信息 */
-export interface FlagLocationData {
-    /** 定义该队伍的旗帜位置起始点 */
-    from: minecraft.Vector3;
-    /** 定义该队伍的旗帜位置终止点 */
-    to: minecraft.Vector3;
-}
-
-/** 商人信息 */
-export interface TraderData {
-    /** 商人位置 */
-    location: minecraft.Vector3;
-    /** 商人旋转角度，为 0°~360° */
-    rotation: number;
-    /** 商人类型 */
-    type: "item" | "upgrade";
-    /** 皮肤 ID，若未指定则随机指定皮肤 | 默认值：0~30 间的随机值 */
-    skin?: number;
-    /** 当玩家过于接近商人后，将玩家传送到何处，若未指定则不做任何操作 | 默认值：—— */
-    teleportNearbyPlayerLocation?: minecraft.Vector3;
-}
-
-/** 结构加载数据 */
-export interface StructureLoadData {
-    /** 定义该岛屿结构加载位置 */
-    location: minecraft.Vector3;
-    /** 定义该岛屿的结构镜像加载 */
-    mirror?: minecraft.StructureMirrorAxis;
-    /** 定义该岛屿的结构旋转加载 */
-    rotation?: minecraft.StructureRotation;
-}
-
-/** 有效床数据（夺点模式） */
-export interface ValidBedData {
-    /** 床的位置 */
-    location: minecraft.Vector3;
-    /** 该床归何队伍所有 */
-    teamId?: TeamType;
-}
-
-/** 所有地图数据 */
-export const mapData: Record<string, Record<string, Record<string, BedwarsMapData>>> = {
-    /** 经典模式地图数据 */
-    classic: {
-        /** 2 队地图 */
-        twoTeams: {
-            /** 地图：神秘 @type {BedwarsMapData} */
-            cryptic: {
-                description: {
-                    id: "cryptic",
-                    name: "神秘",
-                    mode: BedwarsModeType.Classic,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: -70, y: 78, z: 0 },
-                            { x: 70, y: 73, z: 0 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: 21, y: 68, z: 0 },
-                            { x: -25, y: 81, z: 0 },
-                        ],
-                        distributeResource: false,
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: 2, y: 77, z: 73 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: 2, y: 78, z: 90 },
-                                spawnpointLocation: { x: 2, y: 78, z: 85 },
-                                chestLocation: { x: -1, y: 78, z: 81 },
-                                island: { location: { x: -12, y: 61, z: 63 } },
-                                flagLocation: { from: { x: 8, y: 84, z: 78 }, to: { x: -4, y: 87, z: 92 } },
-                                trader: [
-                                    { location: { x: -2, y: 78, z: 86 }, rotation: 270, type: "item" },
-                                    { location: { x: 6, y: 78, z: 86 }, rotation: 90, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: 2, y: 77, z: -73 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: 2, y: 78, z: -90 },
-                                spawnpointLocation: { x: 2, y: 78, z: -85 },
-                                chestLocation: { x: -1, y: 78, z: -81 },
-                                island: { location: { x: -12, y: 61, z: -95 }, mirror: minecraft.StructureMirrorAxis.X },
-                                flagLocation: { from: { x: -4, y: 84, z: 78 }, to: { x: 8, y: 87, z: -92 } },
-                                trader: [
-                                    { location: { x: 6, y: 78, z: -86 }, rotation: 90, type: "item" },
-                                    { location: { x: -3, y: 78, z: -86 }, rotation: 270, type: "upgrade" },
-                                ],
-                            },
-                        ],
-                        islandLoadTime: 2,
-                        healPoolRadius: 25,
-                    },
-                    island: [
-                        {
-                            id: "diamond_island",
-                            loadTime: 2,
-                            islandData: [
-                                { location: { x: 53, y: 49, z: -15 } },
-                                { location: { x: -75, y: 54, z: -15 }, mirror: minecraft.StructureMirrorAxis.Z },
-                            ],
-                        },
-                        {
-                            id: "center_island_1",
-                            loadTime: 17,
-                            islandData: [{ location: { x: -33, y: 41, z: -29 } }],
-                        },
-                        {
-                            id: "center_island_2",
-                            loadTime: 1,
-                            islandData: [{ location: { x: 31, y: 41, z: -29 } }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMax: 102,
-                        heightLimitMin: 67,
-                    },
-                },
-            },
-
-            /** 地图：极寒 @type {BedwarsMapData} */
-            frost: {
-                description: {
-                    id: "frost",
-                    name: "极寒",
-                    mode: BedwarsModeType.Classic,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: 38, y: 75, z: -10 },
-                            { x: -38, y: 75, z: 10 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: 0, y: 76, z: -12 },
-                            { x: 0, y: 76, z: 12 },
-                        ],
-                        distributeResource: false,
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: 0, y: 72, z: 59 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: 0, y: 72, z: 75 },
-                                spawnpointLocation: { x: 0, y: 72, z: 70 },
-                                chestLocation: { x: 4, y: 72, z: 68 },
-                                island: { location: { x: -13, y: 55, z: 55 } },
-                                trader: [
-                                    { location: { x: -6, y: 72, z: 71 }, rotation: 270, type: "item" },
-                                    { location: { x: 6, y: 72, z: 71 }, rotation: 90, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: 0, y: 72, z: -59 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: 0, y: 72, z: -75 },
-                                spawnpointLocation: { x: 0, y: 72, z: -70 },
-                                chestLocation: { x: 4, y: 72, z: -68 },
-                                island: { location: { x: -13, y: 55, z: -81 }, mirror: minecraft.StructureMirrorAxis.X },
-                                trader: [
-                                    { location: { x: 6, y: 72, z: -71 }, rotation: 90, type: "item" },
-                                    { location: { x: -6, y: 72, z: -71 }, rotation: 270, type: "upgrade" },
-                                ],
-                            },
-                        ],
-                        islandLoadTime: 2,
-                        healPoolRadius: 15,
-                    },
-                    island: [
-                        {
-                            id: "diamond_island",
-                            loadTime: 1,
-                            islandData: [
-                                { location: { x: 29, y: 60, z: -20 } },
-                                { location: { x: -46, y: 60, z: -2 }, rotation: minecraft.StructureRotation.Rotate180 },
-                            ],
-                        },
-                        {
-                            id: "center_island",
-                            loadTime: 4,
-                            islandData: [{ location: { x: -13, y: 56, z: -22 } }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMax: 97,
-                        heightLimitMin: 69,
-                    },
-                },
-            },
-
-            /** 地图：花园 @type {BedwarsMapData} */
-            garden: {
-                description: {
-                    id: "garden",
-                    name: "花园",
-                    mode: BedwarsModeType.Classic,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: 0, y: 77, z: -52 },
-                            { x: 0, y: 77, z: 52 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: -21, y: 76, z: -21 },
-                            { x: 21, y: 76, z: 21 },
-                        ],
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: 79, y: 77, z: 0 } },
-                                resourceLocation: { x: 98, y: 79, z: 0 },
-                                spawnpointLocation: { x: 94, y: 79, z: 0 },
-                                chestLocation: { x: 91, y: 79, z: 4 },
-                                island: { location: { x: 73, y: 69, z: -15 } },
-                                flagLocation: { from: { x: 91, y: 79, z: -8 }, to: { x: 91, y: 84, z: 8 } },
-                                trader: [
-                                    { location: { x: 94, y: 79, z: 8 }, rotation: 180, type: "item" },
-                                    { location: { x: 94, y: 79, z: -8 }, rotation: 0, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: -79, y: 77, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: -98, y: 79, z: 0 },
-                                spawnpointLocation: { x: -94, y: 79, z: 0 },
-                                chestLocation: { x: -91, y: 79, z: 4 },
-                                island: { location: { x: -104, y: 69, z: -15 }, mirror: minecraft.StructureMirrorAxis.Z },
-                                flagLocation: { from: { x: -91, y: 79, z: 8 }, to: { x: -91, y: 84, z: -8 } },
-                                trader: [
-                                    { location: { x: -94, y: 79, z: -8 }, rotation: 0, type: "item" },
-                                    { location: { x: -94, y: 79, z: 8 }, rotation: 180, type: "upgrade" },
-                                ],
-                            },
-                        ],
-                        islandLoadTime: 2,
-                        healPoolRadius: 21,
-                    },
-                    island: [
-                        {
-                            id: "diamond_island",
-                            loadTime: 2,
-                            islandData: [
-                                { location: { x: -20, y: 64, z: -65 } },
-                                { location: { x: -20, y: 64, z: 40 }, mirror: minecraft.StructureMirrorAxis.X },
-                            ],
-                        },
-                        {
-                            id: "center_island",
-                            loadTime: 12,
-                            islandData: [{ location: { x: -30, y: 54, z: -30 } }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMax: 97,
-                        heightLimitMin: 67,
-                    },
-                },
-            },
-
-            /** 地图：狮庙 @type {BedwarsMapData} */
-            lionTemple: {
-                description: {
-                    id: "lion_temple",
-                    name: "狮庙",
-                    mode: BedwarsModeType.Classic,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: 53, y: 83, z: 0 },
-                            { x: -58, y: 83, z: 0 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: -20, y: 77, z: 0 },
-                            { x: 17, y: 82, z: 0 },
-                        ],
-                        distributeResource: false,
-                        ironSpawnTimes: 1,
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: -2, y: 73, z: 58 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: -2, y: 75, z: 78 },
-                                spawnpointLocation: { x: -2, y: 75, z: 73 },
-                                chestLocation: { x: 2, y: 75, z: 68 },
-                                island: { location: { x: -13, y: 61, z: 53 } },
-                                flagLocation: { from: { x: 6, y: 74, z: 65 }, to: { x: -10, y: 86, z: 81 } },
-                                trader: [
-                                    { location: { x: -7, y: 75, z: 72 }, rotation: 270, type: "item" },
-                                    { location: { x: 3, y: 75, z: 72 }, rotation: 90, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: -2, y: 73, z: -58 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: -2, y: 75, z: -78 },
-                                spawnpointLocation: { x: -2, y: 75, z: -73 },
-                                chestLocation: { x: 2, y: 75, z: -68 },
-                                island: { location: { x: -13, y: 61, z: -84 }, mirror: minecraft.StructureMirrorAxis.X },
-                                flagLocation: { from: { x: -10, y: 74, z: -65 }, to: { x: 6, y: 86, z: -81 } },
-                                trader: [
-                                    { location: { x: 3, y: 75, z: -72 }, rotation: 90, type: "item" },
-                                    { location: { x: -7, y: 75, z: -72 }, rotation: 270, type: "upgrade" },
-                                ],
-                            },
-                        ],
-                        islandLoadTime: 2,
-                        healPoolRadius: 18,
-                    },
-                    island: [
-                        {
-                            id: "diamond_island",
-                            loadTime: 2,
-                            islandData: [
-                                { location: { x: -69, y: 66, z: -13 } },
-                                { location: { x: 43, y: 66, z: -13 }, rotation: minecraft.StructureRotation.Rotate180 },
-                            ],
-                        },
-                        {
-                            id: "center_island",
-                            loadTime: 11,
-                            islandData: [{ location: { x: -34, y: 55, z: -25 } }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMax: 100,
-                        heightLimitMin: 69,
-                    },
-                },
-            },
-
-            /** 地图：野餐 @type {BedwarsMapData} */
-            picnic: {
-                description: {
-                    id: "picnic",
-                    name: "野餐",
-                    mode: BedwarsModeType.Classic,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: 48, y: 63, z: 10 },
-                            { x: -48, y: 63, z: -10 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: -7, y: 68, z: -11 },
-                            { x: 8, y: 68, z: 12 },
-                        ],
-                        distributeResource: false,
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: 0, y: 65, z: -62 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: 0, y: 64, z: -78 },
-                                spawnpointLocation: { x: 0, y: 64, z: -74 },
-                                chestLocation: { x: 3, y: 64, z: -73 },
-                                island: { location: { x: -12, y: 55, z: -82 } },
-                                flagLocation: { from: { x: -5, y: 75, z: -72 }, to: { x: 13, y: 81, z: -69 } },
-                                trader: [
-                                    { location: { x: 6, y: 64, z: -75.5 }, rotation: 90, type: "item" },
-                                    { location: { x: -6, y: 64, z: -75.5 }, rotation: 270, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: 0, y: 65, z: 61 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: 0, y: 64, z: 77 },
-                                spawnpointLocation: { x: 0, y: 64, z: 73 },
-                                chestLocation: { x: -3, y: 64, z: 72 },
-                                island: { location: { x: -14, y: 55, z: 55 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                flagLocation: { from: { x: 5, y: 75, z: 71 }, to: { x: -13, y: 81, z: 68 } },
-                                trader: [
-                                    { location: { x: -6, y: 64, z: 74.5 }, rotation: 270, type: "item" },
-                                    { location: { x: 6, y: 64, z: 74.5 }, rotation: 90, type: "upgrade" },
-                                ],
-                            },
-                        ],
-                        islandLoadTime: 2,
-                        healPoolRadius: 19,
-                    },
-                    island: [
-                        {
-                            id: "diamond_island",
-                            loadTime: 1,
-                            islandData: [
-                                { location: { x: -63, y: 58, z: -24 } },
-                                { location: { x: 38, y: 58, z: -5 }, rotation: minecraft.StructureRotation.Rotate180 },
-                            ],
-                        },
-                        {
-                            id: "center_island",
-                            loadTime: 10,
-                            islandData: [{ location: { x: -21, y: 49, z: -22 } }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMax: 90,
-                        heightLimitMin: 60,
-                    },
-                },
-            },
-
-            /** 地图：废墟 @type {BedwarsMapData} */
-            ruins: {
-                description: {
-                    id: "ruins",
-                    name: "废墟",
-                    mode: BedwarsModeType.Classic,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: -47, y: 69, z: -10 },
-                            { x: 47, y: 69, z: 10 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: 17, y: 69, z: -6 },
-                            { x: -17, y: 69, z: 6 },
-                        ],
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: -4, y: 71, z: -64 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: 0, y: 72, z: -82 },
-                                spawnpointLocation: { x: 0, y: 72, z: -78 },
-                                chestLocation: { x: 5, y: 72, z: -76 },
-                                island: { location: { x: -15, y: 61, z: -88 } },
-                                flagLocation: { from: { x: -6, y: 76, z: -72 }, to: { x: 6, y: 79, z: -76 } },
-                                trader: [
-                                    { location: { x: 6, y: 72, z: -79.5 }, rotation: 90, type: "item" },
-                                    { location: { x: -6, y: 72, z: -79.5 }, rotation: 270, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: 4, y: 71, z: 64 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: 0, y: 72, z: 82 },
-                                spawnpointLocation: { x: 0, y: 72, z: 78 },
-                                chestLocation: { x: -5, y: 72, z: 76 },
-                                island: { location: { x: -15, y: 61, z: 59 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                flagLocation: { from: { x: 6, y: 76, z: 72 }, to: { x: -6, y: 79, z: 76 } },
-                                trader: [
-                                    { location: { x: -6, y: 72, z: 79.5 }, rotation: 270, type: "item" },
-                                    { location: { x: 6, y: 72, z: 79.5 }, rotation: 90, type: "upgrade" },
-                                ],
-                            },
-                        ],
-                        islandLoadTime: 2,
-                        healPoolRadius: 20,
-                    },
-                    island: [
-                        {
-                            id: "diamond_island",
-                            loadTime: 2,
-                            islandData: [
-                                { location: { x: -60, y: 62, z: -22 } },
-                                { location: { x: 35, y: 62, z: -7 }, rotation: minecraft.StructureRotation.Rotate180 },
-                            ],
-                        },
-                        {
-                            id: "center_island",
-                            loadTime: 5,
-                            islandData: [{ location: { x: -24, y: 61, z: -25 } }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMax: 96,
-                        heightLimitMin: 65,
-                    },
-                },
-            },
-        },
-
-        /** 4 队地图 */
-        fourTeams: {
-            /** 水族馆 @type {BedwarsMapData} */
-            aquarium: {
-                description: {
-                    id: "aquarium",
-                    name: "水族馆",
-                    mode: BedwarsModeType.Classic,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: -41, y: 81, z: -39 },
-                            { x: 39, y: 81, z: -41 },
-                            { x: 41, y: 81, z: 39 },
-                            { x: -39, y: 81, z: 41 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: -10, y: 94, z: -11 },
-                            { x: 8, y: 94, z: 11 },
-                        ],
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: 0, y: 87, z: -48 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: 0, y: 87, z: -64 },
-                                spawnpointLocation: { x: 0, y: 87, z: -58 },
-                                chestLocation: { x: 3, y: 87, z: -55 },
-                                island: { location: { x: -17, y: 81, z: -93 } },
-                                flagLocation: { from: { x: -13, y: 82, z: -89 }, to: { x: 22, y: 104, z: -53 } },
-                                trader: [
-                                    { location: { x: 5, y: 87, z: -59.5 }, rotation: 90, type: "item" },
-                                    { location: { x: 5, y: 87, z: -57.5 }, rotation: 90, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: 48, y: 87, z: 0 } },
-                                resourceLocation: { x: 64, y: 87, z: 0 },
-                                spawnpointLocation: { x: 58, y: 87, z: 0 },
-                                chestLocation: { x: 55, y: 87, z: 3 },
-                                island: { location: { x: 45, y: 81, z: -17 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                flagLocation: { from: { x: 89, y: 82, z: -13 }, to: { x: 53, y: 104, z: 22 } },
-                                trader: [
-                                    { location: { x: 59.5, y: 87, z: 5 }, rotation: 180, type: "item" },
-                                    { location: { x: 57.5, y: 87, z: 5 }, rotation: 180, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Green,
-                                bed: { location: { x: 0, y: 87, z: 48 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: 0, y: 87, z: 64 },
-                                spawnpointLocation: { x: 0, y: 87, z: 58 },
-                                chestLocation: { x: -3, y: 87, z: 55 },
-                                island: { location: { x: -25, y: 81, z: 45 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                flagLocation: { from: { x: 13, y: 82, z: 89 }, to: { x: -22, y: 104, z: 53 } },
-                                trader: [
-                                    { location: { x: -5, y: 87, z: 59.5 }, rotation: 270, type: "item" },
-                                    { location: { x: -5, y: 87, z: 57.5 }, rotation: 270, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Yellow,
-                                bed: { location: { x: -48, y: 87, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: -64, y: 87, z: 0 },
-                                spawnpointLocation: { x: -58, y: 87, z: 0 },
-                                chestLocation: { x: -55, y: 87, z: -3 },
-                                island: { location: { x: -93, y: 81, z: -25 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                flagLocation: { from: { x: -89, y: 82, z: 13 }, to: { x: -53, y: 104, z: -22 } },
-                                trader: [
-                                    { location: { x: -59.5, y: 87, z: -5 }, rotation: 0, type: "item" },
-                                    { location: { x: -57.5, y: 87, z: -5 }, rotation: 0, type: "upgrade" },
-                                ],
-                            },
-                        ],
-                        islandLoadTime: 4,
-                        healPoolRadius: 20,
-                    },
-                    island: [
-                        {
-                            id: "diamond_island",
-                            loadTime: 2,
-                            islandData: [
-                                { location: { x: -54, y: 70, z: -55 } },
-                                { location: { x: 31, y: 70, z: -54 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                { location: { x: 31, y: 70, z: 31 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                { location: { x: -55, y: 70, z: 31 }, rotation: minecraft.StructureRotation.Rotate270 },
-                            ],
-                        },
-                        {
-                            id: "center_island",
-                            loadTime: 5,
-                            islandData: [{ location: { x: -19, y: 66, z: -20 } }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMax: 112,
-                        heightLimitMin: 78,
-                    },
-                },
-            },
-
-            /** 拱形廊道 @type {BedwarsMapData} */
-            archway: {
-                description: {
-                    id: "archway",
-                    name: "拱形廊道",
-                    mode: BedwarsModeType.Classic,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: 34, y: 65, z: -49 },
-                            { x: 49, y: 65, z: 34 },
-                            { x: -34, y: 65, z: 49 },
-                            { x: -49, y: 65, z: -34 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: 0, y: 64, z: 0 },
-                            { x: 0, y: 74, z: 0 },
-                        ],
-                        distributeResource: false,
-                        ironSpawnTimes: 1,
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: -15, y: 66, z: -66 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: -14, y: 65, z: -79 },
-                                spawnpointLocation: { x: -14, y: 65, z: -75 },
-                                chestLocation: { x: -11, y: 65, z: -73 },
-                                island: { location: { x: -22, y: 62, z: -83 } },
-                                flagLocation: { from: { x: -19, y: 70, z: -70 }, to: { x: -9, y: 83, z: -78 } },
-                                trader: [
-                                    { type: "item", location: { x: -9, y: 65, z: -75.5 }, rotation: 90 },
-                                    { type: "upgrade", location: { x: -19, y: 65, z: -75.5 }, rotation: 270 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: 66, y: 66, z: -15 } },
-                                resourceLocation: { x: 79, y: 65, z: -14 },
-                                spawnpointLocation: { x: 75, y: 65, z: -14 },
-                                chestLocation: { x: 73, y: 65, z: -11 },
-                                island: { location: { x: 62, y: 62, z: -22 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                flagLocation: { from: { x: 70, y: 70, z: -19 }, to: { x: 78, y: 83, z: -9 } },
-                                trader: [
-                                    { type: "item", location: { x: 75.5, y: 65, z: -9 }, rotation: 180 },
-                                    { type: "upgrade", location: { x: 75.5, y: 65, z: -19 }, rotation: 90 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Green,
-                                bed: { location: { x: 15, y: 66, z: 66 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: 14, y: 65, z: 79 },
-                                spawnpointLocation: { x: 14, y: 65, z: 75 },
-                                chestLocation: { x: 11, y: 65, z: 73 },
-                                island: { location: { x: 4, y: 62, z: 62 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                flagLocation: { from: { x: 19, y: 70, z: 70 }, to: { x: 9, y: 83, z: 78 } },
-                                trader: [
-                                    { type: "item", location: { x: 9, y: 65, z: 75.5 }, rotation: 270 },
-                                    { type: "upgrade", location: { x: 19, y: 65, z: 75.5 }, rotation: 90 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Yellow,
-                                bed: { location: { x: -66, y: 66, z: 15 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: -79, y: 65, z: 14 },
-                                spawnpointLocation: { x: -75, y: 65, z: 14 },
-                                chestLocation: { x: -73, y: 65, z: 11 },
-                                island: { location: { x: -83, y: 62, z: 4 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                flagLocation: { from: { x: -70, y: 70, z: 19 }, to: { x: -78, y: 83, z: 9 } },
-                                trader: [
-                                    { type: "item", location: { x: -75.5, y: 65, z: 9 }, rotation: 90 },
-                                    { type: "upgrade", location: { x: -75.5, y: 65, z: 19 }, rotation: 180 },
-                                ],
-                            },
-                        ],
-                        islandLoadTime: 1,
-                        healPoolRadius: 12,
-                    },
-                    island: [
-                        {
-                            id: "diamond_island",
-                            loadTime: 1,
-                            islandData: [
-                                { location: { x: 29, y: 61, z: -59 } },
-                                { location: { x: 44, y: 61, z: 29 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                { location: { x: -44, y: 61, z: 44 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                { location: { x: -59, y: 61, z: -44 }, rotation: minecraft.StructureRotation.Rotate270 },
-                            ],
-                        },
-                        {
-                            id: "center_island",
-                            loadTime: 6,
-                            islandData: [{ location: { x: -26, y: 58, z: -27 } }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMax: 91,
-                        heightLimitMin: 63,
-                    },
-                },
-            },
-
-            /** 海岸 @type {BedwarsMapData} */
-            ashore: {
-                description: {
-                    id: "ashore",
-                    name: "海岸",
-                    mode: BedwarsModeType.Classic,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: 44, y: 63, z: -46 },
-                            { x: 47, y: 63, z: 45 },
-                            { x: -44, y: 63, z: 48 },
-                            { x: -47, y: 63, z: -43 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: 0, y: 64, z: 1 },
-                            { x: 0, y: 83, z: 1 },
-                        ],
-                        distributeResource: false,
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: 0, y: 64, z: -65 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                chestLocation: { x: 3, y: 63, z: -76 },
-                                flagLocation: { from: { x: -10, y: 66, z: -66 }, to: { x: 8, y: 78, z: -76 } },
-                                island: { location: { x: -10, y: 53, z: -85 }, rotation: minecraft.StructureRotation.None },
-                                resourceLocation: { x: 0, y: 63, z: -81 },
-                                spawnpointLocation: { x: 0, y: 63, z: -78 },
-                                trader: [
-                                    { type: "item", location: { x: 6, y: 63, z: -78.5 }, rotation: 90 },
-                                    { type: "upgrade", location: { x: -6, y: 63, z: -78.5 }, rotation: 270 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: 66, y: 64, z: 1 }, rotation: minecraft.StructureRotation.None },
-                                chestLocation: { x: 77, y: 63, z: 4 },
-                                flagLocation: { from: { x: 67, y: 66, z: -9 }, to: { x: 77, y: 78, z: 9 } },
-                                island: { location: { x: 60, y: 53, z: -9 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: 82, y: 63, z: 1 },
-                                spawnpointLocation: { x: 79, y: 63, z: 1 },
-                                trader: [
-                                    { type: "item", location: { x: 79.5, y: 63, z: 7 }, rotation: 180 },
-                                    { type: "upgrade", location: { x: 79.5, y: 63, z: -5 }, rotation: 0 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Green,
-                                bed: { location: { x: 0, y: 64, z: 67 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                chestLocation: { x: -3, y: 63, z: 78 },
-                                flagLocation: { from: { x: 10, y: 66, z: 68 }, to: { x: -8, y: 78, z: 78 } },
-                                island: { location: { x: -12, y: 53, z: 61 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: 0, y: 63, z: 83 },
-                                spawnpointLocation: { x: 0, y: 63, z: 80 },
-                                trader: [
-                                    { type: "item", location: { x: -6, y: 63, z: 80.5 }, rotation: 270 },
-                                    { type: "upgrade", location: { x: 6, y: 63, z: 80.5 }, rotation: 90 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Yellow,
-                                bed: { location: { x: -66, y: 64, z: 1 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                chestLocation: { x: -77, y: 63, z: -2 },
-                                flagLocation: { from: { x: -67, y: 66, z: 11 }, to: { x: -77, y: 78, z: -7 } },
-                                island: { location: { x: -86, y: 53, z: -11 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: -82, y: 63, z: 1 },
-                                spawnpointLocation: { x: -79, y: 63, z: 1 },
-                                trader: [
-                                    { type: "item", location: { x: -79.5, y: 63, z: -5 }, rotation: 0 },
-                                    { type: "upgrade", location: { x: -79.5, y: 63, z: 7 }, rotation: 180 },
-                                ],
-                            },
-                        ],
-                        islandLoadTime: 1,
-                        healPoolRadius: 18,
-                    },
-                    island: [
-                        {
-                            id: "diamond_island",
-                            loadTime: 1,
-                            islandData: [
-                                { location: { x: 38, y: 57, z: -58 }, rotation: minecraft.StructureRotation.None },
-                                { location: { x: 41, y: 57, z: 39 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                { location: { x: -58, y: 57, z: 42 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                { location: { x: -59, y: 57, z: -57 }, rotation: minecraft.StructureRotation.Rotate270 },
-                            ],
-                        },
-                        {
-                            id: "center_island",
-                            loadTime: 7,
-                            islandData: [{ location: { x: -20, y: 45, z: -19 }, rotation: minecraft.StructureRotation.None }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMax: 101,
-                        heightLimitMin: 57,
-                    },
-                },
-            },
-
-            /** 蘑菇岛 @type {BedwarsMapData} */
-            boletum: {
-                description: {
-                    id: "boletum",
-                    name: "蘑菇岛",
-                    mode: BedwarsModeType.Classic,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: 43, y: 68, z: -43 },
-                            { x: 43, y: 68, z: 43 },
-                            { x: -43, y: 68, z: 43 },
-                            { x: -43, y: 68, z: -43 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: -11, y: 72, z: -12 },
-                            { x: 9, y: 72, z: 12 },
-                        ],
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: 0, y: 69, z: 66 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: 0, y: 68, z: 82 },
-                                spawnpointLocation: { x: 0, y: 68, z: 78 },
-                                chestLocation: { x: -3, y: 68, z: 77 },
-                                island: { location: { x: -11, y: 61, z: 60 } },
-                                flagLocation: { from: { x: 9, y: 82, z: 69 }, to: { x: -9, y: 85, z: 74 } },
-                                trader: [
-                                    { type: "item", location: { x: -5, y: 68, z: 79.5 }, rotation: 180 },
-                                    { type: "upgrade", location: { x: 6, y: 68, z: 79.5 }, rotation: 0 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: -68, y: 69, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: -84, y: 68, z: 0 },
-                                spawnpointLocation: { x: -80, y: 68, z: 0 },
-                                chestLocation: { x: -79, y: 68, z: -3 },
-                                island: { location: { x: -87, y: 61, z: -11 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                flagLocation: { from: { x: -71, y: 82, z: 9 }, to: { x: -76, y: 85, z: -9 } },
-                                trader: [
-                                    { type: "item", location: { x: -81.5, y: 68, z: -5 }, rotation: 270 },
-                                    { type: "upgrade", location: { x: -81.5, y: 68, z: 6 }, rotation: 90 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Green,
-                                bed: { location: { x: -2, y: 69, z: -68 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: -2, y: 68, z: -84 },
-                                spawnpointLocation: { x: -2, y: 68, z: -80 },
-                                chestLocation: { x: 1, y: 68, z: -79 },
-                                island: { location: { x: -13, y: 61, z: -87 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                flagLocation: { from: { x: -11, y: 82, z: -71 }, to: { x: 8, y: 85, z: -76 } },
-                                trader: [
-                                    { type: "item", location: { x: 3, y: 68, z: -81.5 }, rotation: 0 },
-                                    { type: "upgrade", location: { x: -8, y: 68, z: -81.5 }, rotation: 180 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Yellow,
-                                bed: { location: { x: 66, y: 69, z: -2 } },
-                                resourceLocation: { x: 82, y: 68, z: -2 },
-                                spawnpointLocation: { x: 78, y: 68, z: -2 },
-                                chestLocation: { x: 77, y: 68, z: 1 },
-                                island: { location: { x: 60, y: 61, z: -13 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                flagLocation: { from: { x: 69, y: 82, z: -11 }, to: { x: 74, y: 85, z: 7 } },
-                                trader: [
-                                    { type: "item", location: { x: 79.5, y: 68, z: 3 }, rotation: 90 },
-                                    { type: "upgrade", location: { x: 79.5, y: 68, z: -8 }, rotation: 270 },
-                                ],
-                            },
-                        ],
-                        islandLoadTime: 1,
-                        healPoolRadius: 17,
-                    },
-                    island: [
-                        {
-                            id: "diamond_island",
-                            loadTime: 1,
-                            islandData: [
-                                { location: { x: -55, y: 64, z: 36 } },
-                                { location: { x: -55, y: 64, z: -55 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                { location: { x: 36, y: 64, z: -55 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                { location: { x: 36, y: 64, z: 36 }, rotation: minecraft.StructureRotation.Rotate270 },
-                            ],
-                        },
-                        {
-                            id: "center_island",
-                            loadTime: 7,
-                            islandData: [{ location: { x: -27, y: 56, z: -27 } }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMax: 94,
-                        heightLimitMin: 65,
-                    },
-                },
-            },
-
-            /** 甲壳 @type {BedwarsMapData} */
-            carapace: {
-                description: {
-                    id: "carapace",
-                    name: "甲壳",
-                    mode: BedwarsModeType.Classic,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: 31, y: 65, z: -30 },
-                            { x: 30, y: 65, z: 31 },
-                            { x: -31, y: 65, z: 30 },
-                            { x: -30, y: 65, z: -31 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: 0, y: 65, z: 0 },
-                            { x: 0, y: 73, z: 0 },
-                        ],
-                        distributeResource: false,
-                        clearVelocity: false,
-                        ironSpawnTimes: 1,
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: 0, y: 66, z: -48 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: 0, y: 66, z: -64 },
-                                spawnpointLocation: { x: 0, y: 66, z: -58 },
-                                chestLocation: { x: 3, y: 66, z: -55 },
-                                island: { location: { x: -11, y: 55, z: -67 } },
-                                flagLocation: { from: { x: -6, y: 73, z: -45 }, to: { x: 7, y: 59, z: -67 } },
-                                trader: [
-                                    { type: "item", location: { x: 5, y: 66, z: -58 }, rotation: 180 },
-                                    { type: "upgrade", location: { x: -5, y: 66, z: -58 }, rotation: 0 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: 48, y: 66, z: 0 } },
-                                resourceLocation: { x: 64, y: 66, z: 0 },
-                                spawnpointLocation: { x: 58, y: 66, z: 0 },
-                                chestLocation: { x: 55, y: 66, z: 3 },
-                                island: { location: { x: 43, y: 55, z: -11 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                flagLocation: { from: { x: 45, y: 73, z: -6 }, to: { x: 67, y: 59, z: 7 } },
-                                trader: [
-                                    { type: "item", location: { x: 58, y: 66, z: 5 }, rotation: 270 },
-                                    { type: "upgrade", location: { x: 58, y: 66, z: -5 }, rotation: 90 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Green,
-                                bed: { location: { x: 0, y: 66, z: 48 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: 0, y: 66, z: 64 },
-                                spawnpointLocation: { x: 0, y: 66, z: 58 },
-                                chestLocation: { x: -3, y: 66, z: 55 },
-                                island: { location: { x: -11, y: 55, z: 43 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                flagLocation: { from: { x: 6, y: 73, z: 45 }, to: { x: -7, y: 59, z: 67 } },
-                                trader: [
-                                    { type: "item", location: { x: -5, y: 66, z: 58 }, rotation: 0 },
-                                    { type: "upgrade", location: { x: 5, y: 66, z: 58 }, rotation: 180 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Yellow,
-                                bed: { location: { x: -48, y: 66, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: -64, y: 66, z: 0 },
-                                spawnpointLocation: { x: -58, y: 66, z: 0 },
-                                chestLocation: { x: -55, y: 66, z: -3 },
-                                island: { location: { x: -67, y: 55, z: -11 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                flagLocation: { from: { x: -45, y: 73, z: 6 }, to: { x: -67, y: 59, z: -7 } },
-                                trader: [
-                                    { type: "item", location: { x: -58, y: 66, z: -5 }, rotation: 90 },
-                                    { type: "upgrade", location: { x: -58, y: 66, z: 5 }, rotation: 270 },
-                                ],
-                            },
-                        ],
-                        islandLoadTime: 1,
-                        healPoolRadius: 15,
-                    },
-                    island: [
-                        {
-                            id: "diamond_island",
-                            loadTime: 1,
-                            islandData: [
-                                { location: { x: 23, y: 55, z: -36 } },
-                                { location: { x: 22, y: 55, z: 23 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                { location: { x: -38, y: 55, z: 22 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                { location: { x: -36, y: 55, z: -38 }, rotation: minecraft.StructureRotation.Rotate270 },
-                            ],
-                        },
-                        {
-                            id: "center_island",
-                            loadTime: 4,
-                            islandData: [{ location: { x: -17, y: 54, z: -17 } }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMax: 91,
-                        heightLimitMin: 63,
-                    },
-                },
-            },
-
-            /** 铁索连环 @type {BedwarsMapData} */
-            chained: {
-                description: {
-                    id: "chained",
-                    name: "铁索连环",
-                    mode: BedwarsModeType.Classic,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: 36, y: 65, z: 34 },
-                            { x: -34, y: 65, z: 36 },
-                            { x: -36, y: 65, z: -34 },
-                            { x: 34, y: 65, z: -36 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: -11, y: 65, z: 0 },
-                            { x: 11, y: 65, z: 0 },
-                        ],
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: 69, y: 65, z: 0 } },
-                                resourceLocation: { x: 86, y: 64, z: 0 },
-                                spawnpointLocation: { x: 81, y: 64, z: 0 },
-                                chestLocation: { x: 80, y: 64, z: 5 },
-                                island: { location: { x: 63, y: 55, z: -12 } },
-                                flagLocation: { from: { x: 76, y: 70, z: -7 }, to: { x: 88, y: 79, z: 7 } },
-                                trader: [
-                                    { type: "item", location: { x: 83, y: 64, z: 8 }, rotation: 180 },
-                                    { type: "upgrade", location: { x: 83, y: 64, z: -8 }, rotation: 0 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: 0, y: 65, z: 69 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: 0, y: 64, z: 86 },
-                                spawnpointLocation: { x: 0, y: 64, z: 81 },
-                                chestLocation: { x: -5, y: 64, z: 80 },
-                                island: { location: { x: -11, y: 55, z: 63 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                flagLocation: { from: { x: 7, y: 70, z: 76 }, to: { x: -7, y: 79, z: 88 } },
-                                trader: [
-                                    { type: "item", location: { x: -8, y: 64, z: 83 }, rotation: 270 },
-                                    { type: "upgrade", location: { x: 8, y: 64, z: 83 }, rotation: 90 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Green,
-                                bed: { location: { x: -69, y: 65, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: -86, y: 64, z: 0 },
-                                spawnpointLocation: { x: -81, y: 64, z: 0 },
-                                chestLocation: { x: -80, y: 64, z: -5 },
-                                island: { location: { x: -89, y: 55, z: -11 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                flagLocation: { from: { x: -76, y: 70, z: 7 }, to: { x: -88, y: 79, z: -7 } },
-                                trader: [
-                                    { type: "item", location: { x: -83, y: 64, z: -8 }, rotation: 0 },
-                                    { type: "upgrade", location: { x: -83, y: 64, z: 8 }, rotation: 180 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Yellow,
-                                bed: { location: { x: 0, y: 65, z: -69 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: 0, y: 64, z: -86 },
-                                spawnpointLocation: { x: 0, y: 64, z: -81 },
-                                chestLocation: { x: 5, y: 64, z: -80 },
-                                island: { location: { x: -12, y: 55, z: -89 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                flagLocation: { from: { x: -7, y: 70, z: -76 }, to: { x: 7, y: 79, z: -88 } },
-                                trader: [
-                                    { type: "item", location: { x: 8, y: 64, z: -83 }, rotation: 90 },
-                                    { type: "upgrade", location: { x: -8, y: 64, z: -83 }, rotation: 270 },
-                                ],
-                            },
-                        ],
-                        islandLoadTime: 1,
-                        healPoolRadius: 20,
-                    },
-                    island: [
-                        {
-                            id: "diamond_island",
-                            loadTime: 2,
-                            islandData: [
-                                { location: { x: 16, y: 53, z: -50 } },
-                                { location: { x: 28, y: 53, z: 16 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                { location: { x: -46, y: 53, z: 28 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                { location: { x: -50, y: 53, z: -46 }, rotation: minecraft.StructureRotation.Rotate270 },
-                            ],
-                        },
-                        {
-                            id: "center_island",
-                            loadTime: 9,
-                            islandData: [{ location: { x: -27, y: 46, z: -27 } }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMax: 90,
-                        heightLimitMin: 59,
-                    },
-                },
-            },
-
-            /** 伊斯特伍德 @type {BedwarsMapData} */
-            eastwood: {
-                description: {
-                    id: "eastwood",
-                    name: "伊斯特伍德",
-                    mode: BedwarsModeType.Classic,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: 40, y: 64, z: 40 },
-                            { x: -40, y: 64, z: 40 },
-                            { x: -40, y: 64, z: -40 },
-                            { x: 40, y: 64, z: -40 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: -10, y: 64, z: -10 },
-                            { x: 10, y: 64, z: 10 },
-                        ],
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: 55, y: 66, z: 0 } },
-                                resourceLocation: { x: 70, y: 66, z: 0 },
-                                spawnpointLocation: { x: 66, y: 66, z: 0 },
-                                chestLocation: { x: 70, y: 66, z: 3 },
-                                island: { location: { x: 49, y: 52, z: -11 } },
-                                flagLocation: { from: { x: 63, y: 77, z: -3 }, to: { x: 69, y: 78, z: 3 } },
-                                trader: [
-                                    { type: "item", location: { x: 70, y: 66, z: 6 }, rotation: 90 },
-                                    { type: "upgrade", location: { x: 70, y: 66, z: -4 }, rotation: 90 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: 0, y: 66, z: 55 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: 0, y: 66, z: 70 },
-                                spawnpointLocation: { x: 0, y: 66, z: 66 },
-                                chestLocation: { x: -3, y: 66, z: 70 },
-                                island: { location: { x: -11, y: 52, z: 49 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                flagLocation: { from: { x: 3, y: 77, z: 63 }, to: { x: -3, y: 78, z: 69 } },
-                                trader: [
-                                    { type: "item", location: { x: -6, y: 66, z: 70 }, rotation: 180 },
-                                    { type: "upgrade", location: { x: 4, y: 66, z: 70 }, rotation: 180 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Green,
-                                bed: { location: { x: -55, y: 66, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: -70, y: 66, z: 0 },
-                                spawnpointLocation: { x: -66, y: 66, z: 0 },
-                                chestLocation: { x: -70, y: 66, z: -3 },
-                                island: { location: { x: -74, y: 52, z: -11 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                flagLocation: { from: { x: -63, y: 77, z: 3 }, to: { x: -69, y: 78, z: -3 } },
-                                trader: [
-                                    { type: "item", location: { x: -70, y: 66, z: -6 }, rotation: 270 },
-                                    { type: "upgrade", location: { x: -70, y: 66, z: 4 }, rotation: 270 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Yellow,
-                                bed: { location: { x: 0, y: 66, z: -55 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: 0, y: 66, z: -70 },
-                                spawnpointLocation: { x: 0, y: 66, z: -66 },
-                                chestLocation: { x: 3, y: 66, z: -70 },
-                                island: { location: { x: -11, y: 52, z: -74 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                flagLocation: { from: { x: -3, y: 77, z: -63 }, to: { x: 3, y: 78, z: -69 } },
-                                trader: [
-                                    { type: "item", location: { x: 6, y: 66, z: -70 }, rotation: 0 },
-                                    { type: "upgrade", location: { x: -4, y: 66, z: -70 }, rotation: 0 },
-                                ],
-                            },
-                        ],
-                        healPoolRadius: 17,
-                        islandLoadTime: 1,
-                    },
-                    island: [
-                        {
-                            id: "diamond_island",
-                            loadTime: 3,
-                            islandData: [
-                                { location: { x: 18, y: 48, z: 18 } },
-                                { location: { x: -53, y: 48, z: 18 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                { location: { x: -50, y: 48, z: -53 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                { location: { x: 18, y: 48, z: -50 }, rotation: minecraft.StructureRotation.Rotate270 },
-                            ],
-                        },
-                        {
-                            id: "center_island",
-                            loadTime: 8,
-                            islandData: [{ location: { x: -22, y: 51, z: -22 } }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMax: 91,
-                        heightLimitMin: 55,
-                    },
-                },
-            },
-
-            /** 入侵 @type {BedwarsMapData} */
-            invasion: {
-                description: {
-                    id: "invasion",
-                    name: "入侵",
-                    mode: BedwarsModeType.Classic,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: 48, y: 86, z: 0 },
-                            { x: 0, y: 86, z: 48 },
-                            { x: -48, y: 86, z: 0 },
-                            { x: 0, y: 86, z: -48 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: 13, y: 99, z: 0 },
-                            { x: -13, y: 99, z: 0 },
-                        ],
-                        distributeResource: false,
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: 39, y: 94, z: -39 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                chestLocation: { x: 46, y: 94, z: -42 },
-                                flagLocation: { from: { x: 28, y: 77, z: -68 }, to: { x: 68, y: 110, z: -28 } },
-                                island: { location: { x: 28, y: 77, z: -68 }, rotation: minecraft.StructureRotation.None },
-                                resourceLocation: { x: 51, y: 93, z: -51 },
-                                spawnpointLocation: { x: 48, y: 93, z: -48 },
-                                trader: [
-                                    { type: "item", location: { x: 52, y: 93, z: -44 }, rotation: 135 },
-                                    { type: "upgrade", location: { x: 44, y: 93, z: -52 }, rotation: 315 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: 39, y: 94, z: 39 }, rotation: minecraft.StructureRotation.None },
-                                chestLocation: { x: 42, y: 94, z: 46 },
-                                flagLocation: { from: { x: 68, y: 77, z: 28 }, to: { x: 28, y: 110, z: 68 } },
-                                island: { location: { x: 28, y: 77, z: 28 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: 51, y: 93, z: 51 },
-                                spawnpointLocation: { x: 48, y: 93, z: 48 },
-                                trader: [
-                                    { type: "item", location: { x: 44, y: 93, z: 52 }, rotation: 225 },
-                                    { type: "upgrade", location: { x: 52, y: 93, z: 44 }, rotation: 45 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Green,
-                                bed: { location: { x: -39, y: 94, z: 39 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                chestLocation: { x: -46, y: 94, z: 42 },
-                                flagLocation: { from: { x: -28, y: 77, z: 68 }, to: { x: -68, y: 110, z: 28 } },
-                                island: { location: { x: -68, y: 77, z: 28 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: -51, y: 93, z: 51 },
-                                spawnpointLocation: { x: -48, y: 93, z: 48 },
-                                trader: [
-                                    { type: "item", location: { x: -52, y: 93, z: 44 }, rotation: 315 },
-                                    { type: "upgrade", location: { x: -44, y: 93, z: 52 }, rotation: 135 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Yellow,
-                                bed: { location: { x: -39, y: 94, z: -39 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                chestLocation: { x: -42, y: 94, z: -46 },
-                                flagLocation: { from: { x: -68, y: 77, z: -28 }, to: { x: -28, y: 110, z: -68 } },
-                                island: { location: { x: -68, y: 77, z: -68 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: -51, y: 93, z: -51 },
-                                spawnpointLocation: { x: -48, y: 93, z: -48 },
-                                trader: [
-                                    { type: "item", location: { x: -44, y: 93, z: -52 }, rotation: 45 },
-                                    { type: "upgrade", location: { x: -52, y: 93, z: -44 }, rotation: 225 },
-                                ],
-                            },
-                        ],
-                        islandLoadTime: 4,
-                        healPoolRadius: 19,
-                    },
-                    island: [
-                        {
-                            id: "diamond_island",
-                            loadTime: 1,
-                            islandData: [
-                                { location: { x: 36, y: 74, z: -10 } },
-                                { location: { x: -9, y: 74, z: 36 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                { location: { x: -60, y: 74, z: -9 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                { location: { x: -10, y: 74, z: -60 }, rotation: minecraft.StructureRotation.Rotate270 },
-                            ],
-                        },
-                        {
-                            id: "center_island",
-                            loadTime: 8,
-                            islandData: [{ location: { x: -24, y: 70, z: -32 } }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMin: 72,
-                        heightLimitMax: 110,
-                    },
-                },
-            },
-
-            /** 竞技场 @type {BedwarsMapData} */
-            lectus: {
-                description: {
-                    id: "lectus",
-                    name: "竞技场",
-                    mode: BedwarsModeType.Classic,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: 0, y: 64, z: -54 },
-                            { x: 54, y: 64, z: 0 },
-                            { x: 0, y: 64, z: 54 },
-                            { x: -54, y: 64, z: 0 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: -14, y: 64, z: 0 },
-                            { x: 14, y: 64, z: 0 },
-                        ],
-                        distributeResource: false,
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: -40, y: 66, z: -42 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                chestLocation: { x: -49, y: 66, z: -52 },
-                                flagLocation: { from: { x: -43, y: 66, z: -44 }, to: { x: -52, y: 82, z: -53 } },
-                                island: { location: { x: -58, y: 55, z: -59 } },
-                                resourceLocation: { x: -45, y: 66, z: -53 },
-                                spawnpointLocation: { x: -47, y: 66, z: -48 },
-                                trader: [
-                                    { type: "item", location: { x: -52, y: 66, z: -45 }, rotation: 270 },
-                                    { type: "upgrade", location: { x: -52, y: 66, z: -47 }, rotation: 270 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: 42, y: 66, z: -40 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                chestLocation: { x: 52, y: 66, z: -49 },
-                                flagLocation: { from: { x: 44, y: 66, z: -43 }, to: { x: 53, y: 82, z: -52 } },
-                                island: { location: { x: 36, y: 55, z: -58 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: 53, y: 66, z: -45 },
-                                spawnpointLocation: { x: 48, y: 66, z: -47 },
-                                trader: [
-                                    { type: "item", location: { x: 45, y: 66, z: -52 }, rotation: 0 },
-                                    { type: "upgrade", location: { x: 47, y: 66, z: -52 }, rotation: 0 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Green,
-                                bed: { location: { x: 40, y: 66, z: 42 } },
-                                chestLocation: { x: 49, y: 66, z: 52 },
-                                flagLocation: { from: { x: 43, y: 66, z: 44 }, to: { x: 52, y: 82, z: 53 } },
-                                island: { location: { x: 35, y: 55, z: 36 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: 45, y: 66, z: 53 },
-                                spawnpointLocation: { x: 47, y: 66, z: 48 },
-                                trader: [
-                                    { type: "item", location: { x: 52, y: 66, z: 45 }, rotation: 90 },
-                                    { type: "upgrade", location: { x: 52, y: 66, z: 47 }, rotation: 90 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Yellow,
-                                bed: { location: { x: -42, y: 66, z: 40 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                chestLocation: { x: -52, y: 66, z: 49 },
-                                flagLocation: { from: { x: -44, y: 66, z: 43 }, to: { x: -53, y: 82, z: 52 } },
-                                island: { location: { x: -59, y: 55, z: 35 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: -53, y: 66, z: 45 },
-                                spawnpointLocation: { x: -48, y: 66, z: 47 },
-                                trader: [
-                                    { type: "item", location: { x: -45, y: 66, z: 52 }, rotation: 0 },
-                                    { type: "upgrade", location: { x: -47, y: 66, z: 52 }, rotation: 0 },
-                                ],
-                            },
-                        ],
-                        islandLoadTime: 1,
-                        healPoolRadius: 15,
-                    },
-                    island: [
-                        {
-                            id: "diamond_island",
-                            loadTime: 1,
-                            islandData: [
-                                { location: { x: -10, y: 56, z: -64 } },
-                                { location: { x: 45, y: 56, z: -10 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                { location: { x: -10, y: 56, z: 45 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                { location: { x: -64, y: 56, z: -10 }, rotation: minecraft.StructureRotation.Rotate270 },
-                            ],
-                        },
-                        {
-                            id: "center_island",
-                            loadTime: 6,
-                            islandData: [{ location: { x: -22, y: 49, z: -22 } }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMin: 59,
-                        heightLimitMax: 91,
-                    },
-                },
-            },
-
-            /** 方尖碑 @type {BedwarsMapData} */
-            obelisk: {
-                description: {
-                    id: "obelisk",
-                    name: "方尖碑",
-                    mode: BedwarsModeType.Classic,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: 35, y: 70, z: -35 },
-                            { x: 35, y: 70, z: 35 },
-                            { x: -35, y: 70, z: 35 },
-                            { x: -35, y: 70, z: -35 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: 0, y: 69, z: 0 },
-                            { x: -6, y: 77, z: 6 },
-                            { x: 6, y: 77, z: -6 },
-                        ],
-                        distributeResource: false,
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: 0, y: 74, z: -75 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: 0, y: 73, z: -88 },
-                                spawnpointLocation: { x: 0, y: 74, z: -85 },
-                                chestLocation: { x: 4, y: 74, z: -83 },
-                                island: { location: { x: -22, y: 60, z: -95 } },
-                                flagLocation: { from: { x: -7, y: 80, z: -80 }, to: { x: 7, y: 75, z: -90 } },
-                                trader: [
-                                    {
-                                        type: "item",
-                                        location: { x: 6, y: 74, z: -86 },
-                                        rotation: 90,
-                                        teleportNearbyPlayerLocation: { x: 3, y: 74, z: -86 },
-                                    },
-                                    {
-                                        type: "upgrade",
-                                        location: { x: -6, y: 74, z: -86 },
-                                        rotation: 270,
-                                        teleportNearbyPlayerLocation: { x: -3, y: 74, z: -86 },
-                                    },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: 75, y: 74, z: 0 } },
-                                resourceLocation: { x: 88, y: 73, z: 0 },
-                                spawnpointLocation: { x: 85, y: 74, z: 0 },
-                                chestLocation: { x: 83, y: 74, z: 4 },
-                                island: { location: { x: 59, y: 60, z: -22 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                flagLocation: { from: { x: 80, y: 80, z: -7 }, to: { x: 90, y: 75, z: 7 } },
-                                trader: [
-                                    {
-                                        type: "item",
-                                        location: { x: 86, y: 74, z: 6 },
-                                        rotation: 180,
-                                        teleportNearbyPlayerLocation: { x: 86, y: 74, z: 3 },
-                                    },
-                                    {
-                                        type: "upgrade",
-                                        location: { x: 86, y: 74, z: -6 },
-                                        rotation: 0,
-                                        teleportNearbyPlayerLocation: { x: 86, y: 74, z: -3 },
-                                    },
-                                ],
-                            },
-                            {
-                                id: TeamType.Green,
-                                bed: { location: { x: 0, y: 74, z: 75 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: 0, y: 73, z: 88 },
-                                spawnpointLocation: { x: 0, y: 74, z: 85 },
-                                chestLocation: { x: -4, y: 74, z: 83 },
-                                island: { location: { x: -22, y: 60, z: 59 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                flagLocation: { from: { x: 7, y: 80, z: 80 }, to: { x: -7, y: 75, z: 90 } },
-                                trader: [
-                                    {
-                                        type: "item",
-                                        location: { x: -6, y: 74, z: 86 },
-                                        rotation: 270,
-                                        teleportNearbyPlayerLocation: { x: -3, y: 74, z: 86 },
-                                    },
-                                    {
-                                        type: "upgrade",
-                                        location: { x: 6, y: 74, z: 86 },
-                                        rotation: 90,
-                                        teleportNearbyPlayerLocation: { x: 3, y: 74, z: 86 },
-                                    },
-                                ],
-                            },
-                            {
-                                id: TeamType.Yellow,
-                                bed: { location: { x: -75, y: 74, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: -88, y: 73, z: 0 },
-                                spawnpointLocation: { x: -85, y: 74, z: 0 },
-                                chestLocation: { x: -83, y: 74, z: -4 },
-                                island: { location: { x: -95, y: 60, z: -22 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                flagLocation: { from: { x: -80, y: 80, z: 7 }, to: { x: -90, y: 75, z: -7 } },
-                                trader: [
-                                    {
-                                        type: "item",
-                                        location: { x: -86, y: 74, z: -6 },
-                                        rotation: 0,
-                                        teleportNearbyPlayerLocation: { x: -86, y: 74, z: -3 },
-                                    },
-                                    {
-                                        type: "upgrade",
-                                        location: { x: -86, y: 74, z: 6 },
-                                        rotation: 180,
-                                        teleportNearbyPlayerLocation: { x: -86, y: 74, z: 3 },
-                                    },
-                                ],
-                            },
-                        ],
-                        islandLoadTime: 4,
-                        healPoolRadius: 15,
-                        playerCouldIntoShop: false,
-                    },
-                    island: [
-                        {
-                            id: "diamond_island",
-                            loadTime: 2,
-                            islandData: [
-                                { location: { x: 22, y: 64, z: -53 } },
-                                { location: { x: 25, y: 64, z: 22 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                { location: { x: -53, y: 64, z: 25 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                { location: { x: -53, y: 64, z: -53 }, rotation: minecraft.StructureRotation.Rotate270 },
-                            ],
-                        },
-                        {
-                            id: "center_island",
-                            loadTime: 15,
-                            islandData: [{ location: { x: -30, y: 55, z: -30 } }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMax: 105,
-                        heightLimitMin: 67,
-                    },
-                },
-            },
-
-            /** 兰花 @type {BedwarsMapData} */
-            orchid: {
-                description: {
-                    id: "orchid",
-                    name: "兰花",
-                    mode: BedwarsModeType.Classic,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: 0, y: 70, z: -76 },
-                            { x: 56, y: 70, z: 0 },
-                            { x: 0, y: 70, z: 76 },
-                            { x: -56, y: 70, z: 0 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: 0, y: 70, z: -8 },
-                            { x: 0, y: 70, z: 8 },
-                        ],
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: 41, y: 71, z: -50 } },
-                                resourceLocation: { x: 62, y: 71, z: -50 },
-                                spawnpointLocation: { x: 58, y: 71, z: -49 },
-                                chestLocation: { x: 55, y: 71, z: -47 },
-                                island: { location: { x: 36, y: 61, z: -64 } },
-                                flagLocation: { from: { x: 49, y: 82, z: -56 }, to: { x: 52, y: 78, z: -45 } },
-                                trader: [
-                                    {
-                                        type: "item",
-                                        location: { x: 58, y: 71, z: -45 },
-                                        rotation: 180,
-                                        teleportNearbyPlayerLocation: { x: 58, y: 71, z: -48 },
-                                    },
-                                    {
-                                        type: "upgrade",
-                                        location: { x: 55, y: 71, z: -54 },
-                                        rotation: 270,
-                                        teleportNearbyPlayerLocation: { x: 58, y: 71, z: -54 },
-                                    },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: 41, y: 71, z: 50 } },
-                                resourceLocation: { x: 62, y: 71, z: 50 },
-                                spawnpointLocation: { x: 58, y: 71, z: 49 },
-                                chestLocation: { x: 55, y: 71, z: 47 },
-                                island: { location: { x: 36, y: 61, z: 38 }, mirror: minecraft.StructureMirrorAxis.X },
-                                flagLocation: { from: { x: 49, y: 82, z: 56 }, to: { x: 52, y: 78, z: 45 } },
-                                trader: [
-                                    {
-                                        type: "item",
-                                        location: { x: 58, y: 71, z: 45 },
-                                        rotation: 0,
-                                        teleportNearbyPlayerLocation: { x: 58, y: 71, z: 48 },
-                                    },
-                                    {
-                                        type: "upgrade",
-                                        location: { x: 55, y: 71, z: 54 },
-                                        rotation: 270,
-                                        teleportNearbyPlayerLocation: { x: 58, y: 71, z: 54 },
-                                    },
-                                ],
-                            },
-                            {
-                                id: TeamType.Green,
-                                bed: { location: { x: -41, y: 71, z: 50 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: -62, y: 71, z: 50 },
-                                spawnpointLocation: { x: -58, y: 71, z: 49 },
-                                chestLocation: { x: -55, y: 71, z: 47 },
-                                island: { location: { x: -67, y: 61, z: 38 }, mirror: minecraft.StructureMirrorAxis.XZ },
-                                flagLocation: { from: { x: -49, y: 82, z: 56 }, to: { x: -52, y: 78, z: 45 } },
-                                trader: [
-                                    {
-                                        type: "item",
-                                        location: { x: -58, y: 71, z: 45 },
-                                        rotation: 0,
-                                        teleportNearbyPlayerLocation: { x: -58, y: 71, z: 48 },
-                                    },
-                                    {
-                                        type: "upgrade",
-                                        location: { x: -55, y: 71, z: 54 },
-                                        rotation: 90,
-                                        teleportNearbyPlayerLocation: { x: -58, y: 71, z: 54 },
-                                    },
-                                ],
-                            },
-                            {
-                                id: TeamType.Yellow,
-                                bed: { location: { x: -41, y: 71, z: -50 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: -62, y: 71, z: -50 },
-                                spawnpointLocation: { x: -58, y: 71, z: -49 },
-                                chestLocation: { x: -55, y: 71, z: -47 },
-                                island: { location: { x: -67, y: 61, z: -64 }, mirror: minecraft.StructureMirrorAxis.Z },
-                                flagLocation: { from: { x: -49, y: 82, z: -56 }, to: { x: -52, y: 78, z: -45 } },
-                                trader: [
-                                    {
-                                        type: "item",
-                                        location: { x: -58, y: 71, z: -45 },
-                                        rotation: 180,
-                                        teleportNearbyPlayerLocation: { x: -58, y: 71, z: -48 },
-                                    },
-                                    {
-                                        type: "upgrade",
-                                        location: { x: -55, y: 71, z: -54 },
-                                        rotation: 90,
-                                        teleportNearbyPlayerLocation: { x: -58, y: 71, z: -54 },
-                                    },
-                                ],
-                            },
-                        ],
-                        islandLoadTime: 2,
-                        healPoolRadius: 21,
-                        playerCouldIntoShop: false,
-                    },
-                    island: [
-                        {
-                            id: "diamond_island_1",
-                            loadTime: 4,
-                            islandData: [
-                                { location: { x: 35, y: 59, z: -20 } },
-                                { location: { x: -65, y: 59, z: -20 }, mirror: minecraft.StructureMirrorAxis.Z },
-                            ],
-                        },
-                        {
-                            id: "diamond_island_2",
-                            loadTime: 2,
-                            islandData: [
-                                { location: { x: -13, y: 59, z: -89 } },
-                                { location: { x: -13, y: 59, z: 62 }, mirror: minecraft.StructureMirrorAxis.X },
-                            ],
-                        },
-                        {
-                            id: "center_island_1",
-                            loadTime: 4,
-                            islandData: [{ location: { x: -25, y: 56, z: -16 } }],
-                        },
-                        {
-                            id: "center_island_2",
-                            loadTime: 1,
-                            islandData: [
-                                { location: { x: -10, y: 59, z: -56 } },
-                                { location: { x: -10, y: 59, z: 17 }, mirror: minecraft.StructureMirrorAxis.X },
-                            ],
-                        },
-                    ],
-                    size: {
-                        heightLimitMax: 95,
-                        heightLimitMin: 64,
-                    },
-                },
-            },
-
-            /** 野餐 @type {BedwarsMapData} */ // 原名 Treenan
-            picnic: {
-                description: {
-                    id: "picnic_4team",
-                    name: "野餐",
-                    mode: BedwarsModeType.Classic,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: 31, y: 66, z: 29 },
-                            { x: -29, y: 66, z: 31 },
-                            { x: -31, y: 66, z: -29 },
-                            { x: 29, y: 66, z: -31 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: 8, y: 70, z: 12 },
-                            { x: -7, y: 70, z: -11 },
-                        ],
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: 66, y: 67, z: 0 } },
-                                resourceLocation: { x: 82, y: 66, z: 0 },
-                                spawnpointLocation: { x: 78, y: 66, z: 0 },
-                                chestLocation: { x: 77, y: 66, z: 3 },
-                                island: { location: { x: 60, y: 57, z: -12 } },
-                                flagLocation: { from: { x: 75, y: 79, z: -6 }, to: { x: 73, y: 83, z: 13 } },
-                                trader: [
-                                    { type: "item", location: { x: 79.5, y: 66, z: 6 }, rotation: 180 },
-                                    { type: "upgrade", location: { x: 79.5, y: 66, z: -6 }, rotation: 0 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: 0, y: 67, z: 66 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: 0, y: 66, z: 82 },
-                                spawnpointLocation: { x: 0, y: 66, z: 78 },
-                                chestLocation: { x: -3, y: 66, z: 77 },
-                                island: { location: { x: -14, y: 57, z: 60 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                flagLocation: { from: { x: 6, y: 79, z: 75 }, to: { x: -13, y: 83, z: 73 } },
-                                trader: [
-                                    { type: "item", location: { x: -6, y: 66, z: 79.5 }, rotation: 270 },
-                                    { type: "upgrade", location: { x: 6, y: 66, z: 79.5 }, rotation: 90 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Green,
-                                bed: { location: { x: -66, y: 67, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: -82, y: 66, z: 0 },
-                                spawnpointLocation: { x: -78, y: 66, z: 0 },
-                                chestLocation: { x: -77, y: 66, z: -3 },
-                                island: { location: { x: -87, y: 57, z: -14 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                flagLocation: { from: { x: -75, y: 79, z: 6 }, to: { x: -73, y: 83, z: -13 } },
-                                trader: [
-                                    { type: "item", location: { x: -79.5, y: 66, z: -6 }, rotation: 0 },
-                                    { type: "upgrade", location: { x: -79.5, y: 66, z: 6 }, rotation: 180 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Yellow,
-                                bed: { location: { x: 0, y: 67, z: -66 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: 0, y: 66, z: -82 },
-                                spawnpointLocation: { x: 0, y: 66, z: -78 },
-                                chestLocation: { x: 3, y: 66, z: -77 },
-                                island: { location: { x: -12, y: 57, z: -87 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                flagLocation: { from: { x: -6, y: 79, z: -75 }, to: { x: 13, y: 83, z: -73 } },
-                                trader: [
-                                    { type: "item", location: { x: 6, y: 66, z: -79.5 }, rotation: 90 },
-                                    { type: "upgrade", location: { x: -6, y: 66, z: -79.5 }, rotation: 270 },
-                                ],
-                            },
-                        ],
-                        healPoolRadius: 18,
-                        islandLoadTime: 2,
-                    },
-                    island: [
-                        {
-                            id: "diamond_island",
-                            loadTime: 1,
-                            islandData: [
-                                { location: { x: 25, y: 61, z: 23 } },
-                                { location: { x: -41, y: 61, z: 25 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                { location: { x: -43, y: 61, z: -41 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                { location: { x: 23, y: 61, z: -43 }, rotation: minecraft.StructureRotation.Rotate270 },
-                            ],
-                        },
-                        {
-                            id: "center_island",
-                            loadTime: 10,
-                            islandData: [{ location: { x: -21, y: 51, z: -22 } }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMin: 56,
-                        heightLimitMax: 97,
-                    },
-                },
-            },
-
-            /** 石头城堡 @type {BedwarsMapData} */
-            stonekeep: {
-                description: {
-                    id: "stonekeep",
-                    name: "石头城堡",
-                    mode: BedwarsModeType.Classic,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: 44, y: 39, z: 44 },
-                            { x: -44, y: 39, z: 44 },
-                            { x: -44, y: 39, z: -44 },
-                            { x: 44, y: 39, z: -44 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: 0, y: 41, z: 0 },
-                            { x: 0, y: 51, z: 0 },
-                        ],
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: 0, y: 40, z: -66 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                chestLocation: { x: 4, y: 41, z: -75 },
-                                flagLocation: { from: { x: -12, y: 47, z: -72 }, to: { x: 12, y: 81, z: -88 } },
-                                island: { location: { x: -14, y: 29, z: -90 } },
-                                resourceLocation: { x: 0, y: 41, z: -81 },
-                                spawnpointLocation: { x: 0, y: 41, z: -77 },
-                                trader: [
-                                    { type: "item", location: { x: 7, y: 41, z: -78 }, rotation: 90 },
-                                    { type: "upgrade", location: { x: -7, y: 41, z: -78 }, rotation: 270 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: 66, y: 40, z: 0 } },
-                                chestLocation: { x: 75, y: 41, z: 4 },
-                                flagLocation: { from: { x: 72, y: 47, z: -12 }, to: { x: 88, y: 81, z: 12 } },
-                                island: { location: { x: 62, y: 29, z: -14 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: 81, y: 41, z: 0 },
-                                spawnpointLocation: { x: 77, y: 41, z: 0 },
-                                trader: [
-                                    { type: "item", location: { x: 78, y: 41, z: 7 }, rotation: 180 },
-                                    { type: "upgrade", location: { x: 78, y: 41, z: -7 }, rotation: 0 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Green,
-                                bed: { location: { x: 0, y: 40, z: 66 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                chestLocation: { x: -4, y: 41, z: 75 },
-                                flagLocation: { from: { x: 12, y: 47, z: 72 }, to: { x: -12, y: 81, z: 88 } },
-                                island: { location: { x: -14, y: 29, z: 62 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: 0, y: 41, z: 81 },
-                                spawnpointLocation: { x: 0, y: 41, z: 77 },
-                                trader: [
-                                    { type: "item", location: { x: -7, y: 41, z: 78 }, rotation: 270 },
-                                    { type: "upgrade", location: { x: 7, y: 41, z: 78 }, rotation: 90 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Yellow,
-                                bed: { location: { x: -66, y: 40, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                chestLocation: { x: -75, y: 41, z: -4 },
-                                flagLocation: { from: { x: -72, y: 47, z: 12 }, to: { x: -88, y: 81, z: -12 } },
-                                island: { location: { x: -90, y: 29, z: -14 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: -81, y: 41, z: 0 },
-                                spawnpointLocation: { x: -77, y: 41, z: 0 },
-                                trader: [
-                                    { type: "item", location: { x: -78, y: 41, z: -7 }, rotation: 0 },
-                                    { type: "upgrade", location: { x: -78, y: 41, z: 7 }, rotation: 180 },
-                                ],
-                            },
-                        ],
-                        islandLoadTime: 4,
-                        healPoolRadius: 18,
-                    },
-                    island: [
-                        {
-                            id: "diamond_island",
-                            loadTime: 1,
-                            islandData: [
-                                { location: { x: 34, y: 31, z: -54 } },
-                                { location: { x: 34, y: 31, z: 34 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                { location: { x: -54, y: 31, z: 34 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                { location: { x: -54, y: 31, z: -54 }, rotation: minecraft.StructureRotation.Rotate270 },
-                            ],
-                        },
-                        {
-                            id: "center_island",
-                            loadTime: 7,
-                            islandData: [{ location: { x: -29, y: 31, z: -29 } }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMin: 35,
-                        heightLimitMax: 83,
-                    },
-                },
-            },
-
-            /** 海盗船 @type {BedwarsMapData} */
-            swashbuckle: {
-                description: {
-                    id: "swashbuckle",
-                    name: "海盗船",
-                    mode: BedwarsModeType.Classic,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: 35, y: 63, z: -35 },
-                            { x: 35, y: 63, z: 35 },
-                            { x: -35, y: 63, z: 35 },
-                            { x: -35, y: 63, z: -35 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: -7, y: 63, z: -7 },
-                            { x: 7, y: 63, z: 7 },
-                        ],
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: 0, y: 66, z: -70 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: 0, y: 64, z: -90 },
-                                spawnpointLocation: { x: 0, y: 64, z: -85 },
-                                chestLocation: { x: 3, y: 64, z: -83 },
-                                island: { location: { x: -14, y: 52, z: -95 } },
-                                flagLocation: { from: { x: 8, y: 103, z: -95 }, to: { x: -8, y: 64, z: -69 } },
-                                trader: [
-                                    { type: "item", location: { x: 5, y: 64, z: -85 }, rotation: 90 },
-                                    { type: "upgrade", location: { x: -5, y: 64, z: -85 }, rotation: 270 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: 70, y: 66, z: 0 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: 90, y: 64, z: 0 },
-                                spawnpointLocation: { x: 85, y: 64, z: 0 },
-                                chestLocation: { x: 83, y: 64, z: 3 },
-                                island: { location: { x: 55, y: 52, z: -14 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                flagLocation: { from: { x: 95, y: 103, z: 8 }, to: { x: 69, y: 64, z: -8 } },
-                                trader: [
-                                    { type: "item", location: { x: 85, y: 64, z: 5 }, rotation: 180 },
-                                    { type: "upgrade", location: { x: 85, y: 64, z: -5 }, rotation: 0 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Green,
-                                bed: { location: { x: 0, y: 66, z: 70 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: 0, y: 64, z: 90 },
-                                spawnpointLocation: { x: 0, y: 64, z: 85 },
-                                chestLocation: { x: -3, y: 64, z: 83 },
-                                island: { location: { x: -14, y: 52, z: 55 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                flagLocation: { from: { x: -8, y: 103, z: 95 }, to: { x: 8, y: 64, z: 69 } },
-                                trader: [
-                                    { type: "item", location: { x: -5, y: 64, z: 85 }, rotation: 270 },
-                                    { type: "upgrade", location: { x: 5, y: 64, z: 85 }, rotation: 90 },
-                                ],
-                            },
-                            {
-                                id: TeamType.Yellow,
-                                bed: { location: { x: -70, y: 66, z: 0 } },
-                                resourceLocation: { x: -90, y: 64, z: 0 },
-                                spawnpointLocation: { x: -85, y: 64, z: 0 },
-                                chestLocation: { x: -83, y: 64, z: -3 },
-                                island: { location: { x: -95, y: 52, z: -14 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                flagLocation: { from: { x: -95, y: 103, z: -8 }, to: { x: -69, y: 64, z: 8 } },
-                                trader: [
-                                    { type: "item", location: { x: -85, y: 64, z: -5 }, rotation: 0 },
-                                    { type: "upgrade", location: { x: -85, y: 64, z: 5 }, rotation: 180 },
-                                ],
-                            },
-                        ],
-                        healPoolRadius: 22,
-                        islandLoadTime: 5,
-                    },
-                    island: [
-                        {
-                            id: "diamond_island",
-                            loadTime: 1,
-                            islandData: [
-                                { location: { x: 27, y: 55, z: -47 } },
-                                { location: { x: 27, y: 55, z: 27 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                { location: { x: -47, y: 55, z: 27 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                { location: { x: -47, y: 55, z: -47 }, rotation: minecraft.StructureRotation.Rotate270 },
-                            ],
-                        },
-                        {
-                            id: "center_island",
-                            loadTime: 6,
-                            islandData: [{ location: { x: -25, y: 57, z: -25 } }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMin: 58,
-                        heightLimitMax: 90,
-                    },
-                },
-            },
-        },
-
-        /** 8 队地图 */
-        eightTeams: {
-            /** 亚马逊 @type {BedwarsMapData} */
-            amazon: {
-                description: {
-                    id: "amazon",
-                    name: "亚马逊",
-                    mode: BedwarsModeType.Classic,
-                    isSolo: true,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: 76, y: 61, z: 75 },
-                            { x: -75, y: 61, z: 76 },
-                            { x: 75, y: 61, z: -76 },
-                            { x: -76, y: 61, z: -75 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: 0, y: 78, z: 33 },
-                            { x: 0, y: 78, z: -33 },
-                            { x: 33, y: 78, z: 0 },
-                            { x: -33, y: 78, z: 0 },
-                        ],
-                        distributeResource: false,
-                        ironSpawnTimes: 3,
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: -33, y: 65, z: -80 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: -33, y: 65, z: -100 },
-                                spawnpointLocation: { x: -33, y: 65, z: -95 },
-                                chestLocation: { x: -36, y: 66, z: -93 },
-                                island: { location: { x: -54, y: 53, z: -102 }, mirror: minecraft.StructureMirrorAxis.X },
-                                flagLocation: { from: { x: -47, y: 68, z: -86 }, to: { x: -25, y: 83, z: -98 } },
-                                trader: [
-                                    { location: { x: -26, y: 65, z: -95.5 }, rotation: 90, type: "item" },
-                                    { location: { x: -39, y: 65, z: -95.5 }, rotation: 270, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: 33, y: 65, z: -80 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: 33, y: 65, z: -100 },
-                                spawnpointLocation: { x: 33, y: 65, z: -95 },
-                                chestLocation: { x: 36, y: 66, z: -93 },
-                                island: { location: { x: 20, y: 53, z: -102 }, mirror: minecraft.StructureMirrorAxis.XZ },
-                                flagLocation: { from: { x: 47, y: 68, z: -86 }, to: { x: 25, y: 83, z: -98 } },
-                                trader: [
-                                    { location: { x: 39, y: 65, z: -95.5 }, rotation: 90, type: "item" },
-                                    { location: { x: 26, y: 65, z: -95.5 }, rotation: 270, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Green,
-                                bed: { location: { x: 80, y: 65, z: -33 } },
-                                resourceLocation: { x: 100, y: 65, z: -33 },
-                                spawnpointLocation: { x: 95, y: 65, z: -33 },
-                                chestLocation: { x: 93, y: 66, z: -36 },
-                                island: {
-                                    location: { x: 75, y: 53, z: -54 },
-                                    rotation: minecraft.StructureRotation.Rotate90,
-                                    mirror: minecraft.StructureMirrorAxis.X,
-                                },
-                                flagLocation: { from: { x: 86, y: 68, z: -47 }, to: { x: 98, y: 83, z: -25 } },
-                                trader: [
-                                    { location: { x: 95.5, y: 65, z: -26 }, rotation: 180, type: "item" },
-                                    { location: { x: 95.5, y: 65, z: -39 }, rotation: 0, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Yellow,
-                                bed: { location: { x: 80, y: 65, z: 33 } },
-                                resourceLocation: { x: 100, y: 65, z: 33 },
-                                spawnpointLocation: { x: 95, y: 65, z: 33 },
-                                chestLocation: { x: 93, y: 66, z: 36 },
-                                island: {
-                                    location: { x: 75, y: 53, z: 20 },
-                                    rotation: minecraft.StructureRotation.Rotate90,
-                                    mirror: minecraft.StructureMirrorAxis.XZ,
-                                },
-                                flagLocation: { from: { x: 86, y: 68, z: 47 }, to: { x: 98, y: 83, z: 25 } },
-                                trader: [
-                                    { location: { x: 95.5, y: 65, z: 39 }, rotation: 180, type: "item" },
-                                    { location: { x: 95.5, y: 65, z: 26 }, rotation: 0, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Cyan,
-                                bed: { location: { x: 33, y: 65, z: 80 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: 33, y: 65, z: 100 },
-                                spawnpointLocation: { x: 33, y: 65, z: 95 },
-                                chestLocation: { x: 36, y: 66, z: 93 },
-                                island: { location: { x: 20, y: 53, z: 75 }, mirror: minecraft.StructureMirrorAxis.Z },
-                                flagLocation: { from: { x: 47, y: 68, z: 86 }, to: { x: 25, y: 83, z: 98 } },
-                                trader: [
-                                    { location: { x: 26, y: 65, z: 95.5 }, rotation: 270, type: "item" },
-                                    { location: { x: 39, y: 65, z: 95.5 }, rotation: 90, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.White,
-                                bed: { location: { x: -33, y: 65, z: 80 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: -33, y: 65, z: 100 },
-                                spawnpointLocation: { x: -33, y: 65, z: 95 },
-                                chestLocation: { x: -36, y: 66, z: 93 },
-                                island: { location: { x: -54, y: 53, z: 75 } },
-                                trader: [
-                                    { location: { x: -39, y: 65, z: 95.5 }, rotation: 270, type: "item" },
-                                    { location: { x: -26, y: 65, z: 95.5 }, rotation: 90, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Pink,
-                                bed: { location: { x: -80, y: 65, z: 33 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: -100, y: 65, z: 33 },
-                                spawnpointLocation: { x: -95, y: 65, z: 33 },
-                                chestLocation: { x: -93, y: 66, z: 36 },
-                                island: {
-                                    location: { x: -102, y: 53, z: 20 },
-                                    rotation: minecraft.StructureRotation.Rotate90,
-                                    mirror: minecraft.StructureMirrorAxis.Z,
-                                },
-                                flagLocation: { from: { x: -86, y: 68, z: 47 }, to: { x: -98, y: 83, z: 25 } },
-                                trader: [
-                                    { location: { x: -95.5, y: 65, z: 26 }, rotation: 0, type: "item" },
-                                    { location: { x: -95.5, y: 65, z: 39 }, rotation: 180, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Gray,
-                                bed: { location: { x: -80, y: 65, z: -33 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: -100, y: 65, z: -33 },
-                                spawnpointLocation: { x: -95, y: 65, z: -33 },
-                                chestLocation: { x: -93, y: 66, z: -36 },
-                                island: { location: { x: -102, y: 53, z: -54 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                flagLocation: { from: { x: -86, y: 68, z: -47 }, to: { x: -98, y: 83, z: -25 } },
-                                trader: [
-                                    { location: { x: -95.5, y: 65, z: -39 }, rotation: 0, type: "item" },
-                                    { location: { x: -95.5, y: 65, z: -26 }, rotation: 180, type: "upgrade" },
-                                ],
-                            },
-                        ],
-                        islandLoadTime: 3,
-                        healPoolRadius: 19,
-                    },
-                    island: [
-                        {
-                            id: "diamond_island",
-                            loadTime: 1,
-                            islandData: [
-                                { location: { x: -83, y: 56, z: 69 } },
-                                { location: { x: -84, y: 56, z: -83 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                { location: { x: 68, y: 56, z: -84 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                { location: { x: 69, y: 56, z: 68 }, rotation: minecraft.StructureRotation.Rotate270 },
-                            ],
-                        },
-                        {
-                            id: "center_island_1",
-                            loadTime: 11,
-                            islandData: [{ location: { x: -62, y: 45, z: -62 } }],
-                        },
-                        {
-                            id: "center_island_2",
-                            loadTime: 10,
-                            islandData: [{ location: { x: 2, y: 45, z: -62 } }],
-                        },
-                        {
-                            id: "center_island_3",
-                            loadTime: 11,
-                            islandData: [{ location: { x: -62, y: 45, z: 0 } }],
-                        },
-                        {
-                            id: "center_island_4",
-                            loadTime: 10,
-                            islandData: [{ location: { x: 2, y: 45, z: 0 } }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMax: 90,
-                        heightLimitMin: 55,
-                    },
-                },
-            },
-
-            /** 莲叶 @type {BedwarsMapData} */
-            deadwood: {
-                description: {
-                    id: "deadwood",
-                    name: "莲叶",
-                    mode: BedwarsModeType.Classic,
-                    isSolo: true,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: 55, y: 64, z: 55 },
-                            { x: -55, y: 64, z: 55 },
-                            { x: 55, y: 64, z: -55 },
-                            { x: -55, y: 64, z: -55 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: 18, y: 66, z: 18 },
-                            { x: 18, y: 66, z: -18 },
-                            { x: -18, y: 66, z: -18 },
-                            { x: -18, y: 66, z: 18 },
-                        ],
-                        ironSpawnTimes: 3,
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: -30, y: 64, z: -82 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: -30, y: 66, z: -99 },
-                                spawnpointLocation: { x: -30, y: 66, z: -94 },
-                                chestLocation: { x: -28, y: 66, z: -92 },
-                                island: { location: { x: -41, y: 52, z: -105 }, mirror: minecraft.StructureMirrorAxis.X },
-                                flagLocation: { from: { x: -35, y: 68, z: -90 }, to: { x: -23, y: 71, z: -93 } },
-                                trader: [
-                                    { location: { x: -25, y: 66, z: -93 }, rotation: 90, type: "item" },
-                                    { location: { x: -34, y: 66, z: -93 }, rotation: 270, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: 30, y: 64, z: -82 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: 30, y: 66, z: -99 },
-                                spawnpointLocation: { x: 30, y: 66, z: -94 },
-                                chestLocation: { x: 28, y: 66, z: -92 },
-                                island: { location: { x: 19, y: 52, z: -105 }, mirror: minecraft.StructureMirrorAxis.XZ },
-                                flagLocation: { from: { x: 35, y: 68, z: -90 }, to: { x: 23, y: 71, z: -93 } },
-                                trader: [
-                                    { location: { x: 34, y: 66, z: -93 }, rotation: 90, type: "item" },
-                                    { location: { x: 25, y: 66, z: -93 }, rotation: 270, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Green,
-                                bed: { location: { x: 82, y: 64, z: -30 } },
-                                resourceLocation: { x: 99, y: 66, z: -30 },
-                                spawnpointLocation: { x: 94, y: 66, z: -30 },
-                                chestLocation: { x: 92, y: 66, z: -28 },
-                                island: {
-                                    location: { x: 74, y: 52, z: -41 },
-                                    rotation: minecraft.StructureRotation.Rotate90,
-                                    mirror: minecraft.StructureMirrorAxis.X,
-                                },
-                                flagLocation: { from: { x: 90, y: 68, z: -35 }, to: { x: 93, y: 71, z: -23 } },
-                                trader: [
-                                    { location: { x: 93, y: 66, z: -25 }, rotation: 180, type: "item" },
-                                    { location: { x: 93, y: 66, z: -34 }, rotation: 0, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Yellow,
-                                bed: { location: { x: 82, y: 64, z: 30 } },
-                                resourceLocation: { x: 99, y: 66, z: 30 },
-                                spawnpointLocation: { x: 94, y: 66, z: 30 },
-                                chestLocation: { x: 92, y: 66, z: 28 },
-                                island: {
-                                    location: { x: 74, y: 52, z: 19 },
-                                    rotation: minecraft.StructureRotation.Rotate90,
-                                    mirror: minecraft.StructureMirrorAxis.XZ,
-                                },
-                                flagLocation: { from: { x: 90, y: 68, z: 35 }, to: { x: 93, y: 71, z: 23 } },
-                                trader: [
-                                    { location: { x: 93, y: 66, z: 34 }, rotation: 180, type: "item" },
-                                    { location: { x: 93, y: 66, z: 25 }, rotation: 0, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Cyan,
-                                bed: { location: { x: 30, y: 64, z: 82 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: 30, y: 66, z: 99 },
-                                spawnpointLocation: { x: 30, y: 66, z: 94 },
-                                chestLocation: { x: 28, y: 66, z: 92 },
-                                island: { location: { x: 19, y: 52, z: 74 }, mirror: minecraft.StructureMirrorAxis.Z },
-                                flagLocation: { from: { x: 35, y: 68, z: 90 }, to: { x: 23, y: 71, z: 93 } },
-                                trader: [
-                                    { location: { x: 25, y: 66, z: 93 }, rotation: 270, type: "item" },
-                                    { location: { x: 34, y: 66, z: 93 }, rotation: 90, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.White,
-                                bed: { location: { x: -30, y: 64, z: 82 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: -30, y: 66, z: 99 },
-                                spawnpointLocation: { x: -30, y: 66, z: 94 },
-                                chestLocation: { x: -28, y: 66, z: 92 },
-                                island: { location: { x: -41, y: 52, z: 74 } },
-                                trader: [
-                                    { location: { x: -34, y: 66, z: 93 }, rotation: 270, type: "item" },
-                                    { location: { x: -25, y: 66, z: 93 }, rotation: 90, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Pink,
-                                bed: { location: { x: -82, y: 64, z: 30 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: -99, y: 66, z: 30 },
-                                spawnpointLocation: { x: -94, y: 66, z: 30 },
-                                chestLocation: { x: -92, y: 66, z: 28 },
-                                island: {
-                                    location: { x: -105, y: 52, z: 19 },
-                                    rotation: minecraft.StructureRotation.Rotate90,
-                                    mirror: minecraft.StructureMirrorAxis.Z,
-                                },
-                                flagLocation: { from: { x: -90, y: 68, z: 35 }, to: { x: -93, y: 71, z: 23 } },
-                                trader: [
-                                    { location: { x: -93, y: 66, z: 25 }, rotation: 0, type: "item" },
-                                    { location: { x: -93, y: 66, z: 34 }, rotation: 180, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Gray,
-                                bed: { location: { x: -82, y: 64, z: -30 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: -99, y: 66, z: -30 },
-                                spawnpointLocation: { x: -94, y: 66, z: -30 },
-                                chestLocation: { x: -92, y: 66, z: -28 },
-                                island: { location: { x: -105, y: 52, z: -41 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                flagLocation: { from: { x: -90, y: 68, z: -35 }, to: { x: -93, y: 71, z: -23 } },
-                                trader: [
-                                    { location: { x: -93, y: 66, z: -34 }, rotation: 0, type: "item" },
-                                    { location: { x: -93, y: 66, z: -25 }, rotation: 180, type: "upgrade" },
-                                ],
-                            },
-                        ],
-                        healPoolRadius: 20,
-                        islandLoadTime: 1,
-                    },
-                    island: [
-                        {
-                            id: "side_island",
-                            loadTime: 2,
-                            islandData: [
-                                { location: { x: -15, y: 50, z: 50 } },
-                                { location: { x: -90, y: 50, z: -15 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                { location: { x: -15, y: 50, z: -90 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                { location: { x: 50, y: 50, z: -15 }, rotation: minecraft.StructureRotation.Rotate270 },
-                            ],
-                        },
-                        {
-                            id: "diamond_island",
-                            loadTime: 2,
-                            islandData: [
-                                { location: { x: -69, y: 57, z: 24 } },
-                                { location: { x: -69, y: 57, z: -69 }, mirror: minecraft.StructureMirrorAxis.X },
-                                { location: { x: 24, y: 57, z: -69 }, mirror: minecraft.StructureMirrorAxis.XZ },
-                                { location: { x: 24, y: 57, z: 24 }, mirror: minecraft.StructureMirrorAxis.Z },
-                            ],
-                        },
-                        {
-                            id: "center_island_1",
-                            loadTime: 7,
-                            islandData: [{ location: { x: -32, y: 50, z: -32 } }],
-                        },
-                        {
-                            id: "center_island_2",
-                            loadTime: 1,
-                            islandData: [{ location: { x: 32, y: 61, z: -5 } }],
-                        },
-                        {
-                            id: "center_island_3",
-                            loadTime: 1,
-                            islandData: [{ location: { x: -5, y: 61, z: 32 } }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMax: 89,
-                        heightLimitMin: 62,
-                    },
-                },
-            },
-
-            /** 冰川 @type {BedwarsMapData} */
-            glacier: {
-                description: {
-                    id: "glacier",
-                    name: "冰川",
-                    mode: BedwarsModeType.Classic,
-                    isSolo: true,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: 0, y: 79, z: 50 },
-                            { x: 0, y: 79, z: -50 },
-                            { x: 50, y: 79, z: 0 },
-                            { x: -50, y: 79, z: 0 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: 20, y: 78, z: 20 },
-                            { x: 20, y: 78, z: -20 },
-                            { x: -20, y: 78, z: 20 },
-                            { x: -20, y: 78, z: -20 },
-                        ],
-                        distributeResource: false,
-                        ironSpawnTimes: 3,
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: -32, y: 81, z: -65 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: -32, y: 81, z: -86 },
-                                spawnpointLocation: { x: -32, y: 81, z: -80 },
-                                chestLocation: { x: -35, y: 81, z: -76 },
-                                island: { location: { x: -44, y: 66, z: -89 }, mirror: minecraft.StructureMirrorAxis.X },
-                                flagLocation: { from: { x: -35, y: 81, z: -71 }, to: { x: -21, y: 95, z: -79 } },
-                                trader: [
-                                    { location: { x: -28.5, y: 81, z: -87 }, rotation: 0, type: "item" },
-                                    { location: { x: -35.5, y: 81, z: -87 }, rotation: 0, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: 32, y: 81, z: -65 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: 32, y: 81, z: -86 },
-                                spawnpointLocation: { x: 32, y: 81, z: -80 },
-                                chestLocation: { x: 35, y: 81, z: -76 },
-                                island: { location: { x: 19, y: 66, z: -89 }, mirror: minecraft.StructureMirrorAxis.XZ },
-                                flagLocation: { from: { x: 35, y: 81, z: -71 }, to: { x: 21, y: 95, z: -79 } },
-                                trader: [
-                                    { location: { x: 35.5, y: 81, z: -87 }, rotation: 0, type: "item" },
-                                    { location: { x: 28.5, y: 81, z: -87 }, rotation: 0, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Green,
-                                bed: { location: { x: 65, y: 81, z: -32 } },
-                                resourceLocation: { x: 86, y: 81, z: -32 },
-                                spawnpointLocation: { x: 80, y: 81, z: -32 },
-                                chestLocation: { x: 76, y: 81, z: -35 },
-                                island: {
-                                    location: { x: 62, y: 66, z: -44 },
-                                    rotation: minecraft.StructureRotation.Rotate90,
-                                    mirror: minecraft.StructureMirrorAxis.X,
-                                },
-                                flagLocation: { from: { x: 71, y: 81, z: -35 }, to: { x: 79, y: 95, z: -21 } },
-                                trader: [
-                                    { location: { x: 87, y: 81, z: -28.5 }, rotation: 90, type: "item" },
-                                    { location: { x: 87, y: 81, z: -35.5 }, rotation: 90, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Yellow,
-                                bed: { location: { x: 65, y: 81, z: 32 } },
-                                resourceLocation: { x: 86, y: 81, z: 32 },
-                                spawnpointLocation: { x: 80, y: 81, z: 32 },
-                                chestLocation: { x: 76, y: 81, z: 35 },
-                                island: {
-                                    location: { x: 62, y: 66, z: 19 },
-                                    rotation: minecraft.StructureRotation.Rotate90,
-                                    mirror: minecraft.StructureMirrorAxis.XZ,
-                                },
-                                flagLocation: { from: { x: 71, y: 81, z: 35 }, to: { x: 79, y: 95, z: 21 } },
-                                trader: [
-                                    { location: { x: 87, y: 81, z: 35.5 }, rotation: 90, type: "item" },
-                                    { location: { x: 87, y: 81, z: 28.5 }, rotation: 90, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Cyan,
-                                bed: { location: { x: 32, y: 81, z: 65 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: 32, y: 81, z: 86 },
-                                spawnpointLocation: { x: 32, y: 81, z: 80 },
-                                chestLocation: { x: 35, y: 81, z: 76 },
-                                island: { location: { x: 19, y: 66, z: 62 }, mirror: minecraft.StructureMirrorAxis.Z },
-                                flagLocation: { from: { x: 35, y: 81, z: 71 }, to: { x: 21, y: 95, z: 79 } },
-                                trader: [
-                                    { location: { x: 28.5, y: 81, z: 87 }, rotation: 180, type: "item" },
-                                    { location: { x: 35.5, y: 81, z: 87 }, rotation: 180, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.White,
-                                bed: { location: { x: -32, y: 81, z: 65 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: -32, y: 81, z: 86 },
-                                spawnpointLocation: { x: -32, y: 81, z: 80 },
-                                chestLocation: { x: -35, y: 81, z: 76 },
-                                island: { location: { x: -44, y: 66, z: 62 } },
-                                trader: [
-                                    { location: { x: -35.5, y: 81, z: 87 }, rotation: 180, type: "item" },
-                                    { location: { x: -28.5, y: 81, z: 87 }, rotation: 180, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Pink,
-                                bed: { location: { x: -65, y: 81, z: 32 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: -86, y: 81, z: 32 },
-                                spawnpointLocation: { x: -80, y: 81, z: 32 },
-                                chestLocation: { x: -76, y: 81, z: 35 },
-                                island: {
-                                    location: { x: -89, y: 66, z: 19 },
-                                    rotation: minecraft.StructureRotation.Rotate90,
-                                    mirror: minecraft.StructureMirrorAxis.Z,
-                                },
-                                flagLocation: { from: { x: -71, y: 81, z: 35 }, to: { x: -79, y: 95, z: 21 } },
-                                trader: [
-                                    { location: { x: -87, y: 81, z: 28.5 }, rotation: 270, type: "item" },
-                                    { location: { x: -87, y: 81, z: 35.5 }, rotation: 270, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Gray,
-                                bed: { location: { x: -65, y: 81, z: -32 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: -86, y: 81, z: -32 },
-                                spawnpointLocation: { x: -80, y: 81, z: -32 },
-                                chestLocation: { x: -76, y: 81, z: -35 },
-                                island: { location: { x: -89, y: 66, z: -44 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                flagLocation: { from: { x: -71, y: 81, z: -35 }, to: { x: -79, y: 95, z: -21 } },
-                                trader: [
-                                    { location: { x: -87, y: 81, z: -35.5 }, rotation: 270, type: "item" },
-                                    { location: { x: -87, y: 81, z: -28.5 }, rotation: 270, type: "upgrade" },
-                                ],
-                            },
-                        ],
-                        healPoolRadius: 18,
-                        islandLoadTime: 2,
-                    },
-                    island: [
-                        {
-                            id: "diamond_island",
-                            loadTime: 1,
-                            islandData: [
-                                { location: { x: -9, y: 75, z: 43 } },
-                                { location: { x: -56, y: 75, z: -9 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                { location: { x: -9, y: 75, z: -56 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                { location: { x: 43, y: 75, z: -9 }, rotation: minecraft.StructureRotation.Rotate270 },
-                            ],
-                        },
-                        {
-                            id: "center_island",
-                            loadTime: 8,
-                            islandData: [{ location: { x: -27, y: 55, z: -27 } }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMax: 106,
-                        heightLimitMin: 75,
-                    },
-                },
-            },
-
-            /** 灯塔 @type {BedwarsMapData} */
-            lighthouse: {
-                description: {
-                    id: "lighthouse",
-                    name: "灯塔",
-                    mode: BedwarsModeType.Classic,
-                    isSolo: true,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: -49, y: 66, z: -52 },
-                            { x: 55, y: 66, z: -52 },
-                            { x: 55, y: 66, z: 52 },
-                            { x: -49, y: 66, z: 52 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: -7, y: 64, z: 14 },
-                            { x: 13, y: 64, z: -14 },
-                            { x: 3, y: 86, z: -7 },
-                            { x: 3, y: 86, z: 7 },
-                        ],
-                        distributeResource: false,
-                        ironSpawnTimes: 3,
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: -23, y: 66, z: -75 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: -23, y: 65, z: -91 },
-                                spawnpointLocation: { x: -23, y: 65, z: -87 },
-                                chestLocation: { x: -19, y: 65, z: -86 },
-                                island: { location: { x: -35, y: 55, z: -95 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                flagLocation: { from: { x: -35, y: 81, z: -84 }, to: { x: -16, y: 68, z: -76 } },
-                                trader: [
-                                    { location: { x: -17, y: 65, z: -88.5 }, rotation: 90, type: "item" },
-                                    { location: { x: -28, y: 65, z: -88.5 }, rotation: 270, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: 29, y: 66, z: -75 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: 29, y: 65, z: -91 },
-                                spawnpointLocation: { x: 29, y: 65, z: -87 },
-                                chestLocation: { x: 33, y: 65, z: -86 },
-                                island: { location: { x: 17, y: 55, z: -95 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                flagLocation: { from: { x: 17, y: 81, z: -84 }, to: { x: 36, y: 68, z: -76 } },
-                                trader: [
-                                    { location: { x: 35, y: 65, z: -88.5 }, rotation: 90, type: "item" },
-                                    { location: { x: 24, y: 65, z: -88.5 }, rotation: 270, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Green,
-                                bed: { location: { x: 78, y: 66, z: -26 } },
-                                resourceLocation: { x: 94, y: 65, z: -26 },
-                                spawnpointLocation: { x: 90, y: 65, z: -26 },
-                                chestLocation: { x: 89, y: 65, z: -22 },
-                                island: { location: { x: 72, y: 55, z: -38 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                flagLocation: { from: { x: 87, y: 81, z: -38 }, to: { x: 79, y: 68, z: -19 } },
-                                trader: [
-                                    { location: { x: 91.5, y: 65, z: -20 }, rotation: 180, type: "item" },
-                                    { location: { x: 91.5, y: 65, z: -30.5 }, rotation: 0, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Yellow,
-                                bed: { location: { x: 78, y: 66, z: 26 } },
-                                resourceLocation: { x: 94, y: 65, z: 26 },
-                                spawnpointLocation: { x: 90, y: 65, z: 26 },
-                                chestLocation: { x: 89, y: 65, z: 30 },
-                                island: { location: { x: 72, y: 55, z: 14 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                flagLocation: { from: { x: 87, y: 81, z: 14 }, to: { x: 79, y: 68, z: 33 } },
-                                trader: [
-                                    { location: { x: 91.5, y: 65, z: 32 }, rotation: 180, type: "item" },
-                                    { location: { x: 91.5, y: 65, z: 21 }, rotation: 0, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Cyan,
-                                bed: { location: { x: 29, y: 66, z: 75 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: 29, y: 65, z: 91 },
-                                spawnpointLocation: { x: 29, y: 65, z: 87 },
-                                chestLocation: { x: 25, y: 65, z: 86 },
-                                island: { location: { x: 19, y: 55, z: 69 } },
-                                flagLocation: { from: { x: 41, y: 81, z: 84 }, to: { x: 22, y: 68, z: 76 } },
-                                trader: [
-                                    { location: { x: 23, y: 65, z: 88.5 }, rotation: 270, type: "item" },
-                                    { location: { x: 34, y: 65, z: 88.5 }, rotation: 90, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.White,
-                                bed: { location: { x: -23, y: 66, z: 75 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: -23, y: 65, z: 91 },
-                                spawnpointLocation: { x: -23, y: 65, z: 87 },
-                                chestLocation: { x: -27, y: 65, z: 86 },
-                                island: { location: { x: -33, y: 55, z: 69 } },
-                                trader: [
-                                    { location: { x: -29, y: 65, z: 88.5 }, rotation: 270, type: "item" },
-                                    { location: { x: -18, y: 65, z: 88.5 }, rotation: 90, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Pink,
-                                bed: { location: { x: -72, y: 66, z: 26 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: -88, y: 65, z: 26 },
-                                spawnpointLocation: { x: -84, y: 65, z: 26 },
-                                chestLocation: { x: -83, y: 65, z: 22 },
-                                island: { location: { x: -92, y: 55, z: 16 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                flagLocation: { from: { x: -81, y: 81, z: 38 }, to: { x: -73, y: 68, z: 19 } },
-                                trader: [
-                                    { location: { x: -85.5, y: 65, z: 20 }, rotation: 0, type: "item" },
-                                    { location: { x: -85.5, y: 65, z: 31 }, rotation: 180, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Gray,
-                                bed: { location: { x: -72, y: 66, z: -26 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: -88, y: 65, z: -26 },
-                                spawnpointLocation: { x: -84, y: 65, z: -26 },
-                                chestLocation: { x: -83, y: 65, z: -30 },
-                                island: { location: { x: -92, y: 55, z: -36 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                flagLocation: { from: { x: -81, y: 81, z: -14 }, to: { x: -73, y: 68, z: -33 } },
-                                trader: [
-                                    { location: { x: -85.5, y: 65, z: -32 }, rotation: 0, type: "item" },
-                                    { location: { x: -85.5, y: 65, z: -21 }, rotation: 180, type: "upgrade" },
-                                ],
-                            },
-                        ],
-                        healPoolRadius: 19,
-                        islandLoadTime: 1,
-                    },
-                    island: [
-                        {
-                            id: "diamond_island",
-                            loadTime: 1,
-                            islandData: [
-                                { location: { x: -64, y: 57, z: 44 } },
-                                { location: { x: -61, y: 57, z: -67 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                { location: { x: 47, y: 57, z: -64 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                { location: { x: 47, y: 57, z: 44 }, rotation: minecraft.StructureRotation.Rotate270 },
-                            ],
-                        },
-                        {
-                            id: "side_island",
-                            loadTime: 3,
-                            islandData: [
-                                { location: { x: -17, y: 50, z: 25 } },
-                                { location: { x: -49, y: 50, z: -20 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                { location: { x: -17, y: 50, z: -52 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                { location: { x: 28, y: 50, z: -20 }, rotation: minecraft.StructureRotation.Rotate270 },
-                            ],
-                        },
-                        {
-                            id: "center_island",
-                            loadTime: 8,
-                            islandData: [{ location: { x: -17, y: 46, z: -20 } }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMax: 100,
-                        heightLimitMin: 62,
-                    },
-                },
-            },
-
-            /** 乐园 @type {BedwarsMapData} */
-            playground: {
-                description: {
-                    id: "playground",
-                    name: "乐园",
-                    mode: BedwarsModeType.Classic,
-                    isSolo: true,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: -62, y: 61, z: 0 },
-                            { x: 0, y: 61, z: -62 },
-                            { x: 62, y: 61, z: 0 },
-                            { x: 0, y: 61, z: 62 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: 26, y: 70, z: 26 },
-                            { x: 26, y: 70, z: -26 },
-                            { x: -26, y: 70, z: 26 },
-                            { x: -26, y: 70, z: -26 },
-                        ],
-                        distributeResource: false,
-                        ironSpawnTimes: 3,
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: -38, y: 62, z: -80 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: -38, y: 62, z: -97 },
-                                spawnpointLocation: { x: -38, y: 62, z: -92 },
-                                chestLocation: { x: -41, y: 62, z: -89 },
-                                island: { location: { x: -51, y: 57, z: -101 }, mirror: minecraft.StructureMirrorAxis.X },
-                                flagLocation: { from: { x: -46, y: 58, z: -78 }, to: { x: -30, y: 72, z: -99 } },
-                                trader: [
-                                    { location: { x: -33, y: 62, z: -93.5 }, rotation: 90, type: "item" },
-                                    { location: { x: -33, y: 62, z: -90.5 }, rotation: 90, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: 38, y: 62, z: -80 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: 38, y: 62, z: -97 },
-                                spawnpointLocation: { x: 38, y: 62, z: -92 },
-                                chestLocation: { x: 41, y: 62, z: -89 },
-                                island: { location: { x: 29, y: 57, z: -101 }, mirror: minecraft.StructureMirrorAxis.XZ },
-                                flagLocation: { from: { x: 46, y: 58, z: -78 }, to: { x: 30, y: 72, z: -99 } },
-                                trader: [
-                                    { location: { x: 33, y: 62, z: -90.5 }, rotation: 270, type: "item" },
-                                    { location: { x: 33, y: 62, z: -93.5 }, rotation: 270, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Green,
-                                bed: { location: { x: 80, y: 62, z: -38 } },
-                                resourceLocation: { x: 97, y: 62, z: -38 },
-                                spawnpointLocation: { x: 92, y: 62, z: -38 },
-                                chestLocation: { x: 89, y: 62, z: -41 },
-                                island: {
-                                    location: { x: 76, y: 57, z: -51 },
-                                    rotation: minecraft.StructureRotation.Rotate90,
-                                    mirror: minecraft.StructureMirrorAxis.X,
-                                },
-                                flagLocation: { from: { x: 78, y: 58, z: -46 }, to: { x: 99, y: 72, z: -30 } },
-                                trader: [
-                                    { location: { x: 93.5, y: 62, z: -33 }, rotation: 180, type: "item" },
-                                    { location: { x: 90.5, y: 62, z: -33 }, rotation: 180, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Yellow,
-                                bed: { location: { x: 80, y: 62, z: 38 } },
-                                resourceLocation: { x: 97, y: 62, z: 38 },
-                                spawnpointLocation: { x: 92, y: 62, z: 38 },
-                                chestLocation: { x: 89, y: 62, z: 41 },
-                                island: {
-                                    location: { x: 76, y: 57, z: 29 },
-                                    rotation: minecraft.StructureRotation.Rotate90,
-                                    mirror: minecraft.StructureMirrorAxis.XZ,
-                                },
-                                flagLocation: { from: { x: 78, y: 58, z: 46 }, to: { x: 99, y: 72, z: 30 } },
-                                trader: [
-                                    { location: { x: 90.5, y: 62, z: 33 }, rotation: 0, type: "item" },
-                                    { location: { x: 93.5, y: 62, z: 33 }, rotation: 0, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Cyan,
-                                bed: { location: { x: 38, y: 62, z: 80 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: 38, y: 62, z: 97 },
-                                spawnpointLocation: { x: 38, y: 62, z: 92 },
-                                chestLocation: { x: 41, y: 62, z: 89 },
-                                island: { location: { x: 29, y: 57, z: 76 }, mirror: minecraft.StructureMirrorAxis.Z },
-                                flagLocation: { from: { x: 46, y: 58, z: 78 }, to: { x: 30, y: 72, z: 99 } },
-                                trader: [
-                                    { location: { x: 33, y: 62, z: 93.5 }, rotation: 270, type: "item" },
-                                    { location: { x: 33, y: 62, z: 90.5 }, rotation: 270, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.White,
-                                bed: { location: { x: -38, y: 62, z: 80 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: -38, y: 62, z: 97 },
-                                spawnpointLocation: { x: -38, y: 62, z: 92 },
-                                chestLocation: { x: -41, y: 62, z: 89 },
-                                island: { location: { x: -51, y: 57, z: 76 } },
-                                trader: [
-                                    { location: { x: -33, y: 62, z: 90.5 }, rotation: 90, type: "item" },
-                                    { location: { x: -33, y: 62, z: 93.5 }, rotation: 90, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Pink,
-                                bed: { location: { x: -80, y: 62, z: 38 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: -97, y: 62, z: 38 },
-                                spawnpointLocation: { x: -92, y: 62, z: 38 },
-                                chestLocation: { x: -89, y: 62, z: 41 },
-                                island: {
-                                    location: { x: -101, y: 57, z: 29 },
-                                    rotation: minecraft.StructureRotation.Rotate90,
-                                    mirror: minecraft.StructureMirrorAxis.Z,
-                                },
-                                flagLocation: { from: { x: -78, y: 58, z: 46 }, to: { x: -99, y: 72, z: 30 } },
-                                trader: [
-                                    { location: { x: -93.5, y: 62, z: 33 }, rotation: 0, type: "item" },
-                                    { location: { x: -90.5, y: 62, z: 33 }, rotation: 0, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Gray,
-                                bed: { location: { x: -80, y: 62, z: -38 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: -97, y: 62, z: -38 },
-                                spawnpointLocation: { x: -92, y: 62, z: -38 },
-                                chestLocation: { x: -89, y: 62, z: -41 },
-                                island: { location: { x: -101, y: 57, z: -51 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                flagLocation: { from: { x: -78, y: 58, z: -46 }, to: { x: -99, y: 72, z: -30 } },
-                                trader: [
-                                    { location: { x: -90.5, y: 62, z: -33 }, rotation: 180, type: "item" },
-                                    { location: { x: -93.5, y: 62, z: -33 }, rotation: 180, type: "upgrade" },
-                                ],
-                            },
-                        ],
-                        healPoolRadius: 17,
-                        islandLoadTime: 1,
-                    },
-                    island: [
-                        {
-                            id: "diamond_island",
-                            loadTime: 2,
-                            islandData: [
-                                { location: { x: -70, y: 51, z: -26 } },
-                                { location: { x: -26, y: 51, z: -70 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                { location: { x: 38, y: 51, z: -26 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                { location: { x: -26, y: 51, z: 38 }, rotation: minecraft.StructureRotation.Rotate270 },
-                            ],
-                        },
-                        {
-                            id: "center_island_1",
-                            loadTime: 10,
-                            islandData: [{ location: { x: -36, y: 62, z: -36 } }],
-                        },
-                        {
-                            id: "center_island_2",
-                            loadTime: 1,
-                            islandData: [{ location: { x: 28, y: 62, z: -36 } }],
-                        },
-                        {
-                            id: "center_island_3",
-                            loadTime: 1,
-                            islandData: [{ location: { x: -36, y: 62, z: 28 } }],
-                        },
-                        {
-                            id: "center_island_4",
-                            loadTime: 1,
-                            islandData: [{ location: { x: 28, y: 62, z: 28 } }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMax: 87,
-                        heightLimitMin: 57,
-                    },
-                    removeItemEntity: ["minecraft:white_carpet"],
-                },
-            },
-
-            /** 屋顶 @type {BedwarsMapData} */
-            rooftop: {
-                description: {
-                    id: "rooftop",
-                    name: "屋顶",
-                    mode: BedwarsModeType.Classic,
-                    isSolo: true,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: 39, y: 70, z: 39 },
-                            { x: -39, y: 70, z: 39 },
-                            { x: 39, y: 70, z: -39 },
-                            { x: -39, y: 70, z: -39 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: 11, y: 79, z: 11 },
-                            { x: -11, y: 79, z: -11 },
-                            { x: 11, y: 70, z: 13 },
-                            { x: -11, y: 70, z: -13 },
-                        ],
-                        distributeResource: false,
-                        ironSpawnTimes: 3,
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: -34, y: 66, z: -79 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: -34, y: 66, z: -96 },
-                                spawnpointLocation: { x: -34, y: 66, z: -89 },
-                                chestLocation: { x: -38, y: 66, z: -85 },
-                                island: { location: { x: -47, y: 20, z: -100 }, mirror: minecraft.StructureMirrorAxis.X },
-                                flagLocation: { from: { x: -42, y: 66, z: -83 }, to: { x: -40, y: 81, z: -87 } },
-                                trader: [
-                                    { location: { x: -28, y: 66, z: -90.5 }, rotation: 90, type: "item" },
-                                    { location: { x: -40, y: 66, z: -90.5 }, rotation: 270, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: 34, y: 66, z: -79 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: 34, y: 66, z: -96 },
-                                spawnpointLocation: { x: 34, y: 66, z: -89 },
-                                chestLocation: { x: 38, y: 66, z: -85 },
-                                island: { location: { x: 21, y: 20, z: -100 }, mirror: minecraft.StructureMirrorAxis.XZ },
-                                flagLocation: { from: { x: 42, y: 66, z: -83 }, to: { x: 40, y: 81, z: -87 } },
-                                trader: [
-                                    { location: { x: 40, y: 66, z: -90.5 }, rotation: 90, type: "item" },
-                                    { location: { x: 28, y: 66, z: -90.5 }, rotation: 270, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Green,
-                                bed: { location: { x: 79, y: 66, z: -34 } },
-                                resourceLocation: { x: 96, y: 66, z: -34 },
-                                spawnpointLocation: { x: 89, y: 66, z: -34 },
-                                chestLocation: { x: 85, y: 66, z: -38 },
-                                island: {
-                                    location: { x: 75, y: 20, z: -47 },
-                                    rotation: minecraft.StructureRotation.Rotate90,
-                                    mirror: minecraft.StructureMirrorAxis.X,
-                                },
-                                flagLocation: { from: { x: 83, y: 66, z: -42 }, to: { x: 87, y: 81, z: -40 } },
-                                trader: [
-                                    { location: { x: 90.5, y: 66, z: -28 }, rotation: 180, type: "item" },
-                                    { location: { x: 90.5, y: 66, z: -40 }, rotation: 0, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Yellow,
-                                bed: { location: { x: 79, y: 66, z: 34 } },
-                                resourceLocation: { x: 96, y: 66, z: 34 },
-                                spawnpointLocation: { x: 89, y: 66, z: 34 },
-                                chestLocation: { x: 85, y: 66, z: 38 },
-                                island: {
-                                    location: { x: 75, y: 20, z: 21 },
-                                    rotation: minecraft.StructureRotation.Rotate90,
-                                    mirror: minecraft.StructureMirrorAxis.XZ,
-                                },
-                                flagLocation: { from: { x: 83, y: 66, z: 42 }, to: { x: 87, y: 81, z: 40 } },
-                                trader: [
-                                    { location: { x: 90.5, y: 66, z: 40 }, rotation: 180, type: "item" },
-                                    { location: { x: 90.5, y: 66, z: 28 }, rotation: 0, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Cyan,
-                                bed: { location: { x: 34, y: 66, z: 79 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: 34, y: 66, z: 96 },
-                                spawnpointLocation: { x: 34, y: 66, z: 89 },
-                                chestLocation: { x: 38, y: 66, z: 85 },
-                                island: { location: { x: 21, y: 20, z: 75 }, mirror: minecraft.StructureMirrorAxis.Z },
-                                flagLocation: { from: { x: 42, y: 66, z: 83 }, to: { x: 40, y: 81, z: 87 } },
-                                trader: [
-                                    { location: { x: 28, y: 66, z: 90.5 }, rotation: 270, type: "item" },
-                                    { location: { x: 40, y: 66, z: 90.5 }, rotation: 90, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.White,
-                                bed: { location: { x: -34, y: 66, z: 79 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: -34, y: 66, z: 96 },
-                                spawnpointLocation: { x: -34, y: 66, z: 89 },
-                                chestLocation: { x: -38, y: 66, z: 85 },
-                                island: { location: { x: -47, y: 20, z: 75 } },
-                                trader: [
-                                    { location: { x: -40, y: 66, z: 90.5 }, rotation: 270, type: "item" },
-                                    { location: { x: -28, y: 66, z: 90.5 }, rotation: 90, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Pink,
-                                bed: { location: { x: -79, y: 66, z: 34 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: -96, y: 66, z: 34 },
-                                spawnpointLocation: { x: -89, y: 66, z: 34 },
-                                chestLocation: { x: -85, y: 66, z: 38 },
-                                island: {
-                                    location: { x: -100, y: 20, z: 21 },
-                                    rotation: minecraft.StructureRotation.Rotate90,
-                                    mirror: minecraft.StructureMirrorAxis.Z,
-                                },
-                                flagLocation: { from: { x: -83, y: 66, z: 42 }, to: { x: -87, y: 81, z: 40 } },
-                                trader: [
-                                    { location: { x: -90.5, y: 66, z: 28 }, rotation: 0, type: "item" },
-                                    { location: { x: -90.5, y: 66, z: 40 }, rotation: 180, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Gray,
-                                bed: { location: { x: -79, y: 66, z: -34 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: -96, y: 66, z: -34 },
-                                spawnpointLocation: { x: -89, y: 66, z: -34 },
-                                chestLocation: { x: -85, y: 66, z: -38 },
-                                island: { location: { x: -100, y: 20, z: -47 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                flagLocation: { from: { x: -83, y: 66, z: -42 }, to: { x: -87, y: 81, z: -40 } },
-                                trader: [
-                                    { location: { x: -90.5, y: 66, z: -40 }, rotation: 0, type: "item" },
-                                    { location: { x: -90.5, y: 66, z: -28 }, rotation: 180, type: "upgrade" },
-                                ],
-                            },
-                        ],
-                        healPoolRadius: 14,
-                        islandLoadTime: 4,
-                    },
-                    island: [
-                        {
-                            id: "diamond_island",
-                            loadTime: 2,
-                            islandData: [
-                                { location: { x: -49, y: 20, z: -49 } },
-                                { location: { x: 29, y: 20, z: -49 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                { location: { x: 29, y: 20, z: 29 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                { location: { x: -49, y: 20, z: 29 }, rotation: minecraft.StructureRotation.Rotate270 },
-                            ],
-                        },
-                        {
-                            id: "center_island_1",
-                            loadTime: 9,
-                            islandData: [
-                                { location: { x: -22, y: 20, z: 24 } },
-                                { location: { x: -70, y: 20, z: -18 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                { location: { x: -18, y: 20, z: -70 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                { location: { x: 24, y: 20, z: -22 }, rotation: minecraft.StructureRotation.Rotate270 },
-                            ],
-                        },
-                        {
-                            id: "center_island_2",
-                            loadTime: 11,
-                            islandData: [{ location: { x: -22, y: 20, z: -22 } }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMax: 91,
-                        heightLimitMin: 62,
-                    },
-                    removeItemEntity: ["minecraft:white_carpet", "minecraft:rail", "minecraft:detector_rail", "minecraft:flower_pot"],
-                },
-            },
-
-            /** 瀑布 @type {BedwarsMapData} */
-            waterfall: {
-                description: {
-                    id: "waterfall",
-                    name: "瀑布",
-                    mode: BedwarsModeType.Classic,
-                    isSolo: true,
-                },
-                components: {
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: 0, y: 63, z: -52 },
-                            { x: 52, y: 63, z: 0 },
-                            { x: 0, y: 63, z: 52 },
-                            { x: -52, y: 63, z: 0 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: 12, y: 77, z: 12 },
-                            { x: 12, y: 77, z: -12 },
-                            { x: -12, y: 77, z: 12 },
-                            { x: -12, y: 77, z: -12 },
-                        ],
-                        distributeResource: false,
-                        ironSpawnTimes: 3,
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: -33, y: 66, z: -64 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: -34, y: 66, z: -77 },
-                                spawnpointLocation: { x: -34, y: 66, z: -74 },
-                                chestLocation: { x: -31, y: 66, z: -71 },
-                                island: { location: { x: -45, y: 57, z: -84 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                flagLocation: { from: { x: -28, y: 86, z: -72 }, to: { x: -22, y: 79, z: -74 } },
-                                trader: [
-                                    { location: { x: -29, y: 66, z: -73.5 }, rotation: 90, type: "item" },
-                                    { location: { x: -39, y: 66, z: -73.5 }, rotation: 270, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: 33, y: 66, z: -64 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: 32, y: 66, z: -77 },
-                                spawnpointLocation: { x: 32, y: 66, z: -74 },
-                                chestLocation: { x: 35, y: 66, z: -71 },
-                                island: { location: { x: 21, y: 57, z: -84 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                flagLocation: { from: { x: 38, y: 86, z: -72 }, to: { x: 44, y: 79, z: -74 } },
-                                trader: [
-                                    { location: { x: 37, y: 66, z: -73.5 }, rotation: 90, type: "item" },
-                                    { location: { x: 27, y: 66, z: -73.5 }, rotation: 270, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Green,
-                                bed: { location: { x: 64, y: 66, z: -33 } },
-                                resourceLocation: { x: 77, y: 66, z: -34 },
-                                spawnpointLocation: { x: 74, y: 66, z: -34 },
-                                chestLocation: { x: 71, y: 66, z: -31 },
-                                island: { location: { x: 60, y: 57, z: -45 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                flagLocation: { from: { x: 72, y: 86, z: -28 }, to: { x: 74, y: 79, z: -22 } },
-                                trader: [
-                                    { location: { x: 73.5, y: 66, z: -29 }, rotation: 180, type: "item" },
-                                    { location: { x: 73.5, y: 66, z: -39 }, rotation: 0, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Yellow,
-                                bed: { location: { x: 64, y: 66, z: 33 } },
-                                resourceLocation: { x: 77, y: 66, z: 32 },
-                                spawnpointLocation: { x: 74, y: 66, z: 32 },
-                                chestLocation: { x: 71, y: 66, z: 35 },
-                                island: { location: { x: 60, y: 57, z: 21 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                flagLocation: { from: { x: 72, y: 86, z: 38 }, to: { x: 74, y: 79, z: 44 } },
-                                trader: [
-                                    { location: { x: 73.5, y: 66, z: 37 }, rotation: 180, type: "item" },
-                                    { location: { x: 73.5, y: 66, z: 27 }, rotation: 0, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Cyan,
-                                bed: { location: { x: 33, y: 66, z: 64 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: 34, y: 66, z: 77 },
-                                spawnpointLocation: { x: 34, y: 66, z: 74 },
-                                chestLocation: { x: 31, y: 66, z: 71 },
-                                island: { location: { x: 22, y: 57, z: 60 } },
-                                flagLocation: { from: { x: 28, y: 86, z: 72 }, to: { x: 22, y: 79, z: 74 } },
-                                trader: [
-                                    { location: { x: 29, y: 66, z: 73.5 }, rotation: 270, type: "item" },
-                                    { location: { x: 39, y: 66, z: 73.5 }, rotation: 90, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.White,
-                                bed: { location: { x: -33, y: 66, z: 64 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: -32, y: 66, z: 77 },
-                                spawnpointLocation: { x: -32, y: 66, z: 74 },
-                                chestLocation: { x: -35, y: 66, z: 71 },
-                                island: { location: { x: -44, y: 57, z: 60 } },
-                                trader: [
-                                    { location: { x: -37, y: 66, z: 73.5 }, rotation: 270, type: "item" },
-                                    { location: { x: -27, y: 66, z: 73.5 }, rotation: 90, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Pink,
-                                bed: { location: { x: -64, y: 66, z: 33 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: -77, y: 66, z: 34 },
-                                spawnpointLocation: { x: -74, y: 66, z: 34 },
-                                chestLocation: { x: -71, y: 66, z: 31 },
-                                island: { location: { x: -84, y: 57, z: 22 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                flagLocation: { from: { x: -72, y: 86, z: 28 }, to: { x: -74, y: 79, z: 22 } },
-                                trader: [
-                                    { location: { x: -73.5, y: 66, z: 29 }, rotation: 0, type: "item" },
-                                    { location: { x: -73.5, y: 66, z: 39 }, rotation: 180, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Gray,
-                                bed: { location: { x: -64, y: 66, z: -33 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                resourceLocation: { x: -77, y: 66, z: -32 },
-                                spawnpointLocation: { x: -74, y: 66, z: -32 },
-                                chestLocation: { x: -71, y: 66, z: -35 },
-                                island: { location: { x: -84, y: 57, z: -44 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                flagLocation: { from: { x: -72, y: 86, z: -38 }, to: { x: -74, y: 79, z: -44 } },
-                                trader: [
-                                    { location: { x: -73.5, y: 66, z: -37 }, rotation: 0, type: "item" },
-                                    { location: { x: -73.5, y: 66, z: -27 }, rotation: 180, type: "upgrade" },
-                                ],
-                            },
-                        ],
-                        healPoolRadius: 12,
-                        islandLoadTime: 2,
-                    },
-                    island: [
-                        {
-                            id: "center_island_1",
-                            loadTime: 15,
-                            islandData: [{ location: { x: -58, y: 45, z: -58 } }],
-                        },
-                        {
-                            id: "center_island_2",
-                            loadTime: 16,
-                            islandData: [{ location: { x: -58, y: 45, z: 0 } }],
-                        },
-                        {
-                            id: "center_island_3",
-                            loadTime: 15,
-                            islandData: [{ location: { x: 1, y: 45, z: 0 } }],
-                        },
-                        {
-                            id: "center_island_4",
-                            loadTime: 15,
-                            islandData: [{ location: { x: 1, y: 45, z: -58 } }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMax: 102,
-                        heightLimitMin: 57,
-                    },
-                },
-            },
-        },
-    },
-
-    /** 夺点模式地图数据 */
-    capture: {
-        twoTeams: {
-            /** 地图：野餐 @type {BedwarsMapData} */
-            picnic: {
-                description: {
-                    id: "picnic_capture",
-                    name: "野餐",
-                    mode: BedwarsModeType.Capture,
-                },
-                components: {
-                    capture: {
-                        validBeds: [
-                            { location: { x: 0, y: 64, z: -63 }, teamId: TeamType.Red },
-                            { location: { x: 0, y: 64, z: 61 }, teamId: TeamType.Blue },
-                            { location: { x: 48, y: 64, z: 10 } },
-                            { location: { x: 0, y: 64, z: -1 } },
-                            { location: { x: -48, y: 64, z: -11 } },
-                        ],
-                        score: 1500,
-                    },
-                    resource: {
-                        diamondSpawnerLocation: [
-                            { x: -36, y: 65, z: -38 },
-                            { x: 36, y: 65, z: -33 },
-                            { x: 36, y: 65, z: 37 },
-                            { x: -36, y: 65, z: 32 },
-                        ],
-                        emeraldSpawnerLocation: [
-                            { x: -7, y: 69, z: -11 },
-                            { x: 8, y: 69, z: 12 },
-                        ],
-                        distributeResource: false,
-                    },
-                    team: {
-                        teamData: [
-                            {
-                                id: TeamType.Red,
-                                bed: { location: { x: 0, y: 64, z: -63 }, rotation: minecraft.StructureRotation.Rotate270 },
-                                resourceLocation: { x: 0, y: 63, z: -78 },
-                                spawnpointLocation: { x: 0, y: 63, z: -74 },
-                                chestLocation: { x: 3, y: 63, z: -73 },
-                                island: { location: { x: -12, y: 54, z: -82 } },
-                                flagLocation: { from: { x: -5, y: 63, z: -59 }, to: { x: 13, y: 80, z: -72 } },
-                                trader: [
-                                    { location: { x: 6, y: 63, z: -75.5 }, rotation: 90, type: "item" },
-                                    { location: { x: -6, y: 63, z: -75.5 }, rotation: 270, type: "upgrade" },
-                                ],
-                            },
-                            {
-                                id: TeamType.Blue,
-                                bed: { location: { x: 0, y: 64, z: 61 }, rotation: minecraft.StructureRotation.Rotate90 },
-                                resourceLocation: { x: 0, y: 63, z: 77 },
-                                spawnpointLocation: { x: 0, y: 63, z: 73 },
-                                chestLocation: { x: -3, y: 63, z: 72 },
-                                island: { location: { x: -16, y: 54, z: 33 }, rotation: minecraft.StructureRotation.Rotate180 },
-                                flagLocation: { from: { x: 5, y: 63, z: 58 }, to: { x: -13, y: 80, z: 71 } },
-                                trader: [
-                                    { location: { x: -6, y: 63, z: 74.5 }, rotation: 270, type: "item" },
-                                    { location: { x: 6, y: 63, z: 74.5 }, rotation: 90, type: "upgrade" },
-                                ],
-                            },
-                        ],
-                        healPoolRadius: 19,
-                        islandLoadTime: 4,
-                    },
-                    island: [
-                        {
-                            id: "side_island",
-                            loadTime: 1,
-                            islandData: [
-                                { location: { x: 38, y: 57, z: -5 } },
-                                { location: { x: -63, y: 57, z: -23 }, rotation: minecraft.StructureRotation.Rotate180 },
-                            ],
-                        },
-                        {
-                            id: "diamond_island",
-                            loadTime: 1,
-                            islandData: [
-                                { location: { x: 29, y: 58, z: -44 } },
-                                { location: { x: 29, y: 58, z: 31 }, mirror: minecraft.StructureMirrorAxis.X },
-                                { location: { x: -48, y: 58, z: -49 }, mirror: minecraft.StructureMirrorAxis.Z },
-                                { location: { x: -48, y: 58, z: 26 }, mirror: minecraft.StructureMirrorAxis.XZ },
-                            ],
-                        },
-                        {
-                            id: "center_island",
-                            loadTime: 10,
-                            islandData: [{ location: { x: -21, y: 48, z: -22 } }],
-                        },
-                    ],
-                    size: {
-                        heightLimitMax: 89,
-                        heightLimitMin: 59,
-                    },
-                },
-            },
-        },
-    },
-};
-
 // ===== 商人数据 =====
 
 /** 定义分类物品信息 */
@@ -3607,7 +95,7 @@ export interface BedwarsCategoryItem {
     /** 物品分类物品的图标物品 */
     icon: string;
     /** 物品分类的 ID */
-    category: BedwarsItemShopitemCategory;
+    category: ItemShopCategory;
 }
 
 /** 物品类商人标签物品信息 */
@@ -3615,47 +103,47 @@ export const categoryItemData: Record<string, BedwarsCategoryItem> = {
     /** 快速购买 @type {BedwarsCategoryItem} */
     quickBuy: {
         icon: "bedwars:category_quick_buy",
-        category: BedwarsItemShopitemCategory.QuickBuy,
+        category: ItemShopCategory.QuickBuy,
     },
     /** 方块 @type {BedwarsCategoryItem} */
     blocks: {
         icon: "bedwars:category_blocks",
-        category: BedwarsItemShopitemCategory.Blocks,
+        category: ItemShopCategory.Blocks,
     },
     /** 近战 @type {BedwarsCategoryItem} */
     melee: {
         icon: "bedwars:category_melee",
-        category: BedwarsItemShopitemCategory.Melee,
+        category: ItemShopCategory.Melee,
     },
     /** 盔甲 @type {BedwarsCategoryItem} */
     armor: {
         icon: "bedwars:category_armor",
-        category: BedwarsItemShopitemCategory.Armor,
+        category: ItemShopCategory.Armor,
     },
     /** 工具 @type {BedwarsCategoryItem} */
     tools: {
         icon: "bedwars:category_tools",
-        category: BedwarsItemShopitemCategory.Tools,
+        category: ItemShopCategory.Tools,
     },
     /** 远程 @type {BedwarsCategoryItem} */
     ranged: {
         icon: "bedwars:category_ranged",
-        category: BedwarsItemShopitemCategory.Ranged,
+        category: ItemShopCategory.Ranged,
     },
     /** 药水 @type {BedwarsCategoryItem} */
     potions: {
         icon: "bedwars:category_potions",
-        category: BedwarsItemShopitemCategory.Potions,
+        category: ItemShopCategory.Potions,
     },
     /** 实用道具 @type {BedwarsCategoryItem} */
     utility: {
         icon: "bedwars:category_utility",
-        category: BedwarsItemShopitemCategory.Utility,
+        category: ItemShopCategory.Utility,
     },
     /** 轮换物品 @type {BedwarsCategoryItem} */
     rotatingItems: {
         icon: "bedwars:category_rotating_items",
-        category: BedwarsItemShopitemCategory.RotatingItems,
+        category: ItemShopCategory.RotatingItems,
     },
 };
 
@@ -3688,7 +176,7 @@ export interface BedwarsItemShopitemDescription {
     /** 商店物品形式 */
     format: "item" | "itemGroup";
     /** 商店物品类别 */
-    category: BedwarsItemShopitemCategory;
+    category: ItemShopCategory;
     /** 物品简介，按照 lore 的形式显示到商店物品上，一个字符串代表一行 */
     description?: string[];
     /** 是否为快速购买物品，若是则在商店首页显示 */
@@ -3782,7 +270,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     wool: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Blocks,
+            category: ItemShopCategory.Blocks,
             description: ["可用于搭桥穿越岛屿。搭出的桥的颜色会对应你的队伍颜色。"],
             isQuickBuy: true,
         },
@@ -3797,7 +285,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     stainedHardenedClay: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Blocks,
+            category: ItemShopCategory.Blocks,
             description: ["用于保卫床的基础方块。"],
         },
         component: {
@@ -3811,7 +299,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     blastProofGlass: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Blocks,
+            category: ItemShopCategory.Blocks,
             description: ["免疫爆炸。"],
         },
         component: {
@@ -3825,7 +313,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     endStone: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Blocks,
+            category: ItemShopCategory.Blocks,
             description: ["用于保卫床的坚固方块。"],
             isQuickBuy: true,
         },
@@ -3839,7 +327,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     ladder: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Blocks,
+            category: ItemShopCategory.Blocks,
             description: ["可用于救助在树上卡住的猫。"],
         },
         component: {
@@ -3853,7 +341,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     planks: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Blocks,
+            category: ItemShopCategory.Blocks,
             description: ["用于保卫床的优质方块。能有效", "抵御镐子的破坏。"],
             isQuickBuy: true,
         },
@@ -3867,7 +355,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     obsidian: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Blocks,
+            category: ItemShopCategory.Blocks,
             description: ["百分百保护你的床。"],
             modeEnabled: { rush: false },
         },
@@ -3884,7 +372,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     stoneSword: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Melee,
+            category: ItemShopCategory.Melee,
         },
         component: {
             id: "stone_sword",
@@ -3898,7 +386,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     ironSword: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Melee,
+            category: ItemShopCategory.Melee,
             isQuickBuy: true,
         },
         component: {
@@ -3913,7 +401,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     diamondSword: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Melee,
+            category: ItemShopCategory.Melee,
         },
         component: {
             id: "diamond_sword",
@@ -3927,7 +415,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     knockbackStick: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Melee,
+            category: ItemShopCategory.Melee,
         },
         component: {
             id: "knockback_stick",
@@ -3943,7 +431,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     chainArmor: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Armor,
+            category: ItemShopCategory.Armor,
             description: ["每次重生时，会获得锁链护腿和锁链靴子。"],
             isArmor: true,
         },
@@ -3959,7 +447,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     ironArmor: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Armor,
+            category: ItemShopCategory.Armor,
             description: ["每次重生时，会获得铁护腿和铁靴子。"],
             isQuickBuy: true,
             isArmor: true,
@@ -3976,7 +464,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     diamondArmor: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Armor,
+            category: ItemShopCategory.Armor,
             description: ["每次重生时，会获得钻石护腿和钻石靴子。"],
             isArmor: true,
         },
@@ -3995,7 +483,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     shears: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Tools,
+            category: ItemShopCategory.Tools,
             description: ["适用于破坏羊毛，每次重生时会获得剪刀。"],
             isShears: true,
         },
@@ -4009,7 +497,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     pickaxe: {
         description: {
             format: "itemGroup",
-            category: BedwarsItemShopitemCategory.Tools,
+            category: ItemShopCategory.Tools,
             isQuickBuy: true,
             isPickaxe: true,
         },
@@ -4047,7 +535,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     axe: {
         description: {
             format: "itemGroup",
-            category: BedwarsItemShopitemCategory.Tools,
+            category: ItemShopCategory.Tools,
             isQuickBuy: true,
             isAxe: true,
         },
@@ -4092,7 +580,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     arrow: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Ranged,
+            category: ItemShopCategory.Ranged,
             isQuickBuy: true,
         },
         component: {
@@ -4106,7 +594,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     bow: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Ranged,
+            category: ItemShopCategory.Ranged,
             isQuickBuy: true,
         },
         component: {
@@ -4120,7 +608,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     bowPower: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Ranged,
+            category: ItemShopCategory.Ranged,
         },
         component: {
             id: "bow_power",
@@ -4134,7 +622,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     bowPowerPunch: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Ranged,
+            category: ItemShopCategory.Ranged,
         },
         component: {
             id: "bow_power_punch",
@@ -4156,7 +644,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     speedPotion: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Potions,
+            category: ItemShopCategory.Potions,
             description: ["§9速度 II（0:30）。"],
         },
         component: {
@@ -4170,7 +658,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     jumpBoostPotion: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Potions,
+            category: ItemShopCategory.Potions,
             description: ["§9跳跃提升 V（0:45）。"],
         },
         component: {
@@ -4184,7 +672,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     invisibilityPotion: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Potions,
+            category: ItemShopCategory.Potions,
             description: ["§9完全隐身（0:30）。"],
             isQuickBuy: true,
             modeEnabled: { experience: false },
@@ -4203,7 +691,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     goldenApple: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Utility,
+            category: ItemShopCategory.Utility,
             description: ["全面治愈。"],
             isQuickBuy: true,
         },
@@ -4218,7 +706,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     bedBug: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Utility,
+            category: ItemShopCategory.Utility,
             description: ["在雪球着陆的地方生成蠹虫，", "用于分散敌人注意力，持续15秒。"],
         },
         component: {
@@ -4231,7 +719,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     dreamDefender: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Utility,
+            category: ItemShopCategory.Utility,
             description: ["铁傀儡帮你守卫基地，", "持续4分钟。"],
         },
         component: {
@@ -4244,7 +732,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     fireball: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Utility,
+            category: ItemShopCategory.Utility,
             description: ["右键发射！击飞在桥上行走的敌人！"],
             isQuickBuy: true,
         },
@@ -4258,7 +746,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     tnt: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Utility,
+            category: ItemShopCategory.Utility,
             description: ["瞬间点燃，适用于摧毁沿途防御工事！"],
             isQuickBuy: true,
         },
@@ -4272,7 +760,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     enderPearl: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Utility,
+            category: ItemShopCategory.Utility,
             description: ["入侵敌人基地的最快方法。"],
         },
         component: {
@@ -4286,7 +774,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     waterBucket: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Utility,
+            category: ItemShopCategory.Utility,
             description: ["能很好地降低来犯敌人的速度。", "也可以抵御来自TNT的伤害。"],
         },
         component: {
@@ -4300,7 +788,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     bridgeEgg: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Utility,
+            category: ItemShopCategory.Utility,
             description: ["扔出蛋后，会在其飞行轨迹上生成一座桥。"],
         },
         component: {
@@ -4313,7 +801,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     magicMilk: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Utility,
+            category: ItemShopCategory.Utility,
             description: ["使用后，30秒内避免触发陷阱。"],
             isQuickBuy: true,
         },
@@ -4327,7 +815,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     sponge: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.Utility,
+            category: ItemShopCategory.Utility,
             description: ["用于吸收水分。"],
         },
         component: {
@@ -4341,7 +829,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     // conpactPopUpTower: {
     //     description: {
     //         format: "item",
-    //         category: BedwarsItemShopitemCategory.Utility,
+    //         category: ItemShopCategory.Utility,
     //         description: ["建造一座速建塔！"],
     //     },
     //     component: {
@@ -4357,7 +845,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     bed: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.RotatingItems,
+            category: ItemShopCategory.RotatingItems,
             description: ["在基岩上放置床以夺取点位，", "使敌方更快地减少分数！"],
             modeEnabled: { classic: false, experience: false, rush: false },
         },
@@ -4372,7 +860,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     ironIngot: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.RotatingItems,
+            category: ItemShopCategory.RotatingItems,
             description: ["向队友扔出此物品以分享你的经验。"],
             modeEnabled: { classic: false, capture: false, rush: false },
         },
@@ -4387,7 +875,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     goldIngot: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.RotatingItems,
+            category: ItemShopCategory.RotatingItems,
             description: ["向队友扔出此物品以分享你的经验。"],
             modeEnabled: { classic: false, capture: false, rush: false },
         },
@@ -4402,7 +890,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     emeraldIngot: {
         description: {
             format: "item",
-            category: BedwarsItemShopitemCategory.RotatingItems,
+            category: ItemShopCategory.RotatingItems,
             description: ["向队友扔出此物品以分享你的经验。"],
             modeEnabled: { classic: false, capture: false, rush: false },
         },

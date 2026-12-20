@@ -24,12 +24,9 @@
         "declarationMap": false,
 
         // Stricter Typechecking Options
-        // 迁移期关闭：14k 行代码里大量 array[i] 访问，开启后会产生数百条噪音，
-        // 掩盖真正需要关注的类型问题。转写完成、测试通过后再单独一轮开启收紧。
-        "noUncheckedIndexedAccess": false,
-        "exactOptionalPropertyTypes": false,
-        // 类字段声明后由构造函数赋值（原 JS 写法），因此不强制初始化检查
-        "strictPropertyInitialization": false,
+        "noUncheckedIndexedAccess": true,
+        "exactOptionalPropertyTypes": true,
+        "strictPropertyInitialization": true,
 
         // Style Options
         // "noImplicitReturns": true,

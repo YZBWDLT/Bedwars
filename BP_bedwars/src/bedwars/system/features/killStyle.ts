@@ -2,11 +2,14 @@
 // 定义击杀样式，并储存一个玩家的击杀样式管理器。
 
 import { world, type Player, type RawMessage } from "@minecraft/server";
-import * as lib from "../lib";
-import type { BedwarsPlayer, BedwarsTeam } from "../main";
-import { killStyles } from "../registry/killStyle";
-import { informPlayer, DeathType } from "./bedwarsLib";
-import { TeamType } from "./team";
+import * as lib from "../../lib";
+import type { BedwarsPlayer, BedwarsTeam } from "../../main";
+import { killStyles } from "../../registry/killStyle";
+import { informPlayer, DeathType } from "../common";
+import { TeamType } from "../common";
+import type { BedwarsGame } from "../game";
+
+// #region 类型定义
 
 /** 代表击杀样式的数据。 */
 export interface KillStyleData {
@@ -20,8 +23,12 @@ export interface KillStyleData {
 /** 默认的击杀样式，为注册表中的第一项。 */
 export const defaultKillStyle: KillStyleData = killStyles[0];
 
+// #endregion
+
+// #region 击杀样式
+
 /** 代表一种击杀样式。 */
-class KillStyle {
+export class KillStyle {
     constructor(data: KillStyleData) {
         this.id = data.id;
         this.name = data.name;
@@ -33,7 +40,7 @@ class KillStyle {
     /** 击杀样式的语言文件键名。 */
     readonly name: string;
 
-    // ===== 击杀玩家的消息 =====
+    // #region - 击杀玩家的消息
 
     /** 获取击杀玩家的消息。 */
     getKillPlayerMessage(killerName: string, victimName: string, deathType: DeathType, hasBed = true): RawMessage | RawMessage[] {
@@ -48,7 +55,9 @@ class KillStyle {
         world.sendMessage(this.getKillPlayerMessage(killer.player.nameTag, victim.player.nameTag, deathType, victim.team?.bedIsExist));
     }
 
-    // ===== 破坏床的消息 =====
+    // #endregion
+
+    // #region - 破坏床的消息
 
     /** 获取破坏床的消息。
      * @param isSelfBed 是否为该队伍自己的床，如果是的话则返回「你的床 XXX」而非「X 队的床 XXX」。
@@ -95,11 +104,80 @@ class KillStyle {
             });
         });
     }
+
+    // #endregion
 }
 
+// #endregion
+
+// #region 击杀样式管理器
+
 /** 代表一个起床战争的击杀样式管理器。 */
-class KillStyleManager {
-    constructor() {}
+export class KillStyleManager {
+    constructor(game: BedwarsGame) {
+        this.game = game;
+
+        // 读取保存的击杀样式设置
+        this.isEnabled = (world.getDynamicProperty("bedwars:killStyleEnabled") as boolean | undefined) ?? true;
+        this.randomKillStyle = (world.getDynamicProperty("bedwars:killStyleRandom") as boolean | undefined) ?? false;
+    }
+
+    /** 此管理器使用的起床战争游戏。 */
+    readonly game: BedwarsGame;
+
+    // #region - 设置
+
+    /** 是否启用击杀样式。
+     * - 如果启用，玩家可以在开始游戏前获得一个物品以调整自己的击杀样式。
+     * - 如果禁用，所有玩家都将使用默认击杀样式。
+     */
+    isEnabled: boolean = true;
+
+    /** 是否在每局随机玩家的击杀样式。启用后，玩家不再能在开始游戏前设置自己的击杀样式。 */
+    randomKillStyle: boolean = false;
+
+    /** 对玩家展示管理员设置 UI，可调控击杀样式设置。 */
+    async showAdminSettings(player: Player, back: () => void) {
+        const form = new lib.CustomForm(player, "击杀样式设置", "modal");
+        form.header("击杀样式设置")
+            .label("控制玩家在击杀玩家和破坏床后的设置。")
+            .divider()
+            .toggle("启用击杀样式", value => (this.isEnabled = value), {
+                default: this.isEnabled,
+                tooltip: `启用后，在击杀玩家、破坏床后能够使用不同的击杀样式。玩家能够在开始游戏前获得一个物品以调整自己的击杀样式。当前值：§a${this.isEnabled}`,
+            })
+            .toggle("随机击杀样式", value => (this.randomKillStyle = value), {
+                default: this.randomKillStyle,
+                tooltip: `启用后，每局将为所有玩家随机分配击杀样式，玩家不再能在开始游戏前设置自己的击杀样式。当前值：§a${this.randomKillStyle}`,
+            })
+            .toggle(
+                "恢复默认设置",
+                value => {
+                    if (value) {
+                        this.isEnabled = true;
+                        this.randomKillStyle = false;
+                    }
+                },
+                { tooltip: "将上述选项设置为我们预设的默认设置。", default: false },
+            );
+
+        const reason = await form.show();
+
+        if (reason === lib.ScreenClosedReason.ServerClosed) {
+            // 保存设置到世界动态属性
+            world.setDynamicProperty("bedwars:killStyleEnabled", this.isEnabled);
+            world.setDynamicProperty("bedwars:killStyleRandom", this.randomKillStyle);
+            // 关闭击杀样式或启用随机样式后，收回玩家手中的样式物品
+            if (!this.isEnabled || this.randomKillStyle) {
+                lib.ItemUtils.removeItem(player, "bedwars:kill_style");
+            }
+        }
+        if (reason !== lib.ScreenClosedReason.UserBusy) back();
+    }
+
+    // #endregion
+
+    // #region - 数据管理
 
     /** 击杀样式数据，键名代表玩家 ID，值为玩家使用的击杀样式。 */
     private readonly currentData: Map<string, KillStyle> = new Map();
@@ -129,6 +207,10 @@ class KillStyleManager {
         const savedId = player.getDynamicProperty("bedwars:killStyle") as string | undefined;
         return this.set(player, savedId);
     }
+
+    // #endregion
+
+    // #region - 玩家 UI
 
     /** 对玩家展示设置 UI。 */
     show(player: Player): void {
@@ -187,7 +269,8 @@ class KillStyleManager {
 
         mainForm.show();
     }
+
+    // #endregion
 }
 
-/** 代表一个起床战争的击杀样式玩家设置，只对特定玩家生效。 */
-export const killStyleManager = new KillStyleManager();
+// #endregion

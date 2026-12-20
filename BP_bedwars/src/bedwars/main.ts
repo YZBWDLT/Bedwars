@@ -6,12 +6,17 @@
 import * as minecraft from "@minecraft/server";
 import * as lib from "./lib";
 import * as data from "./data";
-import { BedwarsSettings, LoseLevelTier, SpeedMode, TeamAssignMode, settings } from "./system/settings";
-import { defaultKillStyle, killStyleManager } from "./system/killStyle";
-import { OptOutSpectateState, optOutSpectate } from "./system/optOutSpectate";
+import { LoseLevelTier, SpeedMode, TeamAssignMode } from "./system/settings";
+import { defaultKillStyle } from "./system/features/killStyle";
+import { OptOutSpectateState } from "./system/features/optOutSpectate";
+import { bedwarsGame } from "./system/game";
 import { killStyles } from "./registry/killStyle";
-import { DeathType, warnPlayer, informPlayer } from "./system/bedwarsLib";
-import { TeamType } from "./system/team";
+import { DeathType, warnPlayer, informPlayer, ItemShopCategory } from "./system/common";
+import { TeamType } from "./system/common";
+import type { MapData, MapIslandComponent } from "./system/map";
+import { twoTeamMaps, fourTeamMaps, eightTeamMaps, twoTeamCaptureMaps } from "./registry/map";
+import { BedwarsBaseComponent } from "./system/components/base";
+import type { TeamData, TraderData } from "./system/team";
 
 /**
  * 为原版 Entity 增加脚本运行时附加的属性。
@@ -34,22 +39,6 @@ declare module "@minecraft/server" {
 
 /** 地图的队伍规模 */
 export type MapTeamScale = "twoTeams" | "fourTeams" | "eightTeams";
-
-/** 选队界面中 NPC 物品的数据 */
-export interface TeamData {
-    /** 物品 icon */
-    icon: string;
-    /** 当前选择了该队伍的玩家 */
-    players: minecraft.Player[];
-    /** 选择了该队伍的人数 */
-    playerAmount: number;
-    /** 物品所对应的队伍 */
-    team: BedwarsTeam;
-    /** 该队伍的最大人数 */
-    maxPlayerAmount: number;
-    /** 该队伍是否已满 */
-    isFull: boolean;
-}
 
 /** 资源点信息 */
 export interface SpawnerInfo {
@@ -175,8 +164,9 @@ async function showMapGenerateUI(system: BedwarsSystem, player: minecraft.Player
     /** 打开指定模式的地图选择页
      * @param maps 该模式下可用的地图
      * @param modeName 模式名称，例如“2 队经典”
+     * @param mode 该地图的模式
      */
-    const openMapPicker = async (maps: data.BedwarsMapData[], modeName: string) => {
+    const openMapPicker = async (maps: MapData[], modeName: string, mode: data.BedwarsModeType) => {
         let selected = 0;
 
         const picker = new lib.CustomForm(player, `生成 ${modeName}地图`, "modal");
@@ -199,7 +189,7 @@ async function showMapGenerateUI(system: BedwarsSystem, player: minecraft.Player
             if (system.gameStage == 1) {
                 warnPlayer(player, { translate: "message.settings.warning.regenerateMapWhenLoading" });
             } else {
-                const map = system.resetMap(maps[selected]);
+                const map = system.resetMap(maps[selected], mode);
                 lib.PlayerUtils.broadcast({ message: `即将生成地图 ${map.description.name}（${modeName}）` });
             }
         }
@@ -226,40 +216,38 @@ async function showMapGenerateUI(system: BedwarsSystem, player: minecraft.Player
     /** 为某个模式添加生成按钮
      * @param maps 该模式下可用的地图
      * @param modeName 模式名称，例如“2 队经典”
+     * @param mode 该地图的模式
      */
-    const addModeButton = (maps: data.BedwarsMapData[], modeName: string) => {
+    const addModeButton = (maps: MapData[], modeName: string, mode: data.BedwarsModeType) => {
         // 该模式未启用或没有可用地图时，不显示按钮
         if (maps.length === 0) return;
         form.button(`生成 ${modeName}地图`, () => {
             form.close();
-            openMapPicker(maps, modeName);
+            openMapPicker(maps, modeName, mode);
         }).label(`§7在所有 ${modeName}模式的地图中选择一张生成。`);
     };
 
     /** 各模式对应的生成按钮，地图列表为空时由 addModeButton 自动跳过 */
     const modeButtons = [
-        { maps: BedwarsClassicMap.getMapData(system, "twoTeams"), label: "2 队经典" },
-        { maps: BedwarsClassicMap.getMapData(system, "fourTeams"), label: "4 队经典" },
-        { maps: BedwarsClassicMap.getMapData(system, "eightTeams"), label: "8 队经典" },
-        { maps: BedwarsExperienceMap.getMapData(system, "twoTeams"), label: "2 队经验" },
-        { maps: BedwarsExperienceMap.getMapData(system, "fourTeams"), label: "4 队经验" },
-        { maps: BedwarsExperienceMap.getMapData(system, "eightTeams"), label: "8 队经验" },
-        { maps: BedwarsRushMap.getMapData(system, "twoTeams"), label: "2 队疾速" },
-        { maps: BedwarsRushMap.getMapData(system, "fourTeams"), label: "4 队疾速" },
-        { maps: BedwarsRushMap.getMapData(system, "eightTeams"), label: "8 队疾速" },
-        { maps: BedwarsCaptureMap.getMapData(system, "twoTeams"), label: "2 队夺点" },
+        { maps: BedwarsClassicMap.getMapData(system, "twoTeams"), label: "2 队经典", mode: data.BedwarsModeType.Classic },
+        { maps: BedwarsClassicMap.getMapData(system, "fourTeams"), label: "4 队经典", mode: data.BedwarsModeType.Classic },
+        { maps: BedwarsClassicMap.getMapData(system, "eightTeams"), label: "8 队经典", mode: data.BedwarsModeType.Classic },
+        { maps: BedwarsExperienceMap.getMapData(system, "twoTeams"), label: "2 队经验", mode: data.BedwarsModeType.Experience },
+        { maps: BedwarsExperienceMap.getMapData(system, "fourTeams"), label: "4 队经验", mode: data.BedwarsModeType.Experience },
+        { maps: BedwarsExperienceMap.getMapData(system, "eightTeams"), label: "8 队经验", mode: data.BedwarsModeType.Experience },
+        { maps: BedwarsRushMap.getMapData(system, "twoTeams"), label: "2 队疾速", mode: data.BedwarsModeType.Rush },
+        { maps: BedwarsRushMap.getMapData(system, "fourTeams"), label: "4 队疾速", mode: data.BedwarsModeType.Rush },
+        { maps: BedwarsRushMap.getMapData(system, "eightTeams"), label: "8 队疾速", mode: data.BedwarsModeType.Rush },
+        { maps: BedwarsCaptureMap.getMapData(system, "twoTeams"), label: "2 队夺点", mode: data.BedwarsModeType.Capture },
     ];
-    modeButtons.forEach(({ maps, label }) => addModeButton(maps, label));
+    modeButtons.forEach(({ maps, label, mode }) => addModeButton(maps, label, mode));
 
     const reason = await form.show();
     if (reason !== lib.ScreenClosedReason.UserBusy) back();
 }
 
 export class BedwarsSystem {
-    /** 向玩家展示「生成地图」界面
-     * @param player 要显示界面的玩家
-     * @param back 返回上一页的回调
-     */
+    /** 向玩家展示「生成地图」界面 */
     showMapGenerateUI(player: minecraft.Player, back: () => void) {
         return showMapGenerateUI(this, player, back);
     }
@@ -282,53 +270,78 @@ export class BedwarsSystem {
     nextGameCountdown = 200;
 
     constructor() {
-        BedwarsSettings.load();
         this.resetMap();
     }
 
     // ===== 系统内方法 =====
 
     /** 重置地图，重新选择一张地图并创建模式
-     * @param {data.BedwarsMapData} [mapData] 指定要生成的地图，若不指定则随机生成
+     * @param {MapData} [mapData] 指定要生成的地图，若不指定则随机生成
+     * @param {data.BedwarsModeType} [mode] 指定地图运行的模式的类型，若不指定则随机决定
      */
-    resetMap(mapData?: data.BedwarsMapData) {
+    resetMap(mapData?: MapData, mode?: data.BedwarsModeType) {
         // 移除当前所有的事件和时间线
         lib.gameSystem.unsubscribeAllEvents();
         lib.gameSystem.unsubscribeAllTimelines();
 
-        /** 地图信息 */
-        let maps: data.BedwarsMapData[] = [];
+        /** 各模式与其可用的地图 */
+        const modeMaps: { mode: data.BedwarsModeType; maps: MapData[] }[] = [
+            {
+                mode: data.BedwarsModeType.Classic,
+                maps: [
+                    ...BedwarsClassicMap.getMapData(this, "twoTeams"),
+                    ...BedwarsClassicMap.getMapData(this, "fourTeams"),
+                    ...BedwarsClassicMap.getMapData(this, "eightTeams"),
+                ],
+            },
+            {
+                mode: data.BedwarsModeType.Experience,
+                maps: [
+                    ...BedwarsExperienceMap.getMapData(this, "twoTeams"),
+                    ...BedwarsExperienceMap.getMapData(this, "fourTeams"),
+                    ...BedwarsExperienceMap.getMapData(this, "eightTeams"),
+                ],
+            },
+            {
+                mode: data.BedwarsModeType.Rush,
+                maps: [
+                    ...BedwarsRushMap.getMapData(this, "twoTeams"),
+                    ...BedwarsRushMap.getMapData(this, "fourTeams"),
+                    ...BedwarsRushMap.getMapData(this, "eightTeams"),
+                ],
+            },
+            {
+                mode: data.BedwarsModeType.Capture,
+                maps: [...BedwarsCaptureMap.getMapData(this, "twoTeams")],
+            },
+        ];
 
-        // 导入地图
-        maps.push(...BedwarsClassicMap.getMapData(this, "twoTeams"));
-        maps.push(...BedwarsClassicMap.getMapData(this, "fourTeams"));
-        maps.push(...BedwarsClassicMap.getMapData(this, "eightTeams"));
-        maps.push(...BedwarsExperienceMap.getMapData(this, "twoTeams"));
-        maps.push(...BedwarsExperienceMap.getMapData(this, "fourTeams"));
-        maps.push(...BedwarsExperienceMap.getMapData(this, "eightTeams"));
-        maps.push(...BedwarsRushMap.getMapData(this, "twoTeams"));
-        maps.push(...BedwarsRushMap.getMapData(this, "fourTeams"));
-        maps.push(...BedwarsRushMap.getMapData(this, "eightTeams"));
-        maps.push(...BedwarsCaptureMap.getMapData(this, "twoTeams"));
+        // 若未指定地图或模式，则在所有已启用的地图中随机选择
+        if (!mapData || !mode) {
+            const candidates = modeMaps
+                .filter(entry => !mode || entry.mode === mode)
+                .flatMap(entry => entry.maps.map(entryMap => ({ mode: entry.mode, map: entryMap })));
+            const random = candidates[lib.JSUtils.number.randomInt(0, candidates.length - 1)];
+            mapData = mapData ?? random.map;
+            mode = mode ?? random.mode;
+        }
 
-        // 在所有已启用地图中选择地图
-        let map = mapData ?? maps[lib.JSUtils.number.randomInt(0, maps.length - 1)];
-        switch (map.description.mode) {
+        switch (mode) {
             case data.BedwarsModeType.Classic:
             default:
-                this.mode = new BedwarsClassicMode(this, new BedwarsClassicMap(this, map));
+                this.mode = new BedwarsClassicMode(this, new BedwarsClassicMap(this, mapData));
                 break;
             case data.BedwarsModeType.Capture:
-                this.mode = new BedwarsCaptureMode(this, new BedwarsCaptureMap(this, map));
+                this.mode = new BedwarsCaptureMode(this, new BedwarsCaptureMap(this, mapData));
                 break;
             case data.BedwarsModeType.Experience:
-                this.mode = new BedwarsExperienceMode(this, new BedwarsExperienceMap(this, map));
+                this.mode = new BedwarsExperienceMode(this, new BedwarsExperienceMap(this, mapData));
                 break;
             case data.BedwarsModeType.Rush:
-                this.mode = new BedwarsRushMode(this, new BedwarsRushMap(this, map));
+                this.mode = new BedwarsRushMode(this, new BedwarsRushMap(this, mapData));
                 break;
         }
-        return map;
+        return mapData;
     }
 
     /** 进入下一个阶段，并且撤销所有时间线和事件 */
@@ -342,8 +355,8 @@ export class BedwarsSystem {
 
     /** 获取全部玩家，若启用了主动旁观则排除已选择主动旁观的玩家 */
     getPlayers() {
-        if (!optOutSpectate.isEnabled) return lib.PlayerUtils.getAll();
-        return lib.PlayerUtils.getAll().filter(player => optOutSpectate.get(player) === OptOutSpectateState.None);
+        if (!bedwarsGame.optOutSpectateManager.isEnabled) return lib.PlayerUtils.getAll();
+        return lib.PlayerUtils.getAll().filter(player => bedwarsGame.optOutSpectateManager.get(player) === OptOutSpectateState.None);
     }
 
     /** 获取总玩家人数 */
@@ -446,8 +459,7 @@ class BedwarsMode {
     // ====================
 
     /** 移除玩家已选择的队伍信息，并重新设置 NPC 的物品
-     * @param {minecraft.Player} player
-     * @param {boolean} resetNpcItems 是否重置选队 NPC 的物品
+     * @param resetNpcItems 是否重置选队 NPC 的物品
      */
     removeSelectedTeam(player: minecraft.Player, resetNpcItems = false) {
         Object.keys(this.selectTeamBeforeGame).forEach(key => {
@@ -456,14 +468,12 @@ class BedwarsMode {
         if (resetNpcItems)
             minecraft.system.run(() =>
                 lib.EntityUtils.getNearby("bedwars:trader", { x: 4, y: 120, z: 0 }, 2).forEach(npc =>
-                    lib.ItemUtils.inventory.get(npc).container.clearAll(),
+                    lib.ItemUtils.inventory.get(npc)?.container.clearAll(),
                 ),
             );
     }
 
-    /** 游戏前初始化玩家
-     * @param {minecraft.Player} player
-     */
+    /** 游戏前初始化玩家 */
     initPlayer(player: minecraft.Player) {
         // 清除玩家所有物品
         lib.ItemUtils.removeItem(player);
@@ -478,7 +488,7 @@ class BedwarsMode {
         player.getEffects().forEach(effect => player.removeEffect(effect.typeId));
 
         // 重置玩家的血量
-        player.getComponent("minecraft:health").setCurrentValue(20);
+        player.getComponent("minecraft:health")?.setCurrentValue(20);
 
         // 移除玩家的队伍
         player.triggerEvent("remove_team");
@@ -491,7 +501,7 @@ class BedwarsMode {
         player.setSpawnPoint({ x: 0, y: 121, z: 0, dimension: minecraft.world.getDimension("overworld") });
 
         // 在开启了调试模式的情况下，如果玩家是管理员，调整为创造模式
-        if (settings.developer.debugMode && player.playerPermissionLevel >= 2) {
+        if (bedwarsGame.settings.developer.debugMode && player.playerPermissionLevel >= 2) {
             player.setGameMode(minecraft.GameMode.Creative);
         }
     }
@@ -541,7 +551,7 @@ class BedwarsMode {
         if (!playerTeam) infoboardTexts.push("§f您当前为旁观者", "");
 
         // 添加作者信息
-        infoboardTexts.push(`§e${settings.miscellaneous.infoboardLastLine}`);
+        infoboardTexts.push(`§e${bedwarsGame.settings.miscellaneous.infoboardLastLine}`);
 
         player.onScreenDisplay.setActionBar(infoboardTexts.join("§r\n"));
     }
@@ -556,38 +566,8 @@ class BedwarsMode {
      * @add 全局生效，在进入一个新阶段后就尝试添加
      */
     functionGeneral() {
-        // 施加饱和效果
-        lib.gameSystem.subscribeTimeline(
-            "general",
-            () => {
-                lib.PlayerUtils.getAll().forEach(player => player.addEffect("saturation", 1, { amplifier: 19, showParticles: false }));
-            },
-            20 * settings.miscellaneous.saturationInterval,
-        );
-        // 阻止玩家破坏方块
-        lib.gameSystem.subscribeEvent("general", minecraft.world.beforeEvents.playerBreakBlock, (event: any) => {
-            // 如果玩家破坏的是非原版方块，终止判断
-            const block = event.block;
-            if (!block.typeId.includes("minecraft:")) return;
-            // 如果玩家破坏的是以下原版方块的一种，终止判断
-            const breakableVanillaBlocks = [
-                "minecraft:bed",
-                "minecraft:short_grass",
-                "minecraft:ladder",
-                "minecraft:sponge",
-                "minecraft:wet_sponge",
-                "minecraft:fern",
-            ];
-            if (breakableVanillaBlocks.includes(block.typeId)) return;
-            // 判断破坏方块的玩家，如果允许创造模式的管理员破坏方块，则在破坏玩家是创造模式的管理员时终止判断
-            const breaker = event.player;
-            const adminCanBreakBlocks = settings.miscellaneous.adminCanBreakBlocks;
-            if (adminCanBreakBlocks && breaker.playerPermissionLevel >= 2 && breaker.getGameMode() == minecraft.GameMode.Creative)
-                return;
-            // 其余情况，阻止玩家破坏方块并警告玩家
-            event.cancel = true;
-            minecraft.system.run(() => warnPlayer(breaker, { translate: "message.breakingInvalidBlocks" }));
-        });
+        BedwarsBaseComponent.saturation(bedwarsGame);
+        BedwarsBaseComponent.preventPlayerBreakBlock(bedwarsGame);
     }
 
     /** 对玩家显示游戏前信息板
@@ -600,7 +580,7 @@ class BedwarsMode {
             let progressTexts = [
                 `§f清除原地图中... §7${Math.ceil((this.clearingLayer * 6) / 20 / this.getLayerClearSpeed())}秒§r`, // 清除地图状态使用
                 `§f生成地图中... §7${this.loadTimeCountdown}秒§r`, // 生成地图状态使用
-                `§f等待中...§7还需${settings.waiting.minPlayerCount - this.system.getPlayerAmount()}人§r`, // 等待状态（玩家不足时）使用
+                `§f等待中...§7还需${bedwarsGame.settings.waiting.minPlayerCount - this.system.getPlayerAmount()}人§r`, // 等待状态（玩家不足时）使用
                 `§f即将开始： §a${this.gameStartCountdown}秒§r`, // 等待状态（玩家充足）使用
             ];
 
@@ -608,7 +588,7 @@ class BedwarsMode {
             if (this.system.gameStage == 0) return progressTexts[0];
             else if (this.system.gameStage == 1) return progressTexts[1];
             else {
-                if (this.system.getPlayerAmount() < settings.waiting.minPlayerCount) return progressTexts[2];
+                if (this.system.getPlayerAmount() < bedwarsGame.settings.waiting.minPlayerCount) return progressTexts[2];
                 else return progressTexts[3];
             }
         })();
@@ -618,7 +598,7 @@ class BedwarsMode {
             `§8${this.system.gameId}`,
             "",
             `§f地图： §a${this.map.name}`,
-            `§f玩家： §a${this.system.getPlayerAmount()}/${settings.waiting.maxPlayerCount}`,
+            `§f玩家： §a${this.system.getPlayerAmount()}/${bedwarsGame.settings.waiting.maxPlayerCount}`,
             "",
             progressText,
             "",
@@ -626,7 +606,7 @@ class BedwarsMode {
             `§f模式： §a${this.name}`,
             `§f版本： §7${this.system.version}`,
             "",
-            `§e${settings.miscellaneous.infoboardLastLine}`,
+            `§e${bedwarsGame.settings.miscellaneous.infoboardLastLine}`,
         ];
 
         player.onScreenDisplay.setActionBar(infoboardTexts.join("§r\n"));
@@ -642,7 +622,7 @@ class BedwarsMode {
                     // 显示信息板
                     this.beforeGamingInfoboard(player);
                     // 如果不是管理员玩家，或者未启用调试模式，则设置为冒险模式，并在超出限制区域时拉回来
-                    if (!settings.developer.debugMode || player.playerPermissionLevel < 2) {
+                    if (!bedwarsGame.settings.developer.debugMode || player.playerPermissionLevel < 2) {
                         player.setGameMode(minecraft.GameMode.Adventure);
                         if (
                             !lib.EntityUtils.isInVolume(
@@ -658,12 +638,15 @@ class BedwarsMode {
                     // 如果启用了自主选队和击杀样式（但未启用随机击杀样式），则在玩家没有对应物品时给予物品
                     if (
                         !lib.ItemUtils.inventory.hasItem(player, "bedwars:kill_style") &&
-                        settings.killStyle.isEnabled &&
-                        !settings.killStyle.randomKillStyle
+                        bedwarsGame.settings.killStyle.isEnabled &&
+                        !bedwarsGame.settings.killStyle.randomKillStyle
                     )
                         lib.ItemUtils.inventory.add(player, "bedwars:kill_style", { itemLock: minecraft.ItemLockMode.inventory });
                     // 如果启用了旁观模式，则在玩家没有对应物品时给予物品
-                    if (!lib.ItemUtils.inventory.hasItem(player, "bedwars:spectator_mode") && optOutSpectate.isEnabled)
+                    if (
+                        !lib.ItemUtils.inventory.hasItem(player, "bedwars:spectator_mode") &&
+                        bedwarsGame.optOutSpectateManager.isEnabled
+                    )
                         lib.ItemUtils.inventory.add(player, "bedwars:spectator_mode", { itemLock: minecraft.ItemLockMode.inventory });
                 });
             },
@@ -679,204 +662,13 @@ class BedwarsMode {
         lib.gameSystem.subscribeEvent("resetSelectTeamWhenPlayerLeave", minecraft.world.beforeEvents.playerLeave, (event: any) =>
             this.removeSelectedTeam(event.player, true),
         );
-        if (settings.teamAssign.playerSelectEnabled) this.timelineSelectTeam();
+        if (bedwarsGame.teamSelectManager.isEnabled) this.timelineSelectTeam();
     }
 
     /** 选择队伍时间线 */
     timelineSelectTeam() {
         if (this.system.gameStage >= 3) return;
-        lib.gameSystem.subscribeTimeline("selectTeam", () => {
-            // 如果已经进入游戏阶段，则直接终止运行
-            if (this.system.gameStage >= 3) return;
-
-            // 检查 (4, 120, 0) 位置是否有选队 NPC，如果没有则创建之
-
-            /** NPC 位置 */
-            const location: minecraft.Vector3 = { x: 4, y: 120, z: 0 };
-
-            /** NPC */
-            let npc: minecraft.Entity;
-            try {
-                // 可能会因为初加载而报错，所以检查到报错直接终止程序
-                npc =
-                    lib.EntityUtils.getNearby("bedwars:trader", location, 1)[0] ??
-                    lib.EntityUtils.add("bedwars:trader", lib.Vector3Utils.center(location), {
-                        spawnEvent: `skin_${lib.JSUtils.number.randomInt(0, 30)}`,
-                    });
-            } catch {
-                return;
-            }
-            npc.nameTag = "§b选择队伍";
-
-            // 判断该队最大玩家数需要用到的变量
-
-            /** 队伍数 */
-            const teamCount = this.map.teams.length;
-            /** 全部玩家数 */
-            const playerCount = this.system.getPlayerAmount();
-            /** 设置的最大允许玩家人数 */
-            const maxPlayerSettings = settings.waiting.maxPlayerCount;
-            /** 游戏内的总玩家人数，如果玩家人数大于设置的最大允许玩家人数，则使用设置值，否则使用玩家值 */
-            const maxPlayerCountInGame = playerCount > maxPlayerSettings ? maxPlayerSettings : playerCount;
-            /** 每队允许的最少玩家数 */
-            const minPlayerPerTeam = Math.floor(maxPlayerCountInGame / teamCount);
-            /** 每队允许的最多玩家数 */
-            const maxPlayerPerTeam = Math.ceil(maxPlayerCountInGame / teamCount);
-            /** 有多少队伍能够拥有最多玩家，如果所有队伍都允许拥有最大玩家数目，则返回队伍数 */
-            const teamCountCouldHaveMaxPlayer = maxPlayerCountInGame % teamCount || teamCount;
-            /** 拥有最大玩家数的队伍数 */
-            const teamCountHaveMaxPlayer = (() => {
-                return Object.entries(this.system.mode.selectTeamBeforeGame).filter(
-                    ([teamId, players]) => players.length === maxPlayerPerTeam,
-                ).length;
-            })();
-
-            // 选队 NPC 的设置物品方法和检查物品方法
-
-            /** NPC 的物品信息，由此决定在 NPC 物品栏对应位置放置何种物品，并同时存储正选择的队伍信息 */
-            const npcItems: TeamData[] = this.map.teams.map(team => {
-                /** 当前选择了该队伍的玩家 */
-                const players: minecraft.Player[] = this.selectTeamBeforeGame[team.id];
-                /** 本队允许的最大玩家数 */
-                const maxPlayerAmount =
-                    teamCountHaveMaxPlayer == teamCountCouldHaveMaxPlayer && players.length != maxPlayerPerTeam
-                        ? minPlayerPerTeam
-                        : maxPlayerPerTeam;
-
-                return {
-                    icon: `bedwars:select_team_${team.id}`,
-                    players: players,
-                    playerAmount: players.length,
-                    team: team,
-                    maxPlayerAmount: maxPlayerAmount,
-                    isFull: players.length >= maxPlayerAmount,
-                };
-            });
-
-            /** 重新设置 NPC 的物品 */
-            const setItem = () => {
-                // 清除物品
-                lib.ItemUtils.inventory.get(npc).container.clearAll();
-                // 设置物品
-                npcItems.forEach((npcItem, index) => {
-                    const lore = [`§r`, `§r§7将此物品放入物品栏以选择${npcItem.team.getTeamNameWithColor()}队§7。`, `§r`];
-                    // §r§7当前选择该队伍的玩家: §a(当前人数/最大人数)
-                    lore.push(`§r§7当前选择该队伍的玩家: §a(${npcItem.playerAmount}/${npcItem.maxPlayerAmount})`);
-                    // §r§7- (颜色)(玩家名) | §r§7无玩家
-                    if (npcItem.playerAmount == 0) lore.push(`§r§7无玩家`);
-                    else npcItem.players.forEach(player => lore.push(`§r§7- ${npcItem.team.getTeamColor()}${player.name}`));
-                    lib.ItemUtils.inventory.set(npc, npcItem.icon, index, { amount: npcItem.playerAmount || 1, lore: lore });
-                });
-                lib.ItemUtils.inventory.set(npc, "minecraft:barrier", npcItems.length, {
-                    amount: 1,
-                    lore: [`§r`, `§r§7将此物品放入物品栏以选择随机队伍。`],
-                    name: "§r§l随机分配队伍",
-                });
-            };
-
-            /** 检查 NPC 对应位置的物品是否被拿走 */
-            const itemChangeTest = () => {
-                /** 检测逻辑
-                 * @param {string} icon
-                 * @param {number} iconCount
-                 * @param {number} index
-                 * @param {TeamData} [teamData] 设置为 undefined 时则尝试设置为随机分队
-                 */
-                const itemTest = (icon: string, iconCount: number, index: number, teamData: TeamData) => {
-                    // 如果物品完全匹配，则终止判断
-                    if (lib.ItemUtils.inventory.isItem(npc, index, icon, iconCount)) return;
-                    // 否则，有玩家更改了此物品，进行操作：
-                    // 1. 如果玩家拥有此物品，则对此玩家进行检查
-                    lib.PlayerUtils.getNearby(location, 6)
-                        .filter(player => lib.ItemUtils.inventory.hasItem(player, icon))
-                        .forEach(player => {
-                            lib.ItemUtils.removeItem(player, icon);
-                            playerSelectTeamTest(player, teamData);
-                        });
-                    // 2. 移除物品掉落物
-                    lib.ItemUtils.removeEntity(icon);
-                    // 3. 重新设置物品（延迟一刻执行）
-                    minecraft.system.run(() => setItem());
-                };
-                npcItems.forEach((npcItem, index) => itemTest(npcItem.icon, npcItem.playerAmount || 1, index, npcItem));
-                itemTest("minecraft:barrier", 1, npcItems.length, void 0);
-            };
-
-            // 玩家选队逻辑
-
-            /** 玩家选择队伍
-             * @param {minecraft.Player} player
-             * @param {TeamData | undefined} thisTeamData 该玩家将要选择的队伍信息
-             */
-            const playerSelectTeamTest = (player: minecraft.Player, thisTeamData: data.TeamData) => {
-                // 如果玩家开启了主动旁观，阻止之
-                if (optOutSpectate.get(player) !== OptOutSpectateState.None) {
-                    warnPlayer(player, "§c你不能在开启旁观模式的情况下选队！");
-                    return;
-                }
-
-                /** 该玩家当前选择的队伍信息 */
-                const selectedTeamData = npcItems.find(data => data.players.some(currentPlayer => currentPlayer.id == player.id));
-
-                // 如果要选择的队伍为随机分队，则移除队伍，重新设置物品并终止程序
-                if (!thisTeamData) {
-                    this.removeSelectedTeam(player);
-                    informPlayer(player, { translate: "message.selectTeam.successClearTeam" });
-                    return;
-                }
-
-                // 如果要选择的队伍为自己已选择过的队伍，阻止选择队伍并终止程序
-                if (thisTeamData.team.id == selectedTeamData?.team?.id) {
-                    warnPlayer(player, { translate: "message.selectTeam.sameTeam" });
-                    return;
-                }
-
-                // 如果要选择的队伍已满，则继续判断……
-                if (thisTeamData.isFull) {
-                    // 如果玩家此时仍未选队，阻止其选择已满队伍并终止程序
-                    // 例：未选队的玩家选择3/3 3/3 2/2 1/2，其只能选择 1/2 的队伍
-                    if (!selectedTeamData) {
-                        warnPlayer(player, {
-                            translate: "message.selectTeam.teamIsFull",
-                            with: [thisTeamData.team.getTeamName()],
-                        });
-                        return;
-                    }
-                    // 如果玩家已选择的队伍未满，阻止其选择已满队伍并终止程序
-                    // 例：
-                    // - 选择1/2的玩家选择3/3 3/3 2/2 1/2，其不能选择任何一个队伍
-                    // - 选择2/3的玩家选择3/3 2/3 2/3 1/3，其不能选择 3/3 的队伍
-                    if (!selectedTeamData.isFull) {
-                        warnPlayer(player, {
-                            translate: "message.selectTeam.teamIsFull",
-                            with: [thisTeamData.team.getTeamName()],
-                        });
-                        return;
-                    }
-                    // 如果玩家已经选择的队伍的人数要小于等于将要选择的队伍，阻止其选择队伍并终止程序
-                    // 例：
-                    // - 选择3/3的玩家选择3/3 3/3 2/2 1/2，其可以选择 2/2 和 1/2 的队伍
-                    // - 选择2/2的玩家选择3/3 3/3 2/2 1/2，其只能选择 1/2 的队伍，不能选择 3/3 -> 已选择的队伍最大人数(2)小于将要选择的队伍最大人数(3)
-                    if (selectedTeamData.maxPlayerAmount <= thisTeamData.maxPlayerAmount) {
-                        warnPlayer(player, {
-                            translate: "message.selectTeam.teamIsFull",
-                            with: [thisTeamData.team.getTeamName()],
-                        });
-                        return;
-                    }
-                }
-
-                // 为玩家选择队伍
-                this.removeSelectedTeam(player);
-                this.selectTeamBeforeGame[thisTeamData.team.id].push(player);
-                informPlayer(player, {
-                    translate: "message.selectTeam.success",
-                    with: [thisTeamData.team.getTeamName()],
-                });
-            };
-
-            itemChangeTest();
-        });
+        bedwarsGame.teamSelectManager.runNpc();
     }
 
     /** 显示游戏中的信息板 */
@@ -893,9 +685,10 @@ class BedwarsMode {
     /** 设置事件 */
     eventSettings() {
         lib.gameSystem.subscribeEvent("settings", minecraft.world.afterEvents.itemUse, (event: any) => {
-            if (event.itemStack.typeId === "bedwars:map_settings") BedwarsSettings.showSettings(event.source, this.system);
-            if (event.itemStack.typeId === "bedwars:kill_style") killStyleManager.show(event.source);
-            if (event.itemStack.typeId === "bedwars:spectator_mode") optOutSpectate.show(event.source, this.system);
+            if (event.itemStack.typeId === "bedwars:map_settings")
+                bedwarsGame.settings.showSettings(event.source, this.system, bedwarsGame);
+            if (event.itemStack.typeId === "bedwars:kill_style") bedwarsGame.killStyleManager.show(event.source);
+            if (event.itemStack.typeId === "bedwars:spectator_mode") bedwarsGame.optOutSpectateManager.show(event.source, this.system);
         });
     }
 
@@ -959,7 +752,7 @@ class BedwarsMode {
         lib.ScoreboardUtils.player.set("data", "map.size.prevZ", this.map.size.z);
 
         // 加载等待区结构
-        lib.StructureUtils.placeAsync("hypixel:waiting_hall", "overworld", { x: -12, y: 117, z: -12 });
+        lib.StructureUtils.placeAsync("hypixel:waiting_hall", { x: -12, y: 117, z: -12 });
 
         // 设置世界出生点
         minecraft.world.setDefaultSpawnLocation({ x: 0, y: 121, z: 0 });
@@ -1019,7 +812,7 @@ class BedwarsMode {
 
     /** 获取结构加载速度 */
     getLayerClearSpeed() {
-        switch (settings.reload.clearSpeed) {
+        switch (bedwarsGame.settings.reload.clearSpeed) {
             case SpeedMode.VerySlow:
                 return 0.25;
             case SpeedMode.Slow:
@@ -1171,12 +964,12 @@ class BedwarsMode {
 
     /** 玩家等待状态时间线 */
     timelineWaiting() {
-        this.gameStartCountdown = settings.waiting.gameStartWaitingTime + 1;
+        this.gameStartCountdown = bedwarsGame.settings.waiting.gameStartWaitingTime + 1;
         lib.gameSystem.subscribeTimeline(
             "waiting",
             () => {
-                const haveEnoughPlayer = this.system.getPlayerAmount() >= settings.waiting.minPlayerCount;
-                const countdownStarted = this.gameStartCountdown != settings.waiting.gameStartWaitingTime + 1;
+                const haveEnoughPlayer = this.system.getPlayerAmount() >= bedwarsGame.settings.waiting.minPlayerCount;
+                const countdownStarted = this.gameStartCountdown != bedwarsGame.settings.waiting.gameStartWaitingTime + 1;
                 /** 倒计时提醒器 @param {number} countdown @param {string} messageColor @param {boolean} showTitle @param {string} titleColor */
                 const countdownMessage = (countdown: number, messageColor = "§c", showTitle = true, titleColor = "§c") => {
                     if (this.gameStartCountdown != countdown) return;
@@ -1217,7 +1010,7 @@ class BedwarsMode {
                         );
                         player.playSound("note.hat", { location: player.location });
                     });
-                    this.gameStartCountdown = settings.waiting.gameStartWaitingTime + 1;
+                    this.gameStartCountdown = bedwarsGame.settings.waiting.gameStartWaitingTime + 1;
                 }
             },
             20,
@@ -1245,7 +1038,7 @@ class BedwarsMode {
         this.map.assignTeam();
 
         // 如果一个队伍没有分配到玩家，则视作无效队伍
-        if (settings.invalidTeam.enableTest)
+        if (bedwarsGame.settings.invalidTeam.enableTest)
             this.map.teams.filter(team => team.players.length == 0).forEach(team => team.setInvalid());
 
         // 如果没有 health 记分板，则新增并显示之，防止后续代码报错
@@ -1293,11 +1086,12 @@ class BedwarsMode {
                 ]);
 
                 // 为玩家选定击杀样式
-                if (!settings.killStyle.isEnabled) playerInfo.killStyle = killStyleManager.set(player, defaultKillStyle.id).id;
-                else if (settings.killStyle.randomKillStyle) {
+                if (!bedwarsGame.killStyleManager.isEnabled)
+                    playerInfo.killStyle = bedwarsGame.killStyleManager.set(player, defaultKillStyle.id).id;
+                else if (bedwarsGame.killStyleManager.randomKillStyle) {
                     const randomKillStyle = killStyles[lib.JSUtils.number.randomInt(0, killStyles.length - 1)];
-                    playerInfo.killStyle = killStyleManager.set(player, randomKillStyle.id).id;
-                } else playerInfo.killStyle = killStyleManager.get(player).id;
+                    playerInfo.killStyle = bedwarsGame.killStyleManager.set(player, randomKillStyle.id).id;
+                } else playerInfo.killStyle = bedwarsGame.killStyleManager.get(player).id;
 
                 // 移除玩家的设置物品
                 lib.ItemUtils.removeItem(player);
@@ -1328,7 +1122,7 @@ class BedwarsMode {
         // 注册时间线
         this.timelineShowGamingInfoBoard(); // 右侧记分板
         this.timelineShowPlayerHealth(); // 玩家血量显示
-        if (!settings.miscellaneous.playerCanThrowItemsInVoid) this.timelineStopPlayerThrowItemInVoid(); // 禁止玩家在虚空扔出物品时间线
+        if (!bedwarsGame.settings.miscellaneous.playerCanThrowItemsInVoid) this.timelineStopPlayerThrowItemInVoid(); // 禁止玩家在虚空扔出物品时间线
         this.timelineRemoveItem(); // 禁止特定类型的掉落物存在
         this.timelineSpawnResource(); // 生成队伍类型资源时间线（包括铁、金、绿宝石）
         this.timelineGameEvent(); // 游戏事件时间线
@@ -1820,7 +1614,7 @@ class BedwarsMode {
     timelineSpawnResource() {
         lib.gameSystem.subscribeTimeline("spawnResource", () => {
             const teams = (() => {
-                if (settings.invalidTeam.spawnResources) return this.map.teams;
+                if (bedwarsGame.settings.invalidTeam.spawnResources) return this.map.teams;
                 else return this.map.teams.filter(team => team.isValid);
             })();
             teams.forEach(team => {
@@ -1889,32 +1683,41 @@ class BedwarsMode {
                 // 各自的倒计时结束后，尝试生成资源
                 if (ironData.countdown <= 0) {
                     // 当生成次数小于等于铁的规定最大生成次数时，生成铁
-                    if (team.ironSpawnerInfo.spawnedTimes < settings.resource.ironLimit * forgeBonus) {
+                    if (team.ironSpawnerInfo.spawnedTimes < bedwarsGame.settings.resource.ironLimit * forgeBonus) {
                         spawnResource("bedwars:iron_ingot", this.map.ironSpawnTimes);
                         team.ironSpawnerInfo.spawnedTimes = team.ironSpawnerInfo.spawnedTimes + this.map.ironSpawnTimes;
                     }
                     // 重置倒计时
                     ironData.countdown = Math.floor(
-                        (settings.resource.ironInterval * this.map.ironSpawnTimes) / this.map.teamResourceSpawnSpeed / forgeBonus,
+                        (bedwarsGame.settings.resource.ironInterval * this.map.ironSpawnTimes) /
+                            this.map.teamResourceSpawnSpeed /
+                            forgeBonus,
                     );
                 }
                 if (goldData.countdown <= 0) {
                     // 当生成次数小于等于金的规定最大生成次数时，生成金
-                    if (team.goldSpawnerInfo.spawnedTimes < settings.resource.goldLimit * forgeBonus) {
+                    if (team.goldSpawnerInfo.spawnedTimes < bedwarsGame.settings.resource.goldLimit * forgeBonus) {
                         spawnResource("bedwars:gold_ingot");
                         team.goldSpawnerInfo.spawnedTimes++;
                     }
                     // 重置倒计时
-                    goldData.countdown = Math.floor(settings.resource.goldInterval / this.map.teamResourceSpawnSpeed / forgeBonus);
+                    goldData.countdown = Math.floor(
+                        bedwarsGame.settings.resource.goldInterval / this.map.teamResourceSpawnSpeed / forgeBonus,
+                    );
                 }
                 if (emeraldData.countdown <= 0) {
                     // 当生成次数小于等于绿宝石的规定最大生成次数时，并且已解锁绿宝石锻炉后，生成绿宝石
-                    if (team.emeraldSpawnerInfo.spawnedTimes < settings.resource.emeraldLimit && team.teamUpgrades.forge >= 3) {
+                    if (
+                        team.emeraldSpawnerInfo.spawnedTimes < bedwarsGame.settings.resource.emeraldLimit &&
+                        team.teamUpgrades.forge >= 3
+                    ) {
                         spawnResource("bedwars:emerald");
                         team.emeraldSpawnerInfo.spawnedTimes++;
                     }
                     // 重置倒计时
-                    emeraldData.countdown = Math.floor((settings.resource.emeraldInterval - 10) / this.map.emeraldSpawnerInfo.speed);
+                    emeraldData.countdown = Math.floor(
+                        (bedwarsGame.settings.resource.emeraldInterval - 10) / this.map.emeraldSpawnerInfo.speed,
+                    );
                 }
             });
         });
@@ -1934,7 +1737,7 @@ class BedwarsMode {
                     if (data.textLine3 && data.textLine3.isValid)
                         data.textLine3.nameTag = `§e在 §c${diamondData.countdown} §e秒后产出`;
                     // 当倒计时结束后，尝试生成资源并记录次数（默认，钻石最多能生成 8 次）
-                    if (diamondData.countdown <= 0 && data.spawnedTimes < settings.resource.diamondLimit) {
+                    if (diamondData.countdown <= 0 && data.spawnedTimes < bedwarsGame.settings.resource.diamondLimit) {
                         lib.ItemUtils.addEntity(
                             lib.Vector3Utils.add(data.location, 0, 2, 0),
                             "bedwars:diamond",
@@ -1951,7 +1754,7 @@ class BedwarsMode {
                     if (data.textLine3 && data.textLine3.isValid)
                         data.textLine3.nameTag = `§e在 §c${emeraldData.countdown} §e秒后产出`;
                     // 当倒计时结束后，尝试生成资源并记录次数（默认，绿宝石最多能生成 4 次）
-                    if (emeraldData.countdown <= 0 && data.spawnedTimes < settings.resource.emeraldLimit) {
+                    if (emeraldData.countdown <= 0 && data.spawnedTimes < bedwarsGame.settings.resource.emeraldLimit) {
                         lib.ItemUtils.addEntity(
                             lib.Vector3Utils.add(data.location, 0, 2, 0),
                             "bedwars:emerald",
@@ -1962,10 +1765,11 @@ class BedwarsMode {
                     }
                 });
                 // 重置倒计时
-                if (diamondData.countdown <= 0) diamondData.countdown = settings.resource.diamondInterval - 10 * diamondData.level;
+                if (diamondData.countdown <= 0)
+                    diamondData.countdown = bedwarsGame.settings.resource.diamondInterval - 10 * diamondData.level;
                 if (emeraldData.countdown <= 0)
                     emeraldData.countdown = Math.floor(
-                        (settings.resource.emeraldInterval - 10 * emeraldData.level) / this.map.emeraldSpawnerInfo.speed,
+                        (bedwarsGame.settings.resource.emeraldInterval - 10 * emeraldData.level) / this.map.emeraldSpawnerInfo.speed,
                     );
             },
             20,
@@ -2069,39 +1873,6 @@ class BedwarsMode {
             // 不存在正在交易的商人时，则移除此时间线
             if (this.map.tradingTraders.length == 0) lib.gameSystem.unsubscribeTimeline("playerTrading");
         });
-    }
-
-    /** 队伍陷阱时间线
-     * @add 当有队伍购买陷阱后创建时间线
-     * @remove 当不存在拥有陷阱的队伍后移除时间线
-     */
-    timelineTrap() {
-        lib.gameSystem.subscribeTimeline(
-            "trap",
-            () => {
-                const trappedTeams = this.map.teams.filter(team => team.traps.length > 0);
-                trappedTeams
-                    .filter(trappedTeams => !trappedTeams.isWaitingTrapCooldown)
-                    .forEach(trappedTeam => {
-                        /** 入侵者：非本队存活玩家，且在本队床 10 格附近，且没有魔法牛奶效果 */
-                        const invaderData = this.map
-                            .getAllPlayerData({
-                                includeSpectator: false,
-                                includeEliminated: false,
-                                includeDeadPlayer: false,
-                                excludeTeams: [trappedTeam.id],
-                            })
-                            .filter(
-                                playerData =>
-                                    lib.EntityUtils.isNearby(playerData.player, trappedTeam.bedLocation, 10) &&
-                                    playerData.magicMilkCountdown == 0,
-                            )[0];
-                        if (invaderData) trappedTeam.triggerTrap(invaderData);
-                    });
-                if (trappedTeams.length == 0) lib.gameSystem.unsubscribeTimeline("trap");
-            },
-            20,
-        );
     }
 
     /** 爆炸相关事件和时间线，包括阻止爆炸破坏方块、施加动量、使自定义方块掉落等
@@ -2948,7 +2719,7 @@ class BedwarsItemShopitem extends BedwarsShopitem {
     // ===== 描述 =====
 
     /** 商店物品类别 */
-    category: data.BedwarsItemShopitemCategory = data.BedwarsItemShopitemCategory.Blocks;
+    category: ItemShopCategory = ItemShopCategory.Blocks;
 
     /** 是否为快速购买物品 */
     isQuickBuy = false;
@@ -3111,7 +2882,7 @@ class BedwarsItemShopitem extends BedwarsShopitem {
         this.resourceType == data.BedwarsResourceType.Level
             ? player.addLevels(-this.resourceAmount)
             : lib.ItemUtils.removeItem(player, this.resourceTypeId, -1, this.resourceAmount);
-        if (settings.miscellaneous.purchaseInformation)
+        if (bedwarsGame.settings.miscellaneous.purchaseInformation)
             informPlayer(player, {
                 translate: `message.purchaseItemsSuccessfully`,
                 with: { rawtext: [{ translate: `message.bedwars:shopitem_${this.id}` }] },
@@ -3153,21 +2924,17 @@ class BedwarsItemShopitem extends BedwarsShopitem {
             });
     }
 
-    /** 从所有商店物品信息中获取特定类别的商店物品信息，当设定为 quickBuy 时则返回快速购买的物品 @param {data.BedwarsItemShopitemCategory} category */
-    static getCategoryItemData(category: data.BedwarsItemShopitemCategory) {
+    /** 从所有商店物品信息中获取特定类别的商店物品信息，当设定为 quickBuy 时则返回快速购买的物品 @param {ItemShopCategory} category */
+    static getCategoryItemData(category: ItemShopCategory) {
         return Object.values(data.itemShopitemData).filter(thisItemData =>
-            category == data.BedwarsItemShopitemCategory.QuickBuy
+            category == ItemShopCategory.QuickBuy
                 ? thisItemData.description.isQuickBuy
                 : thisItemData.description.category == category,
         ); // 如果需要返回快速购买物品时，检查是否为快速购买物品，否则检查是否为特定类型的物品
     }
 
     /** 从商店物品数据返回其特定类别的实例化结果 @abstract */
-    static getInstances(
-        category: data.BedwarsItemShopitemCategory,
-        system: BedwarsSystem,
-        playerData: BedwarsPlayer,
-    ): BedwarsItemShopitem[] {
+    static getInstances(category: ItemShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer): BedwarsItemShopitem[] {
         return [];
     }
 }
@@ -3369,16 +3136,12 @@ class BedwarsUpgradeShopitem extends BedwarsShopitem {
     }
 
     /** 从所有商店物品信息中获取特定类别的商店物品信息 @param {"upgrade"|"trap"} category */
-    static getCategoryItemData(category: data.BedwarsItemShopitemCategory) {
+    static getCategoryItemData(category: ItemShopCategory) {
         return Object.values(data.upgradeShopitemData).filter(thisItemData => thisItemData.description.category == category);
     }
 
     /** 从商店物品数据返回其特定类别的实例化结果 @abstract */
-    static getInstances(
-        category: data.BedwarsItemShopitemCategory,
-        system: BedwarsSystem,
-        playerData: BedwarsPlayer,
-    ): BedwarsUpgradeShopitem[] {
+    static getInstances(category: ItemShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer): BedwarsUpgradeShopitem[] {
         return [];
     }
 }
@@ -3426,11 +3189,11 @@ class BedwarsTrader {
     teleportNearbyPlayerLocation: minecraft.Vector3 | undefined;
 
     /** 原始数据 */
-    info: data.TraderData;
+    info: TraderData;
 
     /**
      * @param {BedwarsSystem} system
-     * @param {data.TraderData} info
+     * @param {TraderData} info
      */
     constructor(system: BedwarsSystem, info: any) {
         this.system = system;
@@ -3544,8 +3307,8 @@ class BedwarsItemTrader extends BedwarsTrader {
     /** 当前商店使用的商店物品类，在设置物品时，将调用此类中的物品 @abstract */
     currentClass = BedwarsClassicItemShopitem;
 
-    /** @param {BedwarsSystem} system @param {data.TraderData} traderData */
-    constructor(system: BedwarsSystem, traderData: data.TraderData) {
+    /** @param {BedwarsSystem} system @param {TraderData} traderData */
+    constructor(system: BedwarsSystem, traderData: TraderData) {
         super(system, traderData);
     }
 
@@ -3685,8 +3448,8 @@ class BedwarsUpgradeTrader extends BedwarsTrader {
     /** 当前商店使用的商店物品类，在设置物品时，将调用此类中的物品 @abstract */
     currentClass = BedwarsClassicUpgradeShopitem;
 
-    /** @param {BedwarsSystem} system @param {data.TraderData} traderData */
-    constructor(system: BedwarsSystem, traderData: data.TraderData) {
+    /** @param {BedwarsSystem} system @param {TraderData} traderData */
+    constructor(system: BedwarsSystem, traderData: TraderData) {
         super(system, traderData);
     }
 
@@ -3942,7 +3705,7 @@ class BedwarsMap {
     teamIslands: TeamIslandInfo[] = [];
 
     /** 其他岛屿信息 */
-    islands: data.BedwarsMapIslandComponent[] = [];
+    islands: MapIslandComponent[] = [];
 
     /** 最高高度限制，在高于此高度的位置放置方块会阻止 */
     heightLimitMax = 110;
@@ -4013,8 +3776,8 @@ class BedwarsMap {
         name: "",
     };
 
-    /** @param {BedwarsSystem} system @param {data.BedwarsMapData} mapData */
-    constructor(system: BedwarsSystem, mapData: data.BedwarsMapData) {
+    /** @param {BedwarsSystem} system @param {MapData} mapData */
+    constructor(system: BedwarsSystem, mapData: MapData, mode: data.BedwarsModeType = data.BedwarsModeType.Classic) {
         this.system = system;
 
         // ===== 描述解析 =====
@@ -4022,19 +3785,20 @@ class BedwarsMap {
         const description = mapData.description;
         this.id = description.id;
         this.name = description.name;
-        this.mode = description.mode;
-        this.isSolo = description.isSolo ?? false;
+        this.mode = mode;
+        // 地图数据不再保存 isSolo，暂时以 8 队地图视为单挑模式，后续改为按每队玩家数动态判断
+        this.isSolo = mapData.components.team.teamData.length === 8;
 
         // ===== 组件解析 =====
 
         // 资源组件
         const resourceComponent = mapData.components.resource;
-        resourceComponent.diamondSpawnerLocation.forEach((location: minecraft.Vector3) => this.addDiamondSpawner(location));
-        resourceComponent.emeraldSpawnerLocation.forEach((location: minecraft.Vector3) => this.addEmeraldSpawner(location));
+        resourceComponent.diamondSpawner.forEach((location: minecraft.Vector3) => this.addDiamondSpawner(location));
+        resourceComponent.emeraldSpawner.forEach((location: minecraft.Vector3) => this.addEmeraldSpawner(location));
         this.clearVelocity = resourceComponent.clearVelocity ?? true;
         this.ironSpawnTimes = resourceComponent.ironSpawnTimes ?? 5;
         this.distributeResource = resourceComponent.distributeResource ?? true;
-        if (this.isSolo) this.teamResourceSpawnSpeed *= settings.resource.soloSpeedMultiplier;
+        if (this.isSolo) this.teamResourceSpawnSpeed *= bedwarsGame.settings.resource.soloSpeedMultiplier;
 
         // 队伍组件，添加队伍、商人、队伍岛屿信息等
         const teamComponent = mapData.components.team;
@@ -4049,8 +3813,8 @@ class BedwarsMap {
                 mirror: data.island.mirror,
                 rotation: data.island.rotation,
                 loadTime: teamComponent.islandLoadTime,
-                flagLocationFrom: data.flagLocation?.from,
-                flagLocationTo: data.flagLocation?.to,
+                flagLocationFrom: data.flagFrom,
+                flagLocationTo: data.flagTo,
             };
         });
         this.playerCouldIntoShop = teamComponent.playerCouldIntoShop ?? true;
@@ -4088,7 +3852,7 @@ class BedwarsMap {
     static getMapData(system: BedwarsSystem, mode: MapTeamScale) {}
 
     /** 为地图添加队伍 @abstract */
-    addTeam(teamData: TeamData): void {}
+    addTeam(teamData: MapTeamData): void {}
 
     /** 获取地图结构加载完成需要的时间 */
     getStructureLoadTime() {
@@ -4100,7 +3864,7 @@ class BedwarsMap {
 
     /** 获取结构加载速度 */
     getStructureLoadSpeed() {
-        switch (settings.reload.loadSpeed) {
+        switch (bedwarsGame.settings.reload.loadSpeed) {
             case SpeedMode.VerySlow:
                 return 0.25;
             case SpeedMode.Slow:
@@ -4127,10 +3891,10 @@ class BedwarsMap {
         let playerAmount = this.system.getPlayerAmount();
 
         /** 设置规定的上限人数 */
-        let maxPlayerAmount = settings.waiting.maxPlayerCount;
+        let maxPlayerAmount = bedwarsGame.settings.waiting.maxPlayerCount;
 
         /** 队伍分配模式 */
-        const assignMode = settings.teamAssign.mode;
+        const assignMode = bedwarsGame.settings.teamAssign.mode;
 
         /** 所有队伍列表并打乱顺序 */
         let teams: BedwarsTeam[] = lib.JSUtils.array.shuffle([...this.teams]);
@@ -4145,12 +3909,12 @@ class BedwarsMap {
 
         // ===== (1) 为主动旁观的玩家先改为旁观 =====
         // 为已选择主动旁观的玩家先改为旁观模式，然后清除「仅下局旁观」的状态
-        if (optOutSpectate.isEnabled) {
+        if (bedwarsGame.optOutSpectateManager.isEnabled) {
             lib.PlayerUtils.getAll().forEach(player => {
-                const state = optOutSpectate.get(player);
+                const state = bedwarsGame.optOutSpectateManager.get(player);
                 if (state === OptOutSpectateState.None) return;
                 this.addSpectator(player);
-                if (state === OptOutSpectateState.NextGame) optOutSpectate.set(player, OptOutSpectateState.None);
+                if (state === OptOutSpectateState.NextGame) bedwarsGame.optOutSpectateManager.set(player, OptOutSpectateState.None);
             });
         }
 
@@ -4161,7 +3925,7 @@ class BedwarsMap {
         // - playerAmount 代表待随机分配的玩家数量；
         // - maxPlayerAmount 代表剩余的玩家中允许参与游戏的玩家数量
 
-        if (settings.teamAssign.playerSelectEnabled) {
+        if (bedwarsGame.teamSelectManager.isEnabled) {
             Object.entries(this.system.mode.selectTeamBeforeGame)
                 .filter(([teamId, selectedTeamPlayers]) => selectedTeamPlayers.length > 0) // 寻找有玩家选择的队伍
                 .forEach(([teamId, selectedTeamPlayers]) => {
@@ -4262,7 +4026,7 @@ class BedwarsMap {
      * @param {BedwarsPlayer} breakerData 破坏者的起床战争信息
      */
     informBedDestroyed(team: BedwarsTeam, breakerData: BedwarsPlayer) {
-        killStyleManager.get(breakerData.player).showBedDestroyMessage(breakerData, team);
+        bedwarsGame.killStyleManager.get(breakerData.player).showBedDestroyMessage(breakerData, team);
     }
 
     /** 弹射物是否越界，如果越界则移除之，返回该弹射物是否越界
@@ -4300,9 +4064,7 @@ class BedwarsMap {
 
     // ===== 玩家操作 =====
 
-    /** 获取玩家信息
-     * @param {PlayerDataOptions} [options]
-     */
+    /** 获取玩家信息 */
     getAllPlayerData(options: PlayerDataOptions = {}) {
         let playerData = this.teams.flatMap(team => team.players);
 
@@ -4401,14 +4163,14 @@ class BedwarsMap {
     // ===== 商人信息操作 =====
 
     /** 添加商人 @abstract */
-    addTrader(traderData: data.TraderData): BedwarsTrader {
+    addTrader(traderData: TraderData): BedwarsTrader {
         throw new Error("BedwarsMap.addTrader 应由子类实现");
     }
 
     /** 添加交易中的商人
      * @param {BedwarsItemTrader | BedwarsUpgradeTrader} traderData
      */
-    addTradingTrader(traderData: data.TraderData) {
+    addTradingTrader(traderData: TraderData) {
         this.tradingTraders.push(traderData);
     }
 
@@ -4638,19 +4400,13 @@ export class BedwarsTeam {
         dragonBuff: false,
     };
 
-    /** 陷阱 */
-    traps: ("blindnessTrap" | "counterOffensiveTrap" | "revealTrap" | "minerFatigueTrap" | undefined)[] = [];
-
-    /** 是否正在等待陷阱冷却，在陷阱冷却期不能触发陷阱 */
-    isWaitingTrapCooldown = false;
-
-    /** @param {BedwarsSystem} system @param {BedwarsMap} map @param {data.TeamData} info */
-    constructor(system: BedwarsSystem, map: BedwarsMap, info: any) {
+    /** @param {BedwarsSystem} system @param {BedwarsMap} map @param {MapTeamData} info */
+    constructor(system: BedwarsSystem, map: BedwarsMap, info: TeamData) {
         this.system = system;
         this.map = map;
         this.id = info.id;
-        this.bedLocation = info.bed.location;
-        this.bedRotation = info.bed.rotation ?? minecraft.StructureRotation.None;
+        this.bedLocation = info.bedLocation;
+        this.bedRotation = info.bedRotation ?? minecraft.StructureRotation.None;
         this.resourceLocation = lib.Vector3Utils.center(info.resourceLocation);
         this.spawnpointLocation = lib.Vector3Utils.center(info.spawnpointLocation);
         this.chestLocation = info.chestLocation;
@@ -4711,7 +4467,7 @@ export class BedwarsTeam {
         const bedwarsPlayer = new BedwarsPlayer(this.system, {
             team: this,
             player: player,
-            killStyle: killStyleManager.get(player).id,
+            killStyle: bedwarsGame.killStyleManager.get(player).id,
         });
         this.players.push(bedwarsPlayer);
         if (this.bedIsExist) this.alivePlayers.push(bedwarsPlayer); // 防止在该队伍淘汰后将玩家添加到存活玩家名单中
@@ -4830,99 +4586,6 @@ export class BedwarsTeam {
     getTeamNameWithColor() {
         return `${this.getTeamColor()}${this.getTeamName()}`;
     }
-
-    // ===== 陷阱 =====
-
-    /** 触发陷阱
-     * @param {BedwarsPlayer} invader 代表触发陷阱的入侵者
-     */
-    triggerTrap(invader: any) {
-        /** 第一个陷阱 */
-        const trapId = this.traps.splice(0, 1)[0];
-
-        /** 广播陷阱消息 @param {"blindness_trap"|"counter_offensive_trap"|"miner_fatigue_trap"} trapIdSnakeCase */
-        const broadcast = (trapIdSnakeCase: string) => {
-            this.players.forEach(player => {
-                lib.PlayerUtils.notify(
-                    player.player,
-                    { translate: "title.trapTriggered" },
-                    {
-                        translate: "subtitle.trapTriggered",
-                        with: { rawtext: [{ translate: `message.bedwars:upgrade_${trapIdSnakeCase}` }] },
-                    },
-                );
-                warnPlayer(player.player, {
-                    translate: "message.trapTriggered",
-                    with: { rawtext: [{ translate: `message.bedwars:upgrade_${trapIdSnakeCase}` }] },
-                });
-            });
-        };
-
-        // 触发陷阱
-        switch (trapId) {
-            case "blindnessTrap":
-                // 播报消息
-                broadcast("blindness_trap");
-                // 对敌人施加 debuff
-                invader.player.addEffect("blindness", 160);
-                invader.player.addEffect("slowness", 160);
-                break;
-            case "counterOffensiveTrap":
-                // 播报消息
-                broadcast("counter_offensive_trap");
-                // 对在床附近的玩家施加 buff
-                this.alivePlayers
-                    .filter(alivePlayer => lib.EntityUtils.isNearby(alivePlayer.player, this.bedLocation, 25))
-                    .forEach(alivePlayer => {
-                        alivePlayer.player.addEffect("jump_boost", 300, { amplifier: 1 });
-                        alivePlayer.player.addEffect("speed", 300, { amplifier: 1 });
-                    });
-                break;
-            case "revealTrap":
-                /** 向玩家播放报警音效 @param {minecraft.Player} player */
-                const playsound = async (player: minecraft.Player) => {
-                    // 合计播放 28 次循环，每次循环播放 1 低 1 高两种音效
-                    for (let i = 0; i < 28; i++) {
-                        player.playSound("note.pling", { pitch: 1.5, location: player.location });
-                        await minecraft.system.waitTicks(2);
-                        player.playSound("note.pling", { pitch: 1.7, location: player.location });
-                        await minecraft.system.waitTicks(2);
-                    }
-                };
-                // 对入侵者播放音效，并移除入侵者的隐身效果
-                playsound(invader.player);
-                invader.player.removeEffect("invisibility");
-                // 对本队玩家播放音效，设置标题并在聊天栏提醒玩家
-                this.players.forEach(player => {
-                    playsound(player.player);
-                    lib.PlayerUtils.notify(
-                        player.player,
-                        { translate: "title.trapTriggered.revealTrap" },
-                        {
-                            translate: "subtitle.trapTriggered.revealTrap",
-                            with: [`${invader.team.getTeamNameWithColor()}`, `${invader.player.nameTag}`],
-                        },
-                    );
-                    warnPlayer(player.player, {
-                        translate: "message.trapTriggered.revealTrap",
-                        with: [`${invader.team.getTeamNameWithColor()}`, `${invader.player.nameTag}`],
-                    });
-                });
-                break;
-            case "minerFatigueTrap":
-                // 播报消息
-                broadcast("miner_fatigue_trap");
-                // 对敌人施加 debuff
-                invader.player.addEffect("mining_fatigue", 200);
-                break;
-            default:
-                break;
-        }
-
-        // 启用等待期，并在 30 秒后解除等待
-        this.isWaitingTrapCooldown = true;
-        minecraft.system.runTimeout(() => (this.isWaitingTrapCooldown = false), 600);
-    }
 }
 /** 起床战争玩家，代表起床战争内部的一个玩家
  *
@@ -5000,14 +4663,14 @@ export class BedwarsPlayer {
     /** 玩家的交易信息 */
     tradeInfo: {
         trader: minecraft.Entity | undefined;
-        category: data.BedwarsItemShopitemCategory;
+        category: ItemShopCategory;
         rotation: minecraft.Vector2 | undefined;
     } = {
         /** 正与何商人交易，需交易后才能记录 @type {minecraft.Entity | undefined} */
         trader: void 0,
 
         /** 正在使用的类别 */
-        category: data.BedwarsItemShopitemCategory.QuickBuy,
+        category: ItemShopCategory.QuickBuy,
 
         /** 玩家当前的旋转角度 @type {minecraft.Vector2 | undefined} */
         rotation: void 0,
@@ -5078,10 +4741,10 @@ export class BedwarsPlayer {
         else if (this.team.bedIsExist) {
             // 如果是退出重进的玩家，按照退出重进玩家的时间设置重生时间
             if (this.rejoined) {
-                this.respawnTime = settings.respawnTime.rejoinedPlayers;
+                this.respawnTime = bedwarsGame.settings.respawnTime.rejoinedPlayers;
                 this.rejoined = false;
             } else {
-                this.respawnTime = settings.respawnTime.normalPlayers;
+                this.respawnTime = bedwarsGame.settings.respawnTime.normalPlayers;
             }
         } else this.setEliminated();
 
@@ -5106,7 +4769,8 @@ export class BedwarsPlayer {
          * @param killerData 击杀者的起床战争信息
          */
         const killedByOthers = (deathType: DeathType, killerData: BedwarsPlayer) => {
-            if (showMessage !== false) killStyleManager.get(killerData.player).showKillPlayerMessage(killerData, this, deathType);
+            if (showMessage !== false)
+                bedwarsGame.killStyleManager.get(killerData.player).showKillPlayerMessage(killerData, this, deathType);
             killerData.getBonus(this);
         };
 
@@ -5152,7 +4816,7 @@ export class BedwarsPlayer {
         // --- 其它功能 ---、
         // 移除玩家的物品和经验
         lib.ItemUtils.removeItem(this.player);
-        switch (settings.killBonus.loseLevelTierInExpMode) {
+        switch (bedwarsGame.settings.killBonus.loseLevelTierInExpMode) {
             case LoseLevelTier.Never:
             default:
                 break;
@@ -5308,7 +4972,7 @@ export class BedwarsPlayer {
             const resourceData = data.resourceData(data.BedwarsResourceType.Level);
             // 获取经验对应的数量，如果没有经验则直接终止运行
             const levelAmount = (() => {
-                switch (settings.killBonus.loseLevelTierInExpMode) {
+                switch (bedwarsGame.settings.killBonus.loseLevelTierInExpMode) {
                     case LoseLevelTier.Never:
                     default:
                         return 0;
@@ -5528,8 +5192,8 @@ class BedwarsClassicItemShopitem extends BedwarsItemShopitem {
         super(system, playerData, itemData);
     }
 
-    /** @override @param {data.BedwarsItemShopitemCategory} category @param {BedwarsSystem} system @param {BedwarsPlayer} playerData */
-    static getInstances(category: data.BedwarsItemShopitemCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
+    /** @override @param {ItemShopCategory} category @param {BedwarsSystem} system @param {BedwarsPlayer} playerData */
+    static getInstances(category: ItemShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
         return BedwarsItemShopitem.getCategoryItemData(category)
             .filter(data => data.description.modeEnabled?.classic !== false)
             .map(data => new BedwarsClassicItemShopitem(system, playerData, data));
@@ -5543,7 +5207,7 @@ class BedwarsClassicUpgradeShopitem extends BedwarsUpgradeShopitem {
     }
 
     /** @override @param {"upgrade"|"trap"} category @param {BedwarsSystem} system @param {BedwarsPlayer} playerData */
-    static getInstances(category: data.BedwarsItemShopitemCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
+    static getInstances(category: ItemShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
         return BedwarsUpgradeShopitem.getCategoryItemData(category)
             .filter(data => data.description.modeEnabled?.classic !== false)
             .map(data => new BedwarsClassicUpgradeShopitem(system, playerData, data));
@@ -5551,15 +5215,15 @@ class BedwarsClassicUpgradeShopitem extends BedwarsUpgradeShopitem {
 }
 /** 经典模式物品类商人 */
 class BedwarsClassicItemTrader extends BedwarsItemTrader {
-    /** @param {BedwarsSystem} system @param {data.TraderData} traderData */
-    constructor(system: BedwarsSystem, traderData: data.TraderData) {
+    /** @param {BedwarsSystem} system @param {TraderData} traderData */
+    constructor(system: BedwarsSystem, traderData: TraderData) {
         super(system, traderData);
     }
 }
 /** 经典模式团队升级类商人 */
 class BedwarsClassicUpgradeTrader extends BedwarsUpgradeTrader {
-    /** @param {BedwarsSystem} system @param {data.TraderData} traderData */
-    constructor(system: BedwarsSystem, traderData: data.TraderData) {
+    /** @param {BedwarsSystem} system @param {TraderData} traderData */
+    constructor(system: BedwarsSystem, traderData: TraderData) {
         super(system, traderData);
     }
 }
@@ -5577,9 +5241,9 @@ class BedwarsClassicMap extends BedwarsMap {
         name: "钻石生成点 II 级",
     };
 
-    /** @param {BedwarsSystem} system @param {data.BedwarsMapData} mapData */
-    constructor(system: BedwarsSystem, mapData: data.BedwarsMapData) {
-        super(system, mapData);
+    /** @param {BedwarsSystem} system @param {MapData} mapData */
+    constructor(system: BedwarsSystem, mapData: MapData) {
+        super(system, mapData, data.BedwarsModeType.Classic);
         // ===== 类型注释（无实际用途） =====
         /** @type {(BedwarsClassicItemTrader | BedwarsClassicUpgradeTrader)[]} */ this.traders;
         /** @type {(BedwarsClassicItemTrader | BedwarsClassicUpgradeTrader)[]} */ this.tradingTraders;
@@ -5590,19 +5254,19 @@ class BedwarsClassicMap extends BedwarsMap {
         switch (mode) {
             case "twoTeams":
             default:
-                return settings.mapEnabled.classicTwoTeamsEnabled ? Object.values(data.mapData.classic.twoTeams) : [];
+                return bedwarsGame.settings.mapEnabled.classicTwoTeamsEnabled ? Object.values(twoTeamMaps) : [];
             case "fourTeams":
-                return settings.mapEnabled.classicFourTeamsEnabled ? Object.values(data.mapData.classic.fourTeams) : [];
+                return bedwarsGame.settings.mapEnabled.classicFourTeamsEnabled ? Object.values(fourTeamMaps) : [];
             case "eightTeams":
-                return settings.mapEnabled.classicEightTeamsEnabled ? Object.values(data.mapData.classic.eightTeams) : [];
+                return bedwarsGame.settings.mapEnabled.classicEightTeamsEnabled ? Object.values(eightTeamMaps) : [];
         }
     }
 
     /** 为地图添加队伍
      * @override
-     * @param {data.TeamData} teamData
+     * @param {MapTeamData} teamData
      */
-    addTeam(teamData: TeamData) {
+    addTeam(teamData: MapTeamData) {
         let team = new BedwarsClassicTeam(this.system, this, teamData);
         this.teams.push(team);
         this.aliveTeams.push(team);
@@ -5610,9 +5274,9 @@ class BedwarsClassicMap extends BedwarsMap {
     }
 
     /** 添加商人
-     * @param {data.TraderData} traderData
+     * @param {TraderData} traderData
      */
-    addTrader(traderData: data.TraderData) {
+    addTrader(traderData: TraderData) {
         const traderDataObject =
             traderData.type == "item"
                 ? new BedwarsClassicItemTrader(this.system, traderData)
@@ -5623,8 +5287,8 @@ class BedwarsClassicMap extends BedwarsMap {
 }
 /** 经典模式队伍 */
 class BedwarsClassicTeam extends BedwarsTeam {
-    /** @param {BedwarsSystem} system @param {BedwarsMap} map @param {data.TeamData} teamData */
-    constructor(system: BedwarsSystem, map: BedwarsMap, teamData: TeamData) {
+    /** @param {BedwarsSystem} system @param {BedwarsMap} map @param {MapTeamData} teamData */
+    constructor(system: BedwarsSystem, map: BedwarsMap, teamData: MapTeamData) {
         super(system, map, teamData);
     }
 }
@@ -5732,7 +5396,7 @@ class BedwarsCaptureMode extends BedwarsMode {
                 team.players
                     .filter(p => p.isEliminated)
                     .forEach(p => {
-                        p.respawnTime = settings.respawnTime.normalPlayers;
+                        p.respawnTime = bedwarsGame.settings.respawnTime.normalPlayers;
                         p.isEliminated = false;
                     });
                 this.timelinePlayerRespawn();
@@ -5887,7 +5551,7 @@ class BedwarsCaptureMode extends BedwarsMode {
         infoboardTexts.push("");
 
         // 添加作者信息
-        infoboardTexts.push(`§e${settings.miscellaneous.infoboardLastLine}`);
+        infoboardTexts.push(`§e${bedwarsGame.settings.miscellaneous.infoboardLastLine}`);
 
         player.onScreenDisplay.setActionBar(infoboardTexts.join("§r\n"));
     }
@@ -5960,8 +5624,8 @@ class BedwarsCaptureItemShopitem extends BedwarsItemShopitem {
         super(system, playerData, itemData);
     }
 
-    /** @override @param {data.BedwarsItemShopitemCategory} category @param {BedwarsSystem} system @param {BedwarsPlayer} playerData */
-    static getInstances(category: data.BedwarsItemShopitemCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
+    /** @override @param {ItemShopCategory} category @param {BedwarsSystem} system @param {BedwarsPlayer} playerData */
+    static getInstances(category: ItemShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
         return BedwarsItemShopitem.getCategoryItemData(category)
             .filter(data => data.description.modeEnabled?.capture !== false)
             .map(data => new BedwarsCaptureItemShopitem(system, playerData, data));
@@ -5975,7 +5639,7 @@ class BedwarsCaptureUpgradeShopitem extends BedwarsUpgradeShopitem {
     }
 
     /** @override @param {"upgrade"|"trap"} category @param {BedwarsSystem} system @param {BedwarsPlayer} playerData */
-    static getInstances(category: data.BedwarsItemShopitemCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
+    static getInstances(category: ItemShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
         return BedwarsUpgradeShopitem.getCategoryItemData(category)
             .filter(data => data.description.modeEnabled?.capture !== false)
             .map(data => new BedwarsCaptureUpgradeShopitem(system, playerData, data));
@@ -5986,8 +5650,8 @@ class BedwarsCaptureItemTrader extends BedwarsItemTrader {
     /** @todo 运行时附加字段，类型待精化 */
     declare currentClass: any;
 
-    /** @param {BedwarsSystem} system @param {data.TraderData} traderData */
-    constructor(system: BedwarsSystem, traderData: data.TraderData) {
+    /** @param {BedwarsSystem} system @param {TraderData} traderData */
+    constructor(system: BedwarsSystem, traderData: TraderData) {
         super(system, traderData);
         this.currentClass = BedwarsCaptureItemShopitem;
     }
@@ -5997,8 +5661,8 @@ class BedwarsCaptureUpgradeTrader extends BedwarsUpgradeTrader {
     /** @todo 运行时附加字段，类型待精化 */
     declare currentClass: any;
 
-    /** @param {BedwarsSystem} system @param {data.TraderData} traderData */
-    constructor(system: BedwarsSystem, traderData: data.TraderData) {
+    /** @param {BedwarsSystem} system @param {TraderData} traderData */
+    constructor(system: BedwarsSystem, traderData: TraderData) {
         super(system, traderData);
         this.currentClass = BedwarsCaptureUpgradeShopitem;
     }
@@ -6020,9 +5684,9 @@ class BedwarsCaptureMap extends BedwarsMap {
         name: "钻石生成点 II 级",
     };
 
-    /** @param {BedwarsSystem} system @param {data.BedwarsMapData} mapData */
-    constructor(system: BedwarsSystem, mapData: data.BedwarsMapData) {
-        super(system, mapData);
+    /** @param {BedwarsSystem} system @param {MapData} mapData */
+    constructor(system: BedwarsSystem, mapData: MapData) {
+        super(system, mapData, data.BedwarsModeType.Capture);
 
         // ===== 类型注释（无实际用途） =====
         /** @type {BedwarsCaptureTeam[]} */ this.teams;
@@ -6045,14 +5709,14 @@ class BedwarsCaptureMap extends BedwarsMap {
 
     /** @override @param {BedwarsSystem} system @param {"twoTeams"|"fourTeams"|"eightTeams"} mode */
     static getMapData(system: BedwarsSystem, mode: MapTeamScale) {
-        return settings.mapEnabled.captureTwoTeamsEnabled ? Object.values(data.mapData.capture.twoTeams) : [];
+        return bedwarsGame.settings.mapEnabled.captureTwoTeamsEnabled ? Object.values(twoTeamCaptureMaps) : [];
     }
 
     /** 为地图添加队伍
      * @override
-     * @param {data.TeamData} teamData
+     * @param {MapTeamData} teamData
      */
-    addTeam(teamData: TeamData) {
+    addTeam(teamData: MapTeamData) {
         let team = new BedwarsCaptureTeam(this.system, this, teamData);
         this.teams.push(team);
         this.aliveTeams.push(team);
@@ -6060,9 +5724,9 @@ class BedwarsCaptureMap extends BedwarsMap {
     }
 
     /** 添加商人
-     * @param {data.TraderData} traderData
+     * @param {TraderData} traderData
      */
-    addTrader(traderData: data.TraderData) {
+    addTrader(traderData: TraderData) {
         const traderDataObject =
             traderData.type == "item"
                 ? new BedwarsCaptureItemTrader(this.system, traderData)
@@ -6156,8 +5820,8 @@ class BedwarsCaptureTeam extends BedwarsTeam {
         score: 1500,
     };
 
-    /** @param {BedwarsSystem} system @param {BedwarsMap} map @param {data.TeamData} teamData */
-    constructor(system: BedwarsSystem, map: BedwarsMap, teamData: TeamData) {
+    /** @param {BedwarsSystem} system @param {BedwarsMap} map @param {MapTeamData} teamData */
+    constructor(system: BedwarsSystem, map: BedwarsMap, teamData: MapTeamData) {
         super(system, map, teamData);
     }
 
@@ -6228,9 +5892,9 @@ class BedwarsExperienceMode extends BedwarsMode {
                 };
 
                 // 转化主程序
-                converter("bedwars:iron_ingot", settings.resource.ironValue);
-                converter("bedwars:gold_ingot", settings.resource.goldValue);
-                converter("bedwars:emerald", settings.resource.emeraldValue);
+                converter("bedwars:iron_ingot", bedwarsGame.settings.resource.ironValue);
+                converter("bedwars:gold_ingot", bedwarsGame.settings.resource.goldValue);
+                converter("bedwars:emerald", bedwarsGame.settings.resource.emeraldValue);
             },
             {
                 includeItems: ["bedwars:iron_ingot", "bedwars:gold_ingot", "bedwars:emerald"],
@@ -6296,20 +5960,20 @@ class BedwarsExperienceItemShopitem extends BedwarsItemShopitem {
                     // 否则，按照默认值设定
                     switch (this.resourceType) {
                         case data.BedwarsResourceType.Iron:
-                            return settings.resource.ironPrice;
+                            return bedwarsGame.settings.resource.ironPrice;
                         case data.BedwarsResourceType.Gold:
-                            return settings.resource.goldPrice;
+                            return bedwarsGame.settings.resource.goldPrice;
                         case data.BedwarsResourceType.Emerald:
-                            return settings.resource.emeraldPrice;
+                            return bedwarsGame.settings.resource.emeraldPrice;
                         case data.BedwarsResourceType.Level:
                             if (!this.resourceAmplifier) return 1;
                             switch (this.resourceAmplifier) {
                                 case data.BedwarsResourceType.Iron:
-                                    return settings.resource.ironValue;
+                                    return bedwarsGame.settings.resource.ironValue;
                                 case data.BedwarsResourceType.Gold:
-                                    return settings.resource.goldValue;
+                                    return bedwarsGame.settings.resource.goldValue;
                                 case data.BedwarsResourceType.Emerald:
-                                    return settings.resource.emeraldValue;
+                                    return bedwarsGame.settings.resource.emeraldValue;
                             }
                         default:
                             return 1;
@@ -6321,8 +5985,8 @@ class BedwarsExperienceItemShopitem extends BedwarsItemShopitem {
         this.setResourceData();
     }
 
-    /** @override @param {data.BedwarsItemShopitemCategory} category @param {BedwarsSystem} system @param {BedwarsPlayer} playerData */
-    static getInstances(category: data.BedwarsItemShopitemCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
+    /** @override @param {ItemShopCategory} category @param {BedwarsSystem} system @param {BedwarsPlayer} playerData */
+    static getInstances(category: ItemShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
         return BedwarsItemShopitem.getCategoryItemData(category)
             .filter(data => data.description.modeEnabled?.experience !== false)
             .map(data => new BedwarsExperienceItemShopitem(system, playerData, data));
@@ -6336,7 +6000,7 @@ class BedwarsExperienceUpgradeShopitem extends BedwarsUpgradeShopitem {
     }
 
     /** @override @param {"upgrade"|"trap"} category @param {BedwarsSystem} system @param {BedwarsPlayer} playerData */
-    static getInstances(category: data.BedwarsItemShopitemCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
+    static getInstances(category: ItemShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
         return BedwarsUpgradeShopitem.getCategoryItemData(category)
             .filter(data => data.description.modeEnabled?.experience !== false)
             .map(data => new BedwarsExperienceUpgradeShopitem(system, playerData, data));
@@ -6347,8 +6011,8 @@ class BedwarsExperienceItemTrader extends BedwarsItemTrader {
     /** @todo 运行时附加字段，类型待精化 */
     declare currentClass: any;
 
-    /** @param {BedwarsSystem} system @param {data.TraderData} traderData */
-    constructor(system: BedwarsSystem, traderData: data.TraderData) {
+    /** @param {BedwarsSystem} system @param {TraderData} traderData */
+    constructor(system: BedwarsSystem, traderData: TraderData) {
         super(system, traderData);
         this.currentClass = BedwarsExperienceItemShopitem;
     }
@@ -6358,8 +6022,8 @@ class BedwarsExperienceUpgradeTrader extends BedwarsUpgradeTrader {
     /** @todo 运行时附加字段，类型待精化 */
     declare currentClass: any;
 
-    /** @param {BedwarsSystem} system @param {data.TraderData} traderData */
-    constructor(system: BedwarsSystem, traderData: data.TraderData) {
+    /** @param {BedwarsSystem} system @param {TraderData} traderData */
+    constructor(system: BedwarsSystem, traderData: TraderData) {
         super(system, traderData);
         this.currentClass = BedwarsExperienceUpgradeShopitem;
     }
@@ -6381,15 +6045,15 @@ class BedwarsExperienceMap extends BedwarsMap {
         name: "钻石生成点 II 级",
     };
 
-    /** @param {BedwarsSystem} system @param {data.BedwarsMapData} mapData */
-    constructor(system: BedwarsSystem, mapData: data.BedwarsMapData) {
-        super(system, mapData);
+    /** @param {BedwarsSystem} system @param {MapData} mapData */
+    constructor(system: BedwarsSystem, mapData: MapData) {
+        super(system, mapData, data.BedwarsModeType.Experience);
         // ===== 类型注释（无实际用途） =====
         /** @type {(BedwarsExperienceItemTrader | BedwarsExperienceUpgradeTrader)[]} */ this.traders;
         /** @type {(BedwarsExperienceItemTrader | BedwarsExperienceUpgradeTrader)[]} */ this.tradingTraders;
 
-        this.teamResourceSpawnSpeed *= settings.resource.experienceTeamResourceSpeedMultiplier;
-        this.emeraldSpawnerInfo.speed *= settings.resource.experienceEmeraldSpeedMultiplier;
+        this.teamResourceSpawnSpeed *= bedwarsGame.settings.resource.experienceTeamResourceSpeedMultiplier;
+        this.emeraldSpawnerInfo.speed *= bedwarsGame.settings.resource.experienceEmeraldSpeedMultiplier;
 
         this.emeraldSpawnerInfo.countdown = Math.floor(this.emeraldSpawnerInfo.countdown / this.emeraldSpawnerInfo.speed);
         this.ironSpawnTimes = 1;
@@ -6397,32 +6061,22 @@ class BedwarsExperienceMap extends BedwarsMap {
 
     /** @override @param {BedwarsSystem} system @param {"twoTeams"|"fourTeams"|"eightTeams"} mode */
     static getMapData(system: BedwarsSystem, mode: MapTeamScale) {
-        /** @param {data.BedwarsMapData} mapData @returns {data.BedwarsMapData} */
-        const modeConverter = (mapData: data.BedwarsMapData) => {
-            return { ...mapData, description: { ...mapData.description, mode: data.BedwarsModeType.Experience } };
-        };
         switch (mode) {
             case "twoTeams":
             default:
-                return settings.mapEnabled.experienceTwoTeamsEnabled
-                    ? Object.values(data.mapData.classic.twoTeams).map(data => modeConverter(data))
-                    : [];
+                return bedwarsGame.settings.mapEnabled.experienceTwoTeamsEnabled ? Object.values(twoTeamMaps) : [];
             case "fourTeams":
-                return settings.mapEnabled.experienceFourTeamsEnabled
-                    ? Object.values(data.mapData.classic.fourTeams).map(data => modeConverter(data))
-                    : [];
+                return bedwarsGame.settings.mapEnabled.experienceFourTeamsEnabled ? Object.values(fourTeamMaps) : [];
             case "eightTeams":
-                return settings.mapEnabled.experienceEightTeamsEnabled
-                    ? Object.values(data.mapData.classic.eightTeams).map(data => modeConverter(data))
-                    : [];
+                return bedwarsGame.settings.mapEnabled.experienceEightTeamsEnabled ? Object.values(eightTeamMaps) : [];
         }
     }
 
     /** 为地图添加队伍
      * @override
-     * @param {data.TeamData} teamData
+     * @param {MapTeamData} teamData
      */
-    addTeam(teamData: TeamData) {
+    addTeam(teamData: MapTeamData) {
         let team = new BedwarsExperienceTeam(this.system, this, teamData);
         this.teams.push(team);
         this.aliveTeams.push(team);
@@ -6430,9 +6084,9 @@ class BedwarsExperienceMap extends BedwarsMap {
     }
 
     /** 添加商人
-     * @param {data.TraderData} traderData
+     * @param {TraderData} traderData
      */
-    addTrader(traderData: data.TraderData) {
+    addTrader(traderData: TraderData) {
         const traderDataObject =
             traderData.type == "item"
                 ? new BedwarsExperienceItemTrader(this.system, traderData)
@@ -6443,8 +6097,8 @@ class BedwarsExperienceMap extends BedwarsMap {
 }
 /** 经验模式队伍 */
 class BedwarsExperienceTeam extends BedwarsTeam {
-    /** @param {BedwarsSystem} system @param {BedwarsMap} map @param {data.TeamData} teamData */
-    constructor(system: BedwarsSystem, map: BedwarsMap, teamData: TeamData) {
+    /** @param {BedwarsSystem} system @param {BedwarsMap} map @param {MapTeamData} teamData */
+    constructor(system: BedwarsSystem, map: BedwarsMap, teamData: MapTeamData) {
         super(system, map, teamData);
     }
 }
@@ -6602,8 +6256,8 @@ class BedwarsRushItemShopitem extends BedwarsItemShopitem {
         super(system, playerData, itemData);
     }
 
-    /** @override @param {data.BedwarsItemShopitemCategory} category @param {BedwarsSystem} system @param {BedwarsPlayer} playerData */
-    static getInstances(category: data.BedwarsItemShopitemCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
+    /** @override @param {ItemShopCategory} category @param {BedwarsSystem} system @param {BedwarsPlayer} playerData */
+    static getInstances(category: ItemShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
         return BedwarsItemShopitem.getCategoryItemData(category)
             .filter(data => data.description.modeEnabled?.rush !== false)
             .map(data => new BedwarsRushItemShopitem(system, playerData, data));
@@ -6617,7 +6271,7 @@ class BedwarsRushUpgradeShopitem extends BedwarsUpgradeShopitem {
     }
 
     /** @override @param {"upgrade"|"trap"} category @param {BedwarsSystem} system @param {BedwarsPlayer} playerData */
-    static getInstances(category: data.BedwarsItemShopitemCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
+    static getInstances(category: ItemShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
         return BedwarsUpgradeShopitem.getCategoryItemData(category)
             .filter(data => data.description.modeEnabled?.rush !== false)
             .map(data => new BedwarsRushUpgradeShopitem(system, playerData, data));
@@ -6628,8 +6282,8 @@ class BedwarsRushItemTrader extends BedwarsItemTrader {
     /** @todo 运行时附加字段，类型待精化 */
     declare currentClass: any;
 
-    /** @param {BedwarsSystem} system @param {data.TraderData} traderData */
-    constructor(system: BedwarsSystem, traderData: data.TraderData) {
+    /** @param {BedwarsSystem} system @param {TraderData} traderData */
+    constructor(system: BedwarsSystem, traderData: TraderData) {
         super(system, traderData);
         this.currentClass = BedwarsRushItemShopitem;
     }
@@ -6639,8 +6293,8 @@ class BedwarsRushUpgradeTrader extends BedwarsUpgradeTrader {
     /** @todo 运行时附加字段，类型待精化 */
     declare currentClass: any;
 
-    /** @param {BedwarsSystem} system @param {data.TraderData} traderData */
-    constructor(system: BedwarsSystem, traderData: data.TraderData) {
+    /** @param {BedwarsSystem} system @param {TraderData} traderData */
+    constructor(system: BedwarsSystem, traderData: TraderData) {
         super(system, traderData);
         this.currentClass = BedwarsRushUpgradeShopitem;
     }
@@ -6659,9 +6313,9 @@ class BedwarsRushMap extends BedwarsMap {
         name: "床自毁",
     };
 
-    /** @param {BedwarsSystem} system @param {data.BedwarsMapData} mapData */
-    constructor(system: BedwarsSystem, mapData: data.BedwarsMapData) {
-        super(system, mapData);
+    /** @param {BedwarsSystem} system @param {MapData} mapData */
+    constructor(system: BedwarsSystem, mapData: MapData) {
+        super(system, mapData, data.BedwarsModeType.Rush);
         // ===== 类型注释（无实际用途） =====
         /** @type {(BedwarsRushItemTrader | BedwarsRushUpgradeTrader)[]} */ this.traders;
         /** @type {(BedwarsRushItemTrader | BedwarsRushUpgradeTrader)[]} */ this.tradingTraders;
@@ -6669,37 +6323,27 @@ class BedwarsRushMap extends BedwarsMap {
         this.diamondSpawnerInfo.level = 3;
         this.emeraldSpawnerInfo.level = 3;
         // 限制队伍岛生成资源的速度
-        this.teamResourceSpawnSpeed *= settings.resource.rushSpeedMultiplier;
+        this.teamResourceSpawnSpeed *= bedwarsGame.settings.resource.rushSpeedMultiplier;
     }
 
     /** @override @param {BedwarsSystem} system @param {"twoTeams"|"fourTeams"|"eightTeams"} mode */
     static getMapData(system: BedwarsSystem, mode: MapTeamScale) {
-        /** @param {data.BedwarsMapData} mapData @returns {data.BedwarsMapData} */
-        const modeConverter = (mapData: data.BedwarsMapData) => {
-            return { ...mapData, description: { ...mapData.description, mode: data.BedwarsModeType.Rush } };
-        };
         switch (mode) {
             case "twoTeams":
             default:
-                return settings.mapEnabled.rushTwoTeamsEnabled
-                    ? Object.values(data.mapData.classic.twoTeams).map(data => modeConverter(data))
-                    : [];
+                return bedwarsGame.settings.mapEnabled.rushTwoTeamsEnabled ? Object.values(twoTeamMaps) : [];
             case "fourTeams":
-                return settings.mapEnabled.rushFourTeamsEnabled
-                    ? Object.values(data.mapData.classic.fourTeams).map(data => modeConverter(data))
-                    : [];
+                return bedwarsGame.settings.mapEnabled.rushFourTeamsEnabled ? Object.values(fourTeamMaps) : [];
             case "eightTeams":
-                return settings.mapEnabled.rushEightTeamsEnabled
-                    ? Object.values(data.mapData.classic.eightTeams).map(data => modeConverter(data))
-                    : [];
+                return bedwarsGame.settings.mapEnabled.rushEightTeamsEnabled ? Object.values(eightTeamMaps) : [];
         }
     }
 
     /** 为地图添加队伍
      * @override
-     * @param {data.TeamData} teamData
+     * @param {MapTeamData} teamData
      */
-    addTeam(teamData: TeamData) {
+    addTeam(teamData: MapTeamData) {
         let team = new BedwarsRushTeam(this.system, this, teamData);
         this.teams.push(team);
         this.aliveTeams.push(team);
@@ -6707,9 +6351,9 @@ class BedwarsRushMap extends BedwarsMap {
     }
 
     /** 添加商人
-     * @param {data.TraderData} traderData
+     * @param {TraderData} traderData
      */
-    addTrader(traderData: data.TraderData) {
+    addTrader(traderData: TraderData) {
         const traderDataObject =
             traderData.type == "item"
                 ? new BedwarsRushItemTrader(this.system, traderData)
@@ -6720,8 +6364,8 @@ class BedwarsRushMap extends BedwarsMap {
 }
 /** 疾速模式队伍 */
 class BedwarsRushTeam extends BedwarsTeam {
-    /** @param {BedwarsSystem} system @param {BedwarsMap} map @param {data.TeamData} teamData */
-    constructor(system: BedwarsSystem, map: BedwarsMap, teamData: TeamData) {
+    /** @param {BedwarsSystem} system @param {BedwarsMap} map @param {MapTeamData} teamData */
+    constructor(system: BedwarsSystem, map: BedwarsMap, teamData: MapTeamData) {
         super(system, map, teamData);
         // 拉满各队伍锻炉等级
         this.teamUpgrades.forge = 4;

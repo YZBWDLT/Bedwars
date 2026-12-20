@@ -126,6 +126,7 @@
         "bedwars_purple_bed": { "textures": "textures/items/bed_purple" },
         "bedwars_orange_bed": { "textures": "textures/items/bed_orange" },
         "bedwars_brown_bed": { "textures": "textures/items/bed_brown" },
+        "bedwars_select_team_none": { "textures": "textures/blocks/barrier" },
 
         "bedwars_map_settings": { "textures": "textures/items/map_settings" },
         "bedwars_kill_style": { "textures": "textures/items/diamond_sword" },

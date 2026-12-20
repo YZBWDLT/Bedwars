@@ -117,6 +117,11 @@ export class EntityUtils {
             .filter(entity => entity.typeId != "minecraft:player")
             .forEach(entity => entity.remove());
     }
+
+    /** 判断两个实体是否实际上为同一个实体。 */
+    static isSame(entity1: minecraft.Entity, entity2: minecraft.Entity): boolean {
+        return entity1.id === entity2.id;
+    }
 }
 
 /** 玩家操作工具。 */

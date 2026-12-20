@@ -1,7 +1,7 @@
 // *-*-*-*-*-*-* 击杀样式注册表 *-*-*-*-*-*-*
 // 记录所有可能的击杀样式。
 
-import type { KillStyleData } from "../system/killStyle";
+import type { KillStyleData } from "../system/features/killStyle";
 
 /** 所有的击杀样式设置，第一项为默认样式。 */
 export const killStyles: KillStyleData[] = [

@@ -63,6 +63,7 @@ export class BedwarsPlayer {
         canBridge: false,
     };
 
+    // #endregion
     // #region - 受伤判定
 
     /** 上一个攻击该玩家的玩家。 */
@@ -77,6 +78,7 @@ export class BedwarsPlayer {
     /** 尝试移除玩家的隐身状态，返回是否成功移除。 */
     removeInvisibilityEffect() {}
 
+    // #endregion
     // #region - 死亡与淘汰判定
 
     /** 该玩家是否已死亡。 */
@@ -92,7 +94,14 @@ export class BedwarsPlayer {
     deathType?: DeathType;
 
     /** 设置玩家为已死亡，同时检查床的存在性，如果没有床则设为已淘汰。 */
-    setDead(data: SetDeadData) {}
+    setDead(data: SetDeadData) {
+        // 执行所有物品的死亡事件
+        this.game.itemManager.getItems().forEach(item => {
+            const diedComponent = item.itemDefinition.components.playerDied;
+            if (!diedComponent) return;
+            diedComponent(this, item);
+        });
+    }
 
     /** 设置玩家为已淘汰。 */
     setEliminated() {}
@@ -103,17 +112,23 @@ export class BedwarsPlayer {
     /** 给予击杀自己的玩家奖励。 */
     giveKillerBonus() {}
 
+    // #endregion
     // #region - 重生判定
 
     /** 重生倒计时，玩家在死亡后需要多久才能重生，为 0 时触发重生函数，为负数时则代表该玩家不能重生，单位：秒 */
     respawnTime = 0;
 
     /** 重生该玩家。 */
-    respawn() {}
+    respawn() {
+        // 执行所有物品的重生事件
+        this.game.itemManager.getItems().forEach(item => {
+            const respawnComponent = item.itemDefinition.components.playerRespawned;
+            if (!respawnComponent) return;
+            respawnComponent(this, item);
+        });
+    }
 
-    /** 生成时（游戏刚开始和重生时）给予装备。 */
-    private giveEquipmentWhileSpawn() {}
-
+    // #endregion
     // #region - 击杀判定
 
     /** 该玩家使用的击杀样式信息。 */
@@ -128,35 +143,7 @@ export class BedwarsPlayer {
     /** 玩家的破坏床数。 */
     destroyBedCount = 0;
 
-    // #region - 道具
-
-    /** 镐子的等级，0：无，1：木，2：铁，3：金，4：钻石 */
-    pickaxeTier: number = 0;
-
-    /** 斧子的等级，0：无，1：木，2：铁，3：金，4：钻石 */
-    axeTier: number = 0;
-
-    /** 盔甲的等级，1：皮革，2：锁链，3：铁，4：钻石 */
-    armorTier: number = 1;
-
-    /** 是否有剪刀 */
-    hasShears = false;
-
-    /** 魔法牛奶剩余时长，剩余 0 秒时为禁用状态，单位：秒 */
-    magicMilkCountdown = 0;
-
-    /** 给予玩家镐子。 */
-    givePickaxe() {}
-
-    /** 给予玩家斧头。 */
-    giveAxe() {}
-
-    /** 给予玩家剪刀 */
-    giveShears() {}
-
-    /** 给予玩家盔甲。 */
-    giveArmor() {}
-
+    // #endregion
     // #region - 物品锁定
 
     /** 是否锁定了所有物品 */
@@ -168,6 +155,7 @@ export class BedwarsPlayer {
     /** 解锁玩家物品栏的全部物品 */
     unlockAllItems() {}
 
+    // #endregion
     // #region - 交易
 
     /** 正与何商人交易，需交易后才能记录。 */

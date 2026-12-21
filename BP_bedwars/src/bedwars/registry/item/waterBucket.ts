@@ -1,4 +1,6 @@
 // *-*-*-*-*-*-* 水桶 *-*-*-*-*-*-*
+// 水桶是一种实用道具。
+// 会在使用后清除掉空桶。
 
 import * as lib from "../../lib";
 import { ItemShopCategory, ResourceType } from "../../system/common";

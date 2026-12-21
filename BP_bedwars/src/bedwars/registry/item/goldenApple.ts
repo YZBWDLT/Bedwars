@@ -1,4 +1,6 @@
 // *-*-*-*-*-*-* 金苹果 *-*-*-*-*-*-*
+// 金苹果允许玩家快速回血。
+// 最多只能提供两颗心的伤害吸收效果，禁止多次叠加。
 
 import { ItemShopCategory, ResourceType } from "../../system/common";
 import type { BedwarsItemDefinition } from "../../system/item";

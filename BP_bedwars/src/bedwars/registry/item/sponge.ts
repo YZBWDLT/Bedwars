@@ -1,4 +1,6 @@
 // *-*-*-*-*-*-* 海绵 *-*-*-*-*-*-*
+// 海绵是一种可用于吸水的方块。
+// 会给予原版的海绵，而不是自定义方块。
 
 import { ItemShopCategory, ResourceType } from "../../system/common";
 import type { BedwarsItemDefinition } from "../../system/item";

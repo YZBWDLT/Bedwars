@@ -1,4 +1,5 @@
 // *-*-*-*-*-*-* 黑曜石 *-*-*-*-*-*-*
+// 黑曜石是一种极其坚硬的的保护床的方块。
 
 import { ItemShopCategory, ModeType, ResourceType } from "../../system/common";
 import type { BedwarsItemDefinition } from "../../system/item";
@@ -19,3 +20,6 @@ export const obsidian: BedwarsItemDefinition = {
     },
     components: {},
 };
+
+// [TODO Later] 目前，黑曜石无法防止玻璃后方的方块被炸毁。
+//              因此，未来需要添加黑曜石的射线检测。对于防爆玻璃也是同理。

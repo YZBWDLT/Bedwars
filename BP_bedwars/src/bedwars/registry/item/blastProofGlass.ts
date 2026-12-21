@@ -1,4 +1,5 @@
 // *-*-*-*-*-*-* 防爆玻璃 *-*-*-*-*-*-*
+// 防爆玻璃不会在爆炸中被破坏。
 
 import { ItemShopCategory, ResourceType } from "../../system/common";
 import type { BedwarsItemDefinition } from "../../system/item";
@@ -19,4 +20,5 @@ export const blastProofGlass: BedwarsItemDefinition = {
     components: {},
 };
 
-// [TODO Later] 之后需要进一步优化防爆玻璃的表现。
+// [TODO Later] 目前，防爆玻璃无法防止玻璃后方的方块被炸毁。
+//              因此，未来需要添加防爆玻璃的射线检测。

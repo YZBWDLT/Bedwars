@@ -1,4 +1,6 @@
 // *-*-*-*-*-*-* 魔法牛奶 *-*-*-*-*-*-*
+// 魔法牛奶是一种实用道具。
+// 喝下魔法牛奶后，允许玩家免疫陷阱 30 秒钟。
 
 import { PlayerUtils } from "../../lib";
 import { CountdownEndedReason, ItemShopCategory, ResourceType } from "../../system/common";

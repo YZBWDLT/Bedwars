@@ -1,4 +1,6 @@
 // *-*-*-*-*-*-* 硬化粘土 *-*-*-*-*-*-*
+// 硬化粘土是一种常用的保护床的方块。
+// 在购买时，会根据玩家的队伍自动获得对应颜色的羊毛。
 
 import { ItemShopCategory, ResourceType } from "../../system/common";
 import type { BedwarsItemDefinition } from "../../system/item";

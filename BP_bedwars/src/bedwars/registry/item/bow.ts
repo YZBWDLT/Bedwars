@@ -1,4 +1,5 @@
 // *-*-*-*-*-*-* 弓 *-*-*-*-*-*-*
+// 给予玩家一把弓，不附赠箭。
 
 import { ItemShopCategory, ResourceType } from "../../system/common";
 import type { BedwarsItemDefinition } from "../../system/item";

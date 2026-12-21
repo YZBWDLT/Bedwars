@@ -9,6 +9,7 @@ import type { BedwarsGame } from "./game";
 import { ResourceSpawner } from "./resource";
 import type { BedwarsPlayer } from "./player";
 import type { Price } from "./item";
+import { teamUpgrades } from "../registry/teamUpgrade";
 
 // #region 队伍
 
@@ -87,6 +88,10 @@ export class BedwarsTeam {
             initialSpawnCountdown: game.settings.resource.emeraldInterval,
             enabled: false,
         });
+
+        // 为队伍添加团队升级
+        // [TODO Later] 目前加入的是所有团队升级，未来会进一步限制
+        this.teamUpgrades = Object.values(teamUpgrades).map(teamUpgrade => new TeamUpgrade(game, this, teamUpgrade));
     }
 
     /** 本局起床战争游戏。 */
@@ -150,8 +155,16 @@ export class BedwarsTeam {
     // #endregion
     // #region - 团队升级与陷阱
 
+    /** 该队伍的所有团队升级。 */
+    readonly teamUpgrades: TeamUpgrade[];
+
+    /** 获取队伍的团队升级。 */
+    getTeamUpgrade(id: string) {
+        return this.teamUpgrades.find(teamUpgrade => teamUpgrade.id === id);
+    }
+
     /** 该队伍当前拥有的陷阱。 */
-    trap: TeamTrap[] = [];
+    traps: TeamTrap[] = [];
 
     /** 陷阱冷却，在冷却期间无法触发陷阱。 */
     trapCooldown: number = 0;
@@ -161,8 +174,8 @@ export class BedwarsTeam {
      * @returns 返回是否成功添加。
      */
     addTrap(definition: TeamTrapDefinition): boolean {
-        if (this.trap.length >= 3) return false;
-        this.trap.push(new TeamTrap(this.game, this, definition));
+        if (this.traps.length >= 3) return false;
+        this.traps.push(new TeamTrap(this.game, this, definition));
         this.runTrapTrigger();
         return true;
     }
@@ -180,7 +193,7 @@ export class BedwarsTeam {
 
                 // 如果该队伍不再存在陷阱，则终止运行
                 // P.S. 这一步放在冷却后面，防止触发最后一个陷阱不冷却直接终止
-                if (this.trap.length === 0) return false;
+                if (this.traps.length === 0) return false;
 
                 // 检查本队周围是否有符合条件的敌人
                 const enemy = this.game.getPlayers({ includeDeadPlayer: false, excludeTeams: [this.id] }).filter(playerData => {
@@ -197,7 +210,7 @@ export class BedwarsTeam {
                 if (!enemy) return;
 
                 // 如果有敌人，触发本队的第一个陷阱
-                const firstTrap = this.trap.shift() as TeamTrap; // P.S. 前文已经确保陷阱有至少一个，因此这里不会是 undefined
+                const firstTrap = this.traps.shift() as TeamTrap; // P.S. 前文已经确保陷阱有至少一个，因此这里不会是 undefined
                 firstTrap.trigger(enemy);
                 this.trapCooldown = 30;
             },
@@ -298,6 +311,7 @@ export class TeamUpgrade {
         this.team = team;
         this.definition = definition;
         this.highestTier = definition.shopData.tiers.length;
+        this.id = definition.description.id;
     }
 
     /** 本局起床战争游戏。 */
@@ -308,6 +322,9 @@ export class TeamUpgrade {
 
     /** 该团队升级的定义。 */
     readonly definition: TeamUpgradeDefinition;
+
+    /** 该团队升级的 ID。 */
+    readonly id: string;
 
     // #region - 升级
 

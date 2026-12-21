@@ -2,10 +2,11 @@
 // 保存起床战争的物品数据及相关方法。
 
 import { Block, Direction, world, type RawMessage } from "@minecraft/server";
-import { CountdownEndedReason, type ItemShopCategory, type ModeType, type ResourceType } from "./common";
+import { CountdownEndedReason, TierChangeReason, type ItemShopCategory, type ModeType, type ResourceType } from "./common";
 import type { BedwarsPlayer } from "./player";
 import type { BedwarsGame } from "./game";
 import { gameSystem, type ItemOptions } from "../lib";
+import type { TeamUpgrade } from "./team";
 
 // #region 物品定义格式
 
@@ -14,8 +15,8 @@ export interface BedwarsItemDefinition {
     /** 物品描述。 */
     readonly description: BedwarsItemDescription;
 
-    /** 物品商店信息，从商店里在什么位置可以购买到此物品。 */
-    readonly shopData: BedwarsItemShopData;
+    /** 物品商店信息。若物品不在商店中出售，则不指定。 */
+    readonly shopData?: BedwarsItemShopData;
 
     /** 物品组件。 */
     readonly components: BedwarsItemComponent;
@@ -23,12 +24,15 @@ export interface BedwarsItemDefinition {
 
 /** 起床战争物品描述。 */
 export interface BedwarsItemDescription {
-    /** 起床战争物品 ID。 */
+    /** 物品 ID。 */
     readonly id: string;
+
+    /** 物品的初始等级。默认值为`0`。 */
+    readonly initialTier?: number;
 }
 
-/** 起床战争物品在商店内的信息。 */
-export interface BedwarsItemShopData {
+/** 单等级物品在商店内的信息。 */
+export interface BedwarsSingleItemShopData {
     /** 物品在商店中的分类。 */
     readonly category: ItemShopCategory;
 
@@ -36,7 +40,7 @@ export interface BedwarsItemShopData {
     readonly iconId: string;
 
     /** 物品在商店内的简介，通过 lore 显示到商店物品上。 */
-    readonly description: RawMessage[];
+    readonly description?: RawMessage[];
 
     /** 物品的价格。 */
     readonly price: Price;
@@ -45,7 +49,7 @@ export interface BedwarsItemShopData {
     readonly resultId?: string | ((purchaser: BedwarsPlayer) => string);
 
     /** 给予的物品的额外附加选项。必须指定`resultId`。若不指定则按照默认方式给予物品。 */
-    readonly resultItemOptions?: ItemOptions;
+    readonly resultItemOptions?: ItemOptions | ((purchaser: BedwarsPlayer) => ItemOptions);
 
     /** 物品在单挑模式的价格。默认值：`price`。 */
     readonly priceInSolo?: Price;
@@ -71,6 +75,76 @@ export interface BedwarsItemShopData {
     /** 当成功购买后执行的函数。 */
     readonly onPurchased?: (purchaser: BedwarsPlayer) => void;
 }
+
+/** 多等级物品单个等级的数据。 */
+export interface BedwarsItemTierData {
+    /** 物品在商店内的简介，通过 lore 显示到商店物品上。 */
+    readonly description?: RawMessage[];
+
+    /** 该等级的价格。若不指定，则该等级无法从商店购买，仅可作为初始等级或中间等级使用。 */
+    readonly price?: Price;
+
+    /** 该等级在单挑模式的价格。默认值：`price`。 */
+    readonly priceInSolo?: Price;
+
+    /** 该等级在经验模式中的价格。默认值：`price.resource 的价值 × price.amount`。
+     * @remarks 该配置可由设置自定义。
+     */
+    priceInExperienceMode?: number;
+
+    /** 该等级给予的物品 ID。若不指定则不给予任何物品。 */
+    readonly resultId?: string | ((purchaser: BedwarsPlayer) => string);
+
+    /** 该等级给予物品的额外附加选项。必须指定`resultId`。 */
+    readonly resultItemOptions?: ItemOptions | ((purchaser: BedwarsPlayer) => ItemOptions);
+
+    /** 该等级一次给予的数量。默认值：`1`。 */
+    readonly amount?: number;
+
+    /** 该等级在商店中显示的物品 ID。默认值：`shopData.iconId`。 */
+    readonly iconId?: string;
+
+    /** 当成功购买后执行的函数。 */
+    readonly onPurchased?: (purchaser: BedwarsPlayer) => void;
+}
+
+/** 多等级物品在商店内的信息。 */
+export interface BedwarsTieredItemShopData {
+    /** 物品在商店中的分类。 */
+    readonly category: ItemShopCategory;
+
+    /** 物品在商店中的默认物品 ID。 */
+    readonly iconId: string;
+
+    /** 各等级的数据。下标 + 1 对应物品等级。 */
+    readonly tiers: BedwarsItemTierData[];
+
+    /** 商店展示方式。
+     * - `singleSlot`：所有等级共用一个商店槽位，只显示当前等级和下一等级（例如镐、斧）。
+     * - `perTier`：每个可购买的等级单独占一个商店槽位（例如盔甲）。
+     * 默认值：`singleSlot`。
+     */
+    readonly displayMode?: "singleSlot" | "perTier";
+
+    /** 升级方式。
+     * - `sequential`：只能逐级购买。
+     * - `anyHigher`：可以直接购买任意更高等级。
+     * - `any`：可以直接购买任意等级。
+     * 默认值：`sequential`。
+     */
+    readonly upgradeMode?: "sequential" | "anyHigher" | "any";
+
+    /** 是否为快速购买物品。默认值：`false`。
+     * @deprecated 在未来，该功能将下放给玩家自定义设置，而非在物品定义中设置。
+     */
+    readonly isQuickBuy?: boolean;
+
+    /** 在何模式下禁用。 */
+    disabledMode?: Partial<Record<ModeType, boolean>>;
+}
+
+/** 起床战争物品在商店内的信息。 */
+export type BedwarsItemShopData = BedwarsSingleItemShopData | BedwarsTieredItemShopData;
 
 /** 物品的价格。 */
 export interface Price {
@@ -119,14 +193,20 @@ export interface BedwarsItemComponent {
      */
     blockPlaced?: BedwarsItemEventComponent<[block: Block, blockFace: Direction]>;
 
-    /** 物品倒计时结束组件，当物品倒计时结束后执行的函数。 */
+    /** 玩家重生组件。当有玩家重生后执行的函数。 */
+    playerRespawned?: (playerData: BedwarsPlayer, item: BedwarsItem) => void;
+
+    /** 玩家死亡组件。当有玩家死亡后执行的函数。 */
+    playerDied?: (playerData: BedwarsPlayer, item: BedwarsItem) => void;
+
+    /** 物品倒计时结束组件。当物品倒计时结束后执行的函数。 */
     countdownEnded?: (playerData: BedwarsPlayer, item: BedwarsItem, reason: CountdownEndedReason) => void;
+
+    /** 等级更改组件。当该物品的等级更改后执行的函数。 */
+    tierChanged?: (playerData: BedwarsPlayer, item: BedwarsItem, reason: TierChangeReason) => void;
 }
 
-// --- 物品定义的倒计时操作 ---
-
 // #endregion
-
 // #region 起床战争物品
 
 /** 代表一个起床战争物品。 */
@@ -141,7 +221,7 @@ export class BedwarsItem {
     /** 本局起床战争游戏。 */
     readonly game: BedwarsGame;
 
-    // ===== 基础定义 =====
+    // #region - 基础定义
 
     /** 该物品的定义。 */
     readonly itemDefinition: BedwarsItemDefinition;
@@ -149,9 +229,8 @@ export class BedwarsItem {
     /** 该物品的 ID。 */
     readonly id: string;
 
-    // ===== 物品购买 =====
-
-    // ===== 物品倒计时 =====
+    // #endregion
+    // #region - 物品倒计时
 
     /** 物品倒计时管理器。键为玩家 ID，值为剩余的倒计时，单位：秒。 */
     private readonly countdownManager: Map<string, number> = new Map();
@@ -199,6 +278,54 @@ export class BedwarsItem {
             20,
         );
     }
+
+    // #endregion
+    // #region - 物品等级
+
+    /** 物品等级管理器。键为玩家 ID，值为玩家当前该物品的等级。 */
+    private readonly tierManager: Map<string, number> = new Map();
+
+    /** 设置玩家的物品等级。 */
+    setTier(playerData: BedwarsPlayer, tier: number, reason: TierChangeReason) {
+        this.tierManager.set(playerData.player.id, tier);
+        this.itemDefinition.components.tierChanged?.(playerData, this, reason);
+    }
+
+    /** 获取当前玩家该物品的等级。 */
+    getTier(playerData: BedwarsPlayer): number {
+        return this.tierManager.get(playerData.player.id) ?? this.itemDefinition.description.initialTier ?? 0;
+    }
+
+    /** 获取该物品指定等级的数据。仅多等级物品有效。 */
+    getTierData(tier: number): BedwarsItemTierData | undefined {
+        /** 物品的商店信息。 */
+        const shopData = this.itemDefinition.shopData;
+        if (!shopData || !("tiers" in shopData)) return undefined;
+        return shopData.tiers[tier - 1];
+    }
+
+    /** 获取该物品指定等级给予的物品 ID。 */
+    getTierResultId(playerData: BedwarsPlayer, tier: number): string | undefined {
+        const resultId = this.getTierData(tier)?.resultId;
+        return typeof resultId === "function" ? resultId(playerData) : resultId;
+    }
+
+    /** 获取该物品指定等级给予物品的附加选项。 */
+    getTierResultItemOptions(playerData: BedwarsPlayer, tier: number): ItemOptions | undefined {
+        const resultItemOptions = this.getTierData(tier)?.resultItemOptions;
+        return typeof resultItemOptions === "function" ? resultItemOptions(playerData) : resultItemOptions;
+    }
+
+    /** 获取该物品所有等级对应的给予物品 ID。 */
+    getTierResultIds(playerData: BedwarsPlayer): string[] {
+        const shopData = this.itemDefinition.shopData;
+        if (!shopData || !("tiers" in shopData)) return [];
+        return shopData.tiers
+            .map((_tierData, index) => this.getTierResultId(playerData, index + 1))
+            .filter((resultId): resultId is string => resultId !== undefined);
+    }
+
+    // #endregion
 }
 
 // #endregion
@@ -232,6 +359,11 @@ export class BedwarsItemManager {
     /** 获取特定物品的信息。若物品 ID 不正确会返回`undefined`。 */
     getItem(itemId: string): BedwarsItem | undefined {
         return this.items.get(itemId);
+    }
+
+    /** 获取所有物品的信息。 */
+    getItems(): BedwarsItem[] {
+        return [...this.items].map(([id, item]) => item);
     }
 
     // #region - 玩家购买物品

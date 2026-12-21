@@ -14,6 +14,15 @@ import { invisibilityPotion } from "./item/invisibilityPotion";
 import { goldenApple } from "./item/goldenApple";
 import { waterBucket } from "./item/waterBucket";
 import { sponge } from "./item/sponge";
+import { knockbackStick } from "./item/knockbackStick";
+import { bowPower } from "./item/bowPower";
+import { bowPowerPunch } from "./item/bowPowerPunch";
+import { armor } from "./item/armor";
+import { pickaxe } from "./item/pickaxe";
+import { axe } from "./item/axe";
+import { shears } from "./item/shears";
+import { sword } from "./item/sword";
+import { bed } from "./item/bed";
 
 /** 所有的物品定义。 */
 export const itemDefinitions = [
@@ -26,9 +35,23 @@ export const itemDefinitions = [
     planks,
     obsidian,
 
+    // 近战
+    sword,
+    knockbackStick,
+
+    // 盔甲
+    armor,
+
+    // 工具
+    pickaxe,
+    axe,
+    shears,
+
     // 远程
     arrow,
     bow,
+    bowPower,
+    bowPowerPunch,
 
     // 药水
     speedPotion,
@@ -40,4 +63,7 @@ export const itemDefinitions = [
     waterBucket,
     magicMilk,
     sponge,
+
+    // 轮换物品
+    bed,
 ];

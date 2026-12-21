@@ -166,6 +166,18 @@ export enum CountdownEndedReason {
     PlayerDied = "playerDied",
 }
 
+/** 物品的等级变化的原因。 */
+export enum TierChangeReason {
+    /** 因玩家死亡导致降级。 */
+    DowngradeByDeath = "downgradeByDeath",
+
+    /** 因玩家购买物品而升级。 */
+    UpgradeByPurchasingItem = "upgradeByPurchasingItem",
+
+    /** 强行更改等级。 */
+    Force = "force",
+}
+
 // ===== 常用方法 =====
 
 /** 通知玩家并播放音效。 */

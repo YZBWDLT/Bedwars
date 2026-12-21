@@ -1,4 +1,5 @@
 // *-*-*-*-*-*-* 末地石 *-*-*-*-*-*-*
+// 末地石是一种常用的保护床的方块。
 
 import { ItemShopCategory, ResourceType } from "../../system/common";
 import type { BedwarsItemDefinition } from "../../system/item";

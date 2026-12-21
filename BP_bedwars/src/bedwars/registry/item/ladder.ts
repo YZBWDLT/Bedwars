@@ -1,4 +1,5 @@
 // *-*-*-*-*-*-* 梯子 *-*-*-*-*-*-*
+// 梯子允许玩家爬到更高处。
 
 import { ItemShopCategory, ResourceType } from "../../system/common";
 import type { BedwarsItemDefinition } from "../../system/item";

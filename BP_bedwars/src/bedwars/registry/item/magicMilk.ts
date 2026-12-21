@@ -8,7 +8,6 @@ import type { BedwarsItemDefinition } from "../../system/item";
 export const magicMilk: BedwarsItemDefinition = {
     description: {
         id: "magicMilk",
-        listenItemUseId: ["bedwars:magic_milk"],
     },
     shopData: {
         category: ItemShopCategory.Utility,
@@ -19,9 +18,12 @@ export const magicMilk: BedwarsItemDefinition = {
     },
     components: {
         // 使用物品后，获得 30 秒的倒计时
-        itemCompleteUse: (playerData, item) => {
-            item.setCountdown(playerData, 30);
-            playerData.ablilities.canImmuneTrap = true;
+        itemCompleteUse: {
+            itemIds: ["bedwars:magic_milk"],
+            run: (playerData, item) => {
+                item.setCountdown(playerData, 30);
+                playerData.ablilities.canImmuneTrap = true;
+            },
         },
 
         // 倒计时结束后，提示玩家

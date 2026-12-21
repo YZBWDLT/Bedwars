@@ -1,0 +1,28 @@
+// *-*-*-*-*-*-* 速度药水 *-*-*-*-*-*-*
+
+import { ItemShopCategory, ResourceType } from "../../system/common";
+import type { BedwarsItemDefinition } from "../../system/item";
+
+/** 速度药水。 */
+export const speedPotion: BedwarsItemDefinition = {
+    description: {
+        id: "speedPotion",
+    },
+    shopData: {
+        category: ItemShopCategory.Potions,
+        iconId: "minecraft:potion",
+        description: [{ text: "§9速度 II（0:30）。" }],
+        price: { resource: ResourceType.Emerald, amount: 1 },
+        resultId: "bedwars:potion_speed",
+        resultItemOptions: { lore: ["§r§9迅捷 II (0:30)"] },
+    },
+    components: {
+        // 喝下药水后，获得 45 秒的速度 II 效果
+        itemCompleteUse: {
+            itemIds: ["bedwars:potion_speed"],
+            run: playerData => {
+                playerData.player.addEffect("speed", 900, { amplifier: 1 });
+            },
+        },
+    },
+};

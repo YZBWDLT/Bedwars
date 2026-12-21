@@ -1811,27 +1811,9 @@ class BedwarsMode {
                 // 检查玩家是否拿走了物品，当玩家购买特定物品后，注册特定时间线或事件
                 tradingTrader.itemChangeTest();
                 switch (tradingTrader.lastPurchasedItem) {
-                    // 如果购买了金苹果，并且金苹果事件不存在时，创建金苹果事件
-                    case data.itemShopitemData.goldenApple.component!.id:
-                        this.eventPlayerEatGoldenApple();
-                        break;
-                    // 如果购买了药水，并且药水事件不存在时，创建药水事件
-                    case data.itemShopitemData.speedPotion.component!.id:
-                    case data.itemShopitemData.jumpBoostPotion.component!.id:
-                    case data.itemShopitemData.invisibilityPotion.component!.id:
-                        this.eventPlayerDrinkPotion();
-                        break;
                     // 如果购买了梦境守护者，并且梦境守护者事件不存在时，创建事件
                     case data.itemShopitemData.dreamDefender.component!.id:
                         this.eventDreamDefenderUse();
-                        break;
-                    // 如果购买了魔法牛奶，并且魔法牛奶事件不存在时，创建事件
-                    case data.itemShopitemData.magicMilk.component!.id:
-                        this.eventMagicMilkUse();
-                        break;
-                    // 如果购买了水桶，并且水桶事件不存在时，创建事件
-                    case data.itemShopitemData.waterBucket.component!.id:
-                        this.eventWaterBucketUse();
                         break;
                     // 如果购买了 TNT，并且 TNT 事件不存在时，创建事件
                     case data.itemShopitemData.tnt.component!.id:
@@ -2114,38 +2096,6 @@ class BedwarsMode {
     }
     // 道具相关逻辑
 
-    /** 玩家吃下金苹果事件，控制金苹果的伤害吸收效果最多维持两颗黄心
-     * @add 在玩家购买金苹果后创建
-     * @remove 在拥有金苹果的玩家消失后，移除该事件 debug 还未添加
-     */
-    eventPlayerEatGoldenApple() {
-        lib.gameSystem.subscribeEvent("playerEatGoldenApple", minecraft.world.afterEvents.itemCompleteUse, (event: any) => {
-            const item = event.itemStack;
-            const player = event.source;
-            if (item.typeId == "minecraft:golden_apple") {
-                player.removeEffect("absorption");
-                player.addEffect("absorption", 2400);
-            }
-        });
-    }
-
-    /** 玩家喝下药水事件
-     * @add 在玩家购买药水后创建
-     * @remove 在拥有药水的玩家消失后，移除该事件 debug 还未添加
-     */
-    eventPlayerDrinkPotion() {
-        lib.gameSystem.subscribeEvent("playerDrinkPotion", minecraft.world.afterEvents.itemCompleteUse, (event: any) => {
-            const item = event.itemStack;
-            const player = event.source;
-            if (item.typeId == "bedwars:potion_jump_boost") player.addEffect("jump_boost", 900, { amplifier: 4 });
-            else if (item.typeId == "bedwars:potion_speed") player.addEffect("speed", 900, { amplifier: 1 });
-            else if (item.typeId == "bedwars:potion_invisibility") {
-                player.addEffect("invisibility", 600, { amplifier: 0 });
-                player.triggerEvent("hide_armor");
-            }
-        });
-    }
-
     /** 火球击中事件
      * @add 在生成火球后创建
      * @remove 在无火球时销毁
@@ -2360,43 +2310,6 @@ class BedwarsMode {
         );
     }
 
-    /** 使用魔法牛奶事件
-     * @add 在游戏开始时创建
-     */
-    eventMagicMilkUse() {
-        lib.gameSystem.subscribeEvent("magicMilkUse", minecraft.world.afterEvents.itemCompleteUse, (event: any) => {
-            // 如果使用的不是魔法牛奶，终止运行
-            if (event.itemStack.typeId != "bedwars:magic_milk") return;
-            // 如果玩家没有起床战争数据，终止运行
-            const playerData = this.map.getPlayerData(event.source);
-            if (!playerData) return;
-            // 检查完毕，为玩家设置 30 秒的魔法牛奶倒计时
-            playerData.magicMilkCountdown = 30;
-            this.timelineMagicMilkCountdown();
-        });
-    }
-
-    /** 魔法牛奶倒计时时间线
-     * @add 在有玩家使用魔法牛奶后创建
-     * @remove 在所有玩家魔法牛奶均过倒计时后销毁
-     */
-    timelineMagicMilkCountdown() {
-        lib.gameSystem.subscribeTimeline(
-            "magicMilkCountdown",
-            () => {
-                const countdownPlayers = this.map
-                    .getAllPlayerData({ includeSpectator: false, includeDeadPlayer: false })
-                    .filter(playerData => playerData.magicMilkCountdown > 0);
-                countdownPlayers.forEach(player => {
-                    player.magicMilkCountdown--;
-                    if (player.magicMilkCountdown <= 0) player.player.sendMessage({ translate: "message.magicMilkTimeOut" });
-                });
-                if (countdownPlayers.length == 0) lib.gameSystem.unsubscribeTimeline("magicMilkCountdown");
-            },
-            20,
-        );
-    }
-
     /** 搭桥蛋搭桥时间线
      * @add 在生成搭桥蛋后创建 debug 可能会更改添加条件
      * @remove 在无搭桥蛋时销毁 debug 可能会更改移除条件
@@ -2441,16 +2354,6 @@ class BedwarsMode {
                     }
                 lib.PlayerUtils.getAll().forEach(player => player.playSound("random.pop", { location: bridgeEgg.location }));
             });
-        });
-    }
-
-    /** 水桶收桶事件
-     * @add 在玩家购买水桶后创建
-     * @remove 在拥有水桶的玩家消失后，移除该事件 debug 还未添加
-     */
-    eventWaterBucketUse() {
-        lib.gameSystem.subscribeEvent("waterBucketUse", minecraft.world.afterEvents.playerInteractWithBlock, (event: any) => {
-            if (event.beforeItemStack?.typeId == "minecraft:water_bucket") lib.ItemUtils.removeItem(event.player, "minecraft:bucket");
         });
     }
 
@@ -4676,9 +4579,6 @@ export class BedwarsPlayer {
         rotation: void 0,
     };
 
-    /** 魔法牛奶剩余时长，剩余 0 秒时为禁用状态，单位：秒 */
-    magicMilkCountdown = 0;
-
     /**
      * @param {BedwarsSystem} system 系统
      * @param {BedwarsPlayerData} info 起床战争玩家信息
@@ -4829,7 +4729,6 @@ export class BedwarsPlayer {
         }
         this.player.setGameMode(minecraft.GameMode.Spectator);
         this.resetAttackedInfo();
-        this.magicMilkCountdown = 0;
         if (this.system.mode.type == data.BedwarsModeType.Capture && this.isEliminated)
             this.player.sendMessage({ translate: "message.respawnTipWhenHaveBed" }); // 如果玩家在夺点模式已被淘汰，则提醒玩家重新获得一张床即可复活
     }

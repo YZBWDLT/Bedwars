@@ -5,7 +5,7 @@ import { Block, Direction, world, type RawMessage } from "@minecraft/server";
 import { CountdownEndedReason, type ItemShopCategory, type ModeType, type ResourceType } from "./common";
 import type { BedwarsPlayer } from "./player";
 import type { BedwarsGame } from "./game";
-import { gameSystem } from "../lib";
+import { gameSystem, type ItemOptions } from "../lib";
 
 // #region 物品定义格式
 
@@ -41,8 +41,11 @@ export interface BedwarsItemShopData {
     /** 物品的价格。 */
     readonly price: Price;
 
-    /** 购买该物品后给予的物品 ID。 */
+    /** 购买该物品后给予的物品 ID。若不指定则不给予任何物品。 */
     readonly resultId?: string | ((purchaser: BedwarsPlayer) => string);
+
+    /** 给予的物品的额外附加选项。必须指定`resultId`。若不指定则按照默认方式给予物品。 */
+    readonly resultItemOptions?: ItemOptions;
 
     /** 物品在单挑模式的价格。默认值：`price`。 */
     readonly priceInSolo?: Price;

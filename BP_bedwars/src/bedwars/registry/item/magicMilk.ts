@@ -21,7 +21,7 @@ export const magicMilk: BedwarsItemDefinition = {
     components: {
         // 使用物品后，获得 30 秒的倒计时
         itemCompleteUse: {
-            itemIds: ["bedwars:magic_milk"],
+            triggerIds: ["bedwars:magic_milk"],
             run: (playerData, item) => {
                 item.setCountdown(playerData, 30);
                 playerData.ablilities.canImmuneTrap = true;

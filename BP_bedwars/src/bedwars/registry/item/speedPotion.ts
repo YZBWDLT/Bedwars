@@ -20,7 +20,7 @@ export const speedPotion: BedwarsItemDefinition = {
     components: {
         // 喝下药水后，获得 45 秒的速度 II 效果
         itemCompleteUse: {
-            itemIds: ["bedwars:potion_speed"],
+            triggerIds: ["bedwars:potion_speed"],
             run: playerData => {
                 playerData.player.addEffect("speed", 900, { amplifier: 1 });
             },

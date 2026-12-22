@@ -20,7 +20,7 @@ export const jumpBoostPotion: BedwarsItemDefinition = {
     components: {
         // 喝下药水后，获得 45 秒的跳跃提升 V 效果
         itemCompleteUse: {
-            itemIds: ["bedwars:potion_jump_boost"],
+            triggerIds: ["bedwars:potion_jump_boost"],
             run: playerData => {
                 playerData.player.addEffect("jump_boost", 900, { amplifier: 4 });
             },

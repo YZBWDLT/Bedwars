@@ -20,9 +20,9 @@ export const waterBucket: BedwarsItemDefinition = {
         resultId: "minecraft:water_bucket",
     },
     components: {
-        // 使用水桶后，移除留下的空桶
+        // 使用水桶放置水后，移除留下的空桶
         blockPlaced: {
-            itemIds: ["minecraft:water_bucket"],
+            triggerIds: ["minecraft:water", "minecraft:flowing_water"],
             run: playerData => {
                 lib.ItemUtils.removeItem(playerData.player, "minecraft:bucket");
             },

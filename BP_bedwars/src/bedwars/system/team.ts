@@ -113,6 +113,42 @@ export class BedwarsTeam {
         return { translate: `team.${this.id}` };
     }
 
+    /** 获取本队的队伍颜色代码。 */
+    getTeamColor(): string {
+        // [TODO] 之后换成 RawMessage
+        return {
+            [TeamType.Red]: "§c",
+            [TeamType.Blue]: "§9",
+            [TeamType.Yellow]: "§e",
+            [TeamType.Green]: "§a",
+            [TeamType.White]: "§f",
+            [TeamType.Cyan]: "§3",
+            [TeamType.Pink]: "§d",
+            [TeamType.Gray]: "§7",
+            [TeamType.Orange]: "§6",
+            [TeamType.Brown]: "§n",
+            [TeamType.Purple]: "§5",
+        }[this.id];
+    }
+
+    /** 获取本队的队伍名称。 */
+    getTeamName(): string {
+        // [TODO] 之后换成 RawMessage
+        return {
+            [TeamType.Red]: "红",
+            [TeamType.Blue]: "蓝",
+            [TeamType.Yellow]: "黄",
+            [TeamType.Green]: "绿",
+            [TeamType.White]: "白",
+            [TeamType.Cyan]: "青",
+            [TeamType.Pink]: "粉",
+            [TeamType.Gray]: "灰",
+            [TeamType.Orange]: "橙",
+            [TeamType.Brown]: "棕",
+            [TeamType.Purple]: "紫",
+        }[this.id];
+    }
+
     // #region - 玩家重生
 
     /** 床的位置。 */

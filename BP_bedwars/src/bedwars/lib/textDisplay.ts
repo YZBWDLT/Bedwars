@@ -13,6 +13,14 @@ export class TextDisplayUtils {
         return textDisplay;
     }
 
+    /** 添加一个绑定到实体的悬浮文本。 */
+    static addEntity(text: minecraft.RawMessage | string, entity: minecraft.Entity) {
+        const textDisplay = new minecraft.TextPrimitive(entity.location, text);
+        minecraft.world.primitiveShapesManager.addText(textDisplay);
+        textDisplay.attachedTo = entity;
+        return textDisplay;
+    }
+
     /** 移除一个悬浮文本。 */
     static remove(textDisplay: minecraft.TextPrimitive) {
         minecraft.world.primitiveShapesManager.removeText(textDisplay);

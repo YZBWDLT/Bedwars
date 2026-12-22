@@ -72,11 +72,29 @@ export class BedwarsPlayer {
     /** 该玩家自上一次被攻击的计时，单位：秒。 */
     timeSinceLastAttack = 10;
 
-    /** 设置自己被其他攻击，同时移除玩家的隐身状态。 */
-    beAttacked() {}
+    /** 设置自己被其他玩家攻击，同时移除玩家的隐身状态。 */
+    beAttacked(attacker: minecraft.Player) {
+        this.lastAttacker = attacker;
+        this.timeSinceLastAttack = 0;
+        this.removeInvisibilityEffect();
+
+        // 启动玩家被攻击计时器，当被攻击超过 10 秒后重置状态
+        lib.gameSystem.subscribeTimeline(`${this.player.id}BeAttackedTimer`, () => {
+            this.timeSinceLastAttack++;
+            if (this.timeSinceLastAttack >= 10) {
+                this.lastAttacker = void 0;
+                return false;
+            }
+        });
+    }
 
     /** 尝试移除玩家的隐身状态，返回是否成功移除。 */
-    removeInvisibilityEffect() {}
+    removeInvisibilityEffect(): boolean {
+        if (!this.player.getProperty("bedwars:is_invisible")) return false;
+        this.player.triggerEvent("show_armor");
+        this.player.sendMessage({ translate: "message.beHitWhenInvisibility" });
+        return true;
+    }
 
     // #endregion
     // #region - 死亡与淘汰判定

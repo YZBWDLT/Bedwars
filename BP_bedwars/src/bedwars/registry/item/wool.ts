@@ -24,8 +24,8 @@ export const wool: BedwarsItemDefinition = {
     },
     components: {
         // 玩家快速搭桥
-        blockPlaced: {
-            itemIds: Object.values(TeamType).map(teamId => `bedwars:${teamId}_wool`),
+        interactWithBlock: {
+            triggerIds: Object.values(TeamType).map(teamId => `bedwars:${teamId}_wool`),
             run: (playerData, _, block, blockFace) => {
                 // 如果玩家没有快速搭桥能力，终止运行
                 if (!playerData.ablilities.canBridge) return;

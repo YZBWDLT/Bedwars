@@ -21,7 +21,7 @@ export const goldenApple: BedwarsItemDefinition = {
     components: {
         // 吃下金苹果后，控制伤害吸收效果最多维持两颗黄心
         itemCompleteUse: {
-            itemIds: ["minecraft:golden_apple"],
+            triggerIds: ["minecraft:golden_apple"],
             run: playerData => {
                 playerData.player.removeEffect("absorption");
                 playerData.player.addEffect("absorption", 2400);

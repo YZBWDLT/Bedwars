@@ -1,12 +1,11 @@
 // *-*-*-*-*-*-* 起床战争物品 *-*-*-*-*-*-*
 // 保存起床战争的物品数据及相关方法。
 
-import { Block, Direction, world, type RawMessage } from "@minecraft/server";
+import * as minecraft from "@minecraft/server";
 import { CountdownEndedReason, TierChangeReason, type ItemShopCategory, type ModeType, type ResourceType } from "./common";
 import type { BedwarsPlayer } from "./player";
 import type { BedwarsGame } from "./game";
-import { gameSystem, type ItemOptions } from "../lib";
-import type { TeamUpgrade } from "./team";
+import { gameSystem, PlayerUtils, type ItemOptions } from "../lib";
 
 // #region 物品定义格式
 
@@ -29,6 +28,21 @@ export interface BedwarsItemDescription {
 
     /** 物品的初始等级。默认值为`0`。 */
     readonly initialTier?: number;
+
+    /** 物品能够召唤出傀儡，定义所能召唤出的傀儡信息。如果不指定则不会召唤任何傀儡。 */
+    readonly golemData?: BedwarsItemGolemDescription;
+}
+
+/** 起床战争物品的傀儡描述。 */
+export interface BedwarsItemGolemDescription {
+    /** 傀儡所对应的实体 ID。 */
+    entityId: string;
+
+    /** 傀儡的最长存活时间。单位：秒。 */
+    maxLifeTime: number;
+
+    /** 傀儡在生命时长名称中显示的总格数。 */
+    barSegments: number;
 }
 
 /** 单等级物品在商店内的信息。 */
@@ -40,7 +54,7 @@ export interface BedwarsSingleItemShopData {
     readonly iconId: string;
 
     /** 物品在商店内的简介，通过 lore 显示到商店物品上。 */
-    readonly description?: RawMessage[];
+    readonly description?: minecraft.RawMessage[];
 
     /** 物品的价格。 */
     readonly price: Price;
@@ -79,7 +93,7 @@ export interface BedwarsSingleItemShopData {
 /** 多等级物品单个等级的数据。 */
 export interface BedwarsItemTierData {
     /** 物品在商店内的简介，通过 lore 显示到商店物品上。 */
-    readonly description?: RawMessage[];
+    readonly description?: minecraft.RawMessage[];
 
     /** 该等级的价格。若不指定，则该等级无法从商店购买，仅可作为初始等级或中间等级使用。 */
     readonly price?: Price;
@@ -161,8 +175,8 @@ export interface Price {
 
 /** 由一个事件触发的物品组件。 */
 export interface BedwarsItemEventComponent<TArgs extends unknown[] = []> {
-    /** 能够触发该组件的物品 ID 列表。 */
-    readonly itemIds: string[];
+    /** 能够触发该组件的 ID 列表。具体对应物品 ID、方块 ID 或实体 ID，取决于所在组件。 */
+    readonly triggerIds: string[];
 
     /** 是否在物品购买之后才开始监听事件。默认值为`true`。若指定为`false`，则在游戏开始时就立刻监听。 */
     readonly listenOnPurchase?: boolean | ((game: BedwarsGame) => boolean);
@@ -171,39 +185,69 @@ export interface BedwarsItemEventComponent<TArgs extends unknown[] = []> {
     readonly run: (playerData: BedwarsPlayer, item: BedwarsItem, ...args: TArgs) => void;
 }
 
+/** 弹射物命中信息。 */
+export interface BedwarsProjectileHitInfo {
+    /** 弹射物命中的位置。 */
+    readonly location: minecraft.Vector3;
+
+    /** 弹射物命中所在的维度。 */
+    readonly dimension: minecraft.Dimension;
+
+    /** 命中的实体。仅当弹射物击中实体时存在。 */
+    readonly entity?: minecraft.Entity;
+
+    /** 命中的方块。仅当弹射物击中方块时存在。 */
+    readonly block?: minecraft.Block;
+
+    /** 命中的方块面。仅当弹射物击中方块时存在。 */
+    readonly blockFace?: minecraft.Direction;
+}
+
 /** 起床战争物品组件。 */
 export interface BedwarsItemComponent {
     /** 游戏开始组件，当游戏开始后执行的函数。 */
-    gameStarted?: (item: BedwarsItem) => void;
+    readonly gameStarted?: (item: BedwarsItem) => void;
 
-    /** 物品使用组件，当`itemIds`中的物品开始使用时执行。
-     * @remarks 该组件仅在有玩家购买了该物品后开始运行。
+    /** 物品使用组件，当`triggerIds`中的物品开始使用时执行。 */
+    readonly itemUse?: BedwarsItemEventComponent;
+
+    /** 物品使用完毕组件，当`triggerIds`中的物品使用完成后执行。 */
+    readonly itemCompleteUse?: BedwarsItemEventComponent;
+
+    /** 玩家和方块交互组件，当玩家使用`triggerIds`中的物品和方块交互后执行。
+     * @param block 被交互的方块。
+     * @param blockFace 与被交互的方块的哪个面交互。
+     * @remarks `triggerIds`为交互时手持物品的 ID。
      */
-    itemUse?: BedwarsItemEventComponent;
+    readonly interactWithBlock?: BedwarsItemEventComponent<[block: minecraft.Block, blockFace: minecraft.Direction]>;
 
-    /** 物品使用完毕组件，当`itemIds`中的物品使用完成后执行。
-     * @remarks 该组件仅在有玩家购买了该物品后开始运行。
-     */
-    itemCompleteUse?: BedwarsItemEventComponent;
-
-    /** 放置方块组件，当玩家使用`itemIds`中的物品放置方块后执行。
+    /** 放置方块组件，当玩家放置`triggerIds`中的方块后执行。
      * @param block 被放置出来的方块。
-     * @param blockFace 放置该方块时，放置于被放置方块的哪个面。
-     * @remarks 该组件仅在有玩家购买了该物品后开始运行。
      */
-    blockPlaced?: BedwarsItemEventComponent<[block: Block, blockFace: Direction]>;
+    readonly blockPlaced?: BedwarsItemEventComponent<[block: minecraft.Block]>;
+
+    /** 弹射物掷出组件。当有`triggerIds`的弹射物被掷出后执行的函数。
+     * @param projectile 被掷出的弹射物实体。
+     */
+    readonly projectileThrown?: BedwarsItemEventComponent<[projectile: minecraft.Entity]>;
+
+    /** 弹射物击中组件。当有`triggerIds`的弹射物击中方块或实体后执行的函数。
+     * @param projectile 击中目标的弹射物实体。
+     * @param hit 弹射物的命中信息。
+     */
+    readonly projectileHit?: BedwarsItemEventComponent<[projectile: minecraft.Entity, hit: BedwarsProjectileHitInfo]>;
 
     /** 玩家重生组件。当有玩家重生后执行的函数。 */
-    playerRespawned?: (playerData: BedwarsPlayer, item: BedwarsItem) => void;
+    readonly playerRespawned?: (playerData: BedwarsPlayer, item: BedwarsItem) => void;
 
     /** 玩家死亡组件。当有玩家死亡后执行的函数。 */
-    playerDied?: (playerData: BedwarsPlayer, item: BedwarsItem) => void;
+    readonly playerDied?: (playerData: BedwarsPlayer, item: BedwarsItem) => void;
 
     /** 物品倒计时结束组件。当物品倒计时结束后执行的函数。 */
-    countdownEnded?: (playerData: BedwarsPlayer, item: BedwarsItem, reason: CountdownEndedReason) => void;
+    readonly countdownEnded?: (playerData: BedwarsPlayer, item: BedwarsItem, reason: CountdownEndedReason) => void;
 
     /** 等级更改组件。当该物品的等级更改后执行的函数。 */
-    tierChanged?: (playerData: BedwarsPlayer, item: BedwarsItem, reason: TierChangeReason) => void;
+    readonly tierChanged?: (playerData: BedwarsPlayer, item: BedwarsItem, reason: TierChangeReason) => void;
 }
 
 // #endregion
@@ -342,11 +386,16 @@ export class BedwarsItemManager {
             this.unpurchasedItems.set(itemDef.description.id, item);
 
             // 对无需购买即监听的组件，直接注册对应事件
-            const { itemUse, itemCompleteUse, blockPlaced } = itemDef.components;
+            const { itemUse, itemCompleteUse, interactWithBlock, blockPlaced, projectileThrown, projectileHit } = itemDef.components;
             if (itemUse && !this.isListenOnPurchase(itemUse)) this.subscribePlayerItemUseEvent(item, itemUse);
             if (itemCompleteUse && !this.isListenOnPurchase(itemCompleteUse))
                 this.subscribePlayerItemCompleteUseEvent(item, itemCompleteUse);
+            if (interactWithBlock && !this.isListenOnPurchase(interactWithBlock))
+                this.subscribePlayerInteractWithBlockEvent(item, interactWithBlock);
             if (blockPlaced && !this.isListenOnPurchase(blockPlaced)) this.subscribePlayerPlaceBlockEvent(item, blockPlaced);
+            if (projectileThrown && !this.isListenOnPurchase(projectileThrown))
+                this.subscribeProjectileThrownEvent(item, projectileThrown);
+            if (projectileHit && !this.isListenOnPurchase(projectileHit)) this.subscribeProjectileHitEvent(item, projectileHit);
         });
     }
 
@@ -383,11 +432,16 @@ export class BedwarsItemManager {
         const item = this.unpurchasedItems.get(itemId);
         if (!item) return;
 
-        const { itemUse, itemCompleteUse, blockPlaced } = item.itemDefinition.components;
+        const { itemUse, itemCompleteUse, interactWithBlock, blockPlaced, projectileThrown, projectileHit } =
+            item.itemDefinition.components;
         if (itemUse && this.isListenOnPurchase(itemUse)) this.subscribePlayerItemUseEvent(item, itemUse);
         if (itemCompleteUse && this.isListenOnPurchase(itemCompleteUse))
             this.subscribePlayerItemCompleteUseEvent(item, itemCompleteUse);
+        if (interactWithBlock && this.isListenOnPurchase(interactWithBlock))
+            this.subscribePlayerInteractWithBlockEvent(item, interactWithBlock);
         if (blockPlaced && this.isListenOnPurchase(blockPlaced)) this.subscribePlayerPlaceBlockEvent(item, blockPlaced);
+        if (projectileThrown && this.isListenOnPurchase(projectileThrown)) this.subscribeProjectileThrownEvent(item, projectileThrown);
+        if (projectileHit && this.isListenOnPurchase(projectileHit)) this.subscribeProjectileHitEvent(item, projectileHit);
 
         this.unpurchasedItems.delete(itemId);
     }
@@ -397,8 +451,8 @@ export class BedwarsItemManager {
 
     /** 注册玩家使用物品事件。 */
     private subscribePlayerItemUseEvent(item: BedwarsItem, event: BedwarsItemEventComponent) {
-        gameSystem.subscribeEvent(`${item.id}ItemUse`, world.afterEvents.itemUse, eventData => {
-            if (!event.itemIds.includes(eventData.itemStack.typeId)) return;
+        gameSystem.subscribeEvent(`${item.id}ItemUse`, minecraft.world.afterEvents.itemUse, eventData => {
+            if (!event.triggerIds.includes(eventData.itemStack.typeId)) return;
             const playerData = this.game.getBedwarsPlayer(eventData.source);
             event.run(playerData, item);
         });
@@ -406,21 +460,97 @@ export class BedwarsItemManager {
 
     /** 注册玩家使用完成物品事件。 */
     private subscribePlayerItemCompleteUseEvent(item: BedwarsItem, event: BedwarsItemEventComponent) {
-        gameSystem.subscribeEvent(`${item.id}ItemCompleteUse`, world.afterEvents.itemCompleteUse, eventData => {
-            if (!event.itemIds.includes(eventData.itemStack.typeId)) return;
+        gameSystem.subscribeEvent(`${item.id}ItemCompleteUse`, minecraft.world.afterEvents.itemCompleteUse, eventData => {
+            if (!event.triggerIds.includes(eventData.itemStack.typeId)) return;
             const playerData = this.game.getBedwarsPlayer(eventData.source);
             event.run(playerData, item);
         });
     }
 
-    /** 注册玩家放置方块事件。 */
-    private subscribePlayerPlaceBlockEvent(item: BedwarsItem, event: BedwarsItemEventComponent<[block: Block, blockFace: Direction]>) {
-        gameSystem.subscribeEvent(`${item.id}BlockPlaced`, world.afterEvents.playerInteractWithBlock, eventData => {
+    /** 注册玩家与方块交互事件。 */
+    private subscribePlayerInteractWithBlockEvent(
+        item: BedwarsItem,
+        event: BedwarsItemEventComponent<[block: minecraft.Block, blockFace: minecraft.Direction]>,
+    ) {
+        gameSystem.subscribeEvent(`${item.id}InteractWithBlock`, minecraft.world.afterEvents.playerInteractWithBlock, eventData => {
             const itemStack = eventData.beforeItemStack;
             if (!eventData.isFirstEvent || !itemStack) return;
-            if (!event.itemIds.includes(itemStack.typeId)) return;
+            if (!event.triggerIds.includes(itemStack.typeId)) return;
             const playerData = this.game.getBedwarsPlayer(eventData.player);
             event.run(playerData, item, eventData.block, eventData.blockFace);
+        });
+    }
+
+    /** 注册玩家放置方块事件。 */
+    private subscribePlayerPlaceBlockEvent(item: BedwarsItem, event: BedwarsItemEventComponent<[block: minecraft.Block]>) {
+        gameSystem.subscribeEvent(`${item.id}PlayerPlaceBlock`, minecraft.world.afterEvents.playerPlaceBlock, eventData => {
+            if (!event.triggerIds.includes(eventData.block.typeId)) return;
+            const playerData = this.game.getBedwarsPlayer(eventData.player);
+            event.run(playerData, item, eventData.block);
+        });
+    }
+
+    /** 注册弹射物掷出事件。 */
+    private subscribeProjectileThrownEvent(item: BedwarsItem, event: BedwarsItemEventComponent<[projectile: minecraft.Entity]>) {
+        gameSystem.subscribeEvent(`${item.id}ProjectileThrown`, minecraft.world.afterEvents.entitySpawn, eventData => {
+            // 获取当前生成的实体是否为计划的实体
+            const projectile = eventData.entity;
+            if (!event.triggerIds.includes(projectile.typeId)) return;
+
+            // 检查实体是否为弹射物，以及该弹射物是否有玩家主人
+            const owner = projectile.getComponent("minecraft:projectile")?.owner;
+            if (!owner) return;
+            if (!PlayerUtils.isPlayer(owner)) return;
+
+            // 运行事件
+            const playerData = this.game.getBedwarsPlayer(owner);
+            event.run(playerData, item, projectile);
+        });
+    }
+
+    /** 注册弹射物击中事件。 */
+    private subscribeProjectileHitEvent(
+        item: BedwarsItem,
+        event: BedwarsItemEventComponent<[projectile: minecraft.Entity, hit: BedwarsProjectileHitInfo]>,
+    ) {
+        /** 处理弹射物命中事件。 */
+        const handleProjectileHit = (
+            projectile: minecraft.Entity,
+            source: minecraft.Entity | undefined,
+            hit: BedwarsProjectileHitInfo,
+        ) => {
+            // 如果弹射物不是待监听的弹射物，终止运行
+            if (!event.triggerIds.includes(projectile.typeId)) return;
+
+            // 检查该弹射物是否有玩家主人
+            const thrower = source ?? projectile.getComponent("minecraft:projectile")?.owner;
+            if (!thrower) return;
+            if (!PlayerUtils.isPlayer(thrower)) return;
+
+            // 运行事件
+            const playerData = this.game.getBedwarsPlayer(thrower);
+            event.run(playerData, item, projectile, hit);
+        };
+
+        gameSystem.subscribeEvent(`${item.id}ProjectileHitBlock`, minecraft.world.afterEvents.projectileHitBlock, eventData => {
+            const blockHit = eventData.getBlockHit();
+            handleProjectileHit(eventData.projectile, eventData.source, {
+                location: eventData.location,
+                dimension: eventData.dimension,
+                block: blockHit.block,
+                blockFace: blockHit.face,
+            });
+        });
+
+        gameSystem.subscribeEvent(`${item.id}ProjectileHitEntity`, minecraft.world.afterEvents.projectileHitEntity, eventData => {
+            const target = eventData.getEntityHit().entity;
+            if (!target) return;
+
+            handleProjectileHit(eventData.projectile, eventData.source, {
+                location: eventData.location,
+                dimension: eventData.dimension,
+                entity: target,
+            });
         });
     }
 

@@ -23,7 +23,7 @@ export const invisibilityPotion: BedwarsItemDefinition = {
     components: {
         // 喝下药水后，获得 30 秒的隐身效果并隐藏盔甲
         itemCompleteUse: {
-            itemIds: ["bedwars:potion_invisibility"],
+            triggerIds: ["bedwars:potion_invisibility"],
             run: playerData => {
                 playerData.player.addEffect("invisibility", 600, { amplifier: 0 });
                 playerData.player.triggerEvent("hide_armor");

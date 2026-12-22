@@ -12,7 +12,13 @@ import { speedPotion } from "./item/speedPotion";
 import { jumpBoostPotion } from "./item/jumpBoostPotion";
 import { invisibilityPotion } from "./item/invisibilityPotion";
 import { goldenApple } from "./item/goldenApple";
+import { bedBug } from "./item/bedBug";
+import { dreamDefender } from "./item/dreamDefender";
+import { fireball } from "./item/fireball";
+import { tnt } from "./item/tnt";
+import { enderPearl } from "./item/enderPearl";
 import { waterBucket } from "./item/waterBucket";
+import { bridgeEgg } from "./item/bridgeEgg";
 import { sponge } from "./item/sponge";
 import { knockbackStick } from "./item/knockbackStick";
 import { bowPower } from "./item/bowPower";
@@ -60,7 +66,13 @@ export const itemDefinitions = [
 
     // 实用道具
     goldenApple,
+    bedBug,
+    dreamDefender,
+    fireball,
+    tnt,
+    enderPearl,
     waterBucket,
+    bridgeEgg,
     magicMilk,
     sponge,
 

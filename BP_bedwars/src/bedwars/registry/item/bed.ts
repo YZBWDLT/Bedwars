@@ -41,8 +41,8 @@ export const bed: BedwarsItemDefinition = {
     },
     components: {
         // 玩家放置床后，占领最近的空床位
-        blockPlaced: {
-            itemIds: ["bedwars:red_bed", "bedwars:blue_bed"],
+        interactWithBlock: {
+            triggerIds: ["bedwars:red_bed", "bedwars:blue_bed"],
             run: (playerData, _item, block, blockFace) => {
                 const team = playerData.team;
                 if (!team) return;

@@ -1,7 +1,7 @@
 // *-*-*-*-*-*-* 防爆玻璃 *-*-*-*-*-*-*
 // 防爆玻璃不会在爆炸中被破坏。
 
-import { ItemShopCategory, ResourceType } from "../../system/common";
+import { ShopCategory, ResourceType } from "../../system/common";
 import type { BedwarsItemDefinition } from "../../system/item";
 
 /** 防爆玻璃。 */
@@ -10,7 +10,7 @@ export const blastProofGlass: BedwarsItemDefinition = {
         id: "blastProofGlass",
     },
     shopData: {
-        category: ItemShopCategory.Blocks,
+        category: ShopCategory.Blocks,
         iconId: "minecraft:white_stained_glass",
         description: [{ text: "免疫爆炸。" }],
         price: { resource: ResourceType.Iron, amount: 12 },

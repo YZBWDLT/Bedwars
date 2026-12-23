@@ -5,7 +5,7 @@ import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
 import * as data from "../data";
 import type { KillStyle } from "./features/killStyle";
-import { ItemShopCategory, type DeathType } from "./common";
+import { ShopCategory, type DeathType } from "./common";
 import type { BedwarsTeam } from "./team";
 import type { BedwarsGame } from "./game";
 
@@ -174,14 +174,20 @@ export class BedwarsPlayer {
     unlockAllItems() {}
 
     // #endregion
-    // #region - 交易
+    // #region - 其他
 
-    /** 正与何商人交易，需交易后才能记录。 */
+    /** 正与何商人交易，需交易后才能记录。
+     * @deprecated 将使用 Trader.isTradingWith 记录，该参数将不再有效。
+     */
     trader: minecraft.Entity | undefined;
 
     /** 正在使用的交易类别。 */
-    category: ItemShopCategory = ItemShopCategory.QuickBuy;
+    category: ShopCategory = ShopCategory.QuickBuy;
 
-    /** 玩家当前的旋转角度。（不确定是否需要保留） */
+    /** 玩家当前的旋转角度。
+     * @deprecated 在新版本将使用玩家关闭实体容器事件精确表达，不再需要此参数。
+     */
     rotation: minecraft.Vector2 | undefined;
+
+    // #endregion
 }

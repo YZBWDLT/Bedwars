@@ -3,7 +3,7 @@
 // 掷出后，会沿飞行轨迹在下方生成投掷者队伍颜色的羊毛桥。
 
 import * as lib from "../../lib";
-import { ItemShopCategory, ResourceType } from "../../system/common";
+import { ShopCategory, ResourceType } from "../../system/common";
 import type { BedwarsItemDefinition } from "../../system/item";
 import type { BedwarsGame } from "../../system/game";
 
@@ -58,7 +58,7 @@ export const bridgeEgg: BedwarsItemDefinition = {
         id: "bridgeEgg",
     },
     shopData: {
-        category: ItemShopCategory.Utility,
+        category: ShopCategory.Utility,
         iconId: "bedwars:bridge_egg",
         description: [{ text: "扔出蛋后，会在其飞行轨迹上生成一座桥。" }],
         price: { resource: ResourceType.Emerald, amount: 1 },

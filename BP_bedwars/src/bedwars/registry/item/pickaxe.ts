@@ -6,7 +6,7 @@
 
 import { ItemLockMode } from "@minecraft/server";
 import * as lib from "../../lib";
-import { ItemShopCategory, ResourceType, TierChangeReason } from "../../system/common";
+import { ShopCategory, ResourceType, TierChangeReason } from "../../system/common";
 import type { BedwarsItem, BedwarsItemDefinition } from "../../system/item";
 import type { BedwarsPlayer } from "../../system/player";
 
@@ -32,7 +32,7 @@ export const pickaxe: BedwarsItemDefinition = {
         id: "pickaxe",
     },
     shopData: {
-        category: ItemShopCategory.Tools,
+        category: ShopCategory.Tools,
         iconId: "bedwars:wooden_pickaxe",
         displayMode: "singleSlot",
         upgradeMode: "sequential",

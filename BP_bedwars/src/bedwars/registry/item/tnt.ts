@@ -3,7 +3,7 @@
 // 在玩家放置后，会立即移除放置的方块并在原位置生成已点燃的 TNT 实体。
 
 import * as lib from "../../lib";
-import { ItemShopCategory, ResourceType } from "../../system/common";
+import { ShopCategory, ResourceType } from "../../system/common";
 import type { BedwarsItemDefinition } from "../../system/item";
 
 /** TNT。 */
@@ -12,7 +12,7 @@ export const tnt: BedwarsItemDefinition = {
         id: "tnt",
     },
     shopData: {
-        category: ItemShopCategory.Utility,
+        category: ShopCategory.Utility,
         iconId: "bedwars:tnt",
         description: [{ text: "瞬间点燃，适用于摧毁沿途防御工事！" }],
         price: { resource: ResourceType.Gold, amount: 8 },

@@ -1,7 +1,7 @@
 // *-*-*-*-*-*-* 力量冲击弓 *-*-*-*-*-*-*
 // 呃 。_。 还要我对这东西写介绍吗。
 
-import { ItemShopCategory, ResourceType } from "../../system/common";
+import { ShopCategory, ResourceType } from "../../system/common";
 import type { BedwarsItemDefinition } from "../../system/item";
 
 /** 力量冲击弓。 */
@@ -10,7 +10,7 @@ export const bowPowerPunch: BedwarsItemDefinition = {
         id: "bowPowerPunch",
     },
     shopData: {
-        category: ItemShopCategory.Ranged,
+        category: ShopCategory.Ranged,
         iconId: "minecraft:bow",
         price: { resource: ResourceType.Emerald, amount: 6 },
         resultId: "minecraft:bow",

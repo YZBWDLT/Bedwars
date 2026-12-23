@@ -2,7 +2,7 @@
 // 金苹果允许玩家快速回血。
 // 最多只能提供两颗心的伤害吸收效果，禁止多次叠加。
 
-import { ItemShopCategory, ResourceType } from "../../system/common";
+import { ShopCategory, ResourceType } from "../../system/common";
 import type { BedwarsItemDefinition } from "../../system/item";
 
 /** 金苹果。 */
@@ -11,7 +11,7 @@ export const goldenApple: BedwarsItemDefinition = {
         id: "goldenApple",
     },
     shopData: {
-        category: ItemShopCategory.Utility,
+        category: ShopCategory.Utility,
         iconId: "minecraft:golden_apple",
         description: [{ text: "全面治愈。" }],
         price: { resource: ResourceType.Gold, amount: 3 },

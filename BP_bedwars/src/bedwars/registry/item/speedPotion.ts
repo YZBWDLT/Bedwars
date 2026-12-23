@@ -1,7 +1,7 @@
 // *-*-*-*-*-*-* 速度药水 *-*-*-*-*-*-*
 // 速度药水是一种喝下后可给予迅捷效果的药水。
 
-import { ItemShopCategory, ResourceType } from "../../system/common";
+import { ShopCategory, ResourceType } from "../../system/common";
 import type { BedwarsItemDefinition } from "../../system/item";
 
 /** 速度药水。 */
@@ -10,7 +10,7 @@ export const speedPotion: BedwarsItemDefinition = {
         id: "speedPotion",
     },
     shopData: {
-        category: ItemShopCategory.Potions,
+        category: ShopCategory.Potions,
         iconId: "minecraft:potion",
         description: [{ text: "§9速度 II（0:30）。" }],
         price: { resource: ResourceType.Emerald, amount: 1 },

@@ -11,7 +11,7 @@ import { defaultKillStyle } from "./system/features/killStyle";
 import { OptOutSpectateState } from "./system/features/optOutSpectate";
 import { bedwarsGame } from "./system/game";
 import { killStyles } from "./registry/killStyle";
-import { DeathType, warnPlayer, informPlayer, ItemShopCategory } from "./system/common";
+import { DeathType, warnPlayer, informPlayer, ShopCategory } from "./system/common";
 import { TeamType } from "./system/common";
 import type { MapData, MapIslandComponent } from "./system/map";
 import { twoTeamMaps, fourTeamMaps, eightTeamMaps, twoTeamCaptureMaps } from "./registry/map";
@@ -2622,7 +2622,7 @@ class BedwarsItemShopitem extends BedwarsShopitem {
     // ===== 描述 =====
 
     /** 商店物品类别 */
-    category: ItemShopCategory = ItemShopCategory.Blocks;
+    category: ShopCategory = ShopCategory.Blocks;
 
     /** 是否为快速购买物品 */
     isQuickBuy = false;
@@ -2827,17 +2827,15 @@ class BedwarsItemShopitem extends BedwarsShopitem {
             });
     }
 
-    /** 从所有商店物品信息中获取特定类别的商店物品信息，当设定为 quickBuy 时则返回快速购买的物品 @param {ItemShopCategory} category */
-    static getCategoryItemData(category: ItemShopCategory) {
+    /** 从所有商店物品信息中获取特定类别的商店物品信息，当设定为 quickBuy 时则返回快速购买的物品 @param {ShopCategory} category */
+    static getCategoryItemData(category: ShopCategory) {
         return Object.values(data.itemShopitemData).filter(thisItemData =>
-            category == ItemShopCategory.QuickBuy
-                ? thisItemData.description.isQuickBuy
-                : thisItemData.description.category == category,
+            category == ShopCategory.QuickBuy ? thisItemData.description.isQuickBuy : thisItemData.description.category == category,
         ); // 如果需要返回快速购买物品时，检查是否为快速购买物品，否则检查是否为特定类型的物品
     }
 
     /** 从商店物品数据返回其特定类别的实例化结果 @abstract */
-    static getInstances(category: ItemShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer): BedwarsItemShopitem[] {
+    static getInstances(category: ShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer): BedwarsItemShopitem[] {
         return [];
     }
 }
@@ -3039,12 +3037,12 @@ class BedwarsUpgradeShopitem extends BedwarsShopitem {
     }
 
     /** 从所有商店物品信息中获取特定类别的商店物品信息 @param {"upgrade"|"trap"} category */
-    static getCategoryItemData(category: ItemShopCategory) {
+    static getCategoryItemData(category: ShopCategory) {
         return Object.values(data.upgradeShopitemData).filter(thisItemData => thisItemData.description.category == category);
     }
 
     /** 从商店物品数据返回其特定类别的实例化结果 @abstract */
-    static getInstances(category: ItemShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer): BedwarsUpgradeShopitem[] {
+    static getInstances(category: ShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer): BedwarsUpgradeShopitem[] {
         return [];
     }
 }
@@ -4566,14 +4564,14 @@ export class BedwarsPlayer {
     /** 玩家的交易信息 */
     tradeInfo: {
         trader: minecraft.Entity | undefined;
-        category: ItemShopCategory;
+        category: ShopCategory;
         rotation: minecraft.Vector2 | undefined;
     } = {
         /** 正与何商人交易，需交易后才能记录 @type {minecraft.Entity | undefined} */
         trader: void 0,
 
         /** 正在使用的类别 */
-        category: ItemShopCategory.QuickBuy,
+        category: ShopCategory.QuickBuy,
 
         /** 玩家当前的旋转角度 @type {minecraft.Vector2 | undefined} */
         rotation: void 0,
@@ -5091,8 +5089,8 @@ class BedwarsClassicItemShopitem extends BedwarsItemShopitem {
         super(system, playerData, itemData);
     }
 
-    /** @override @param {ItemShopCategory} category @param {BedwarsSystem} system @param {BedwarsPlayer} playerData */
-    static getInstances(category: ItemShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
+    /** @override @param {ShopCategory} category @param {BedwarsSystem} system @param {BedwarsPlayer} playerData */
+    static getInstances(category: ShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
         return BedwarsItemShopitem.getCategoryItemData(category)
             .filter(data => data.description.modeEnabled?.classic !== false)
             .map(data => new BedwarsClassicItemShopitem(system, playerData, data));
@@ -5106,7 +5104,7 @@ class BedwarsClassicUpgradeShopitem extends BedwarsUpgradeShopitem {
     }
 
     /** @override @param {"upgrade"|"trap"} category @param {BedwarsSystem} system @param {BedwarsPlayer} playerData */
-    static getInstances(category: ItemShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
+    static getInstances(category: ShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
         return BedwarsUpgradeShopitem.getCategoryItemData(category)
             .filter(data => data.description.modeEnabled?.classic !== false)
             .map(data => new BedwarsClassicUpgradeShopitem(system, playerData, data));
@@ -5523,8 +5521,8 @@ class BedwarsCaptureItemShopitem extends BedwarsItemShopitem {
         super(system, playerData, itemData);
     }
 
-    /** @override @param {ItemShopCategory} category @param {BedwarsSystem} system @param {BedwarsPlayer} playerData */
-    static getInstances(category: ItemShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
+    /** @override @param {ShopCategory} category @param {BedwarsSystem} system @param {BedwarsPlayer} playerData */
+    static getInstances(category: ShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
         return BedwarsItemShopitem.getCategoryItemData(category)
             .filter(data => data.description.modeEnabled?.capture !== false)
             .map(data => new BedwarsCaptureItemShopitem(system, playerData, data));
@@ -5538,7 +5536,7 @@ class BedwarsCaptureUpgradeShopitem extends BedwarsUpgradeShopitem {
     }
 
     /** @override @param {"upgrade"|"trap"} category @param {BedwarsSystem} system @param {BedwarsPlayer} playerData */
-    static getInstances(category: ItemShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
+    static getInstances(category: ShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
         return BedwarsUpgradeShopitem.getCategoryItemData(category)
             .filter(data => data.description.modeEnabled?.capture !== false)
             .map(data => new BedwarsCaptureUpgradeShopitem(system, playerData, data));
@@ -5884,8 +5882,8 @@ class BedwarsExperienceItemShopitem extends BedwarsItemShopitem {
         this.setResourceData();
     }
 
-    /** @override @param {ItemShopCategory} category @param {BedwarsSystem} system @param {BedwarsPlayer} playerData */
-    static getInstances(category: ItemShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
+    /** @override @param {ShopCategory} category @param {BedwarsSystem} system @param {BedwarsPlayer} playerData */
+    static getInstances(category: ShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
         return BedwarsItemShopitem.getCategoryItemData(category)
             .filter(data => data.description.modeEnabled?.experience !== false)
             .map(data => new BedwarsExperienceItemShopitem(system, playerData, data));
@@ -5899,7 +5897,7 @@ class BedwarsExperienceUpgradeShopitem extends BedwarsUpgradeShopitem {
     }
 
     /** @override @param {"upgrade"|"trap"} category @param {BedwarsSystem} system @param {BedwarsPlayer} playerData */
-    static getInstances(category: ItemShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
+    static getInstances(category: ShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
         return BedwarsUpgradeShopitem.getCategoryItemData(category)
             .filter(data => data.description.modeEnabled?.experience !== false)
             .map(data => new BedwarsExperienceUpgradeShopitem(system, playerData, data));
@@ -6155,8 +6153,8 @@ class BedwarsRushItemShopitem extends BedwarsItemShopitem {
         super(system, playerData, itemData);
     }
 
-    /** @override @param {ItemShopCategory} category @param {BedwarsSystem} system @param {BedwarsPlayer} playerData */
-    static getInstances(category: ItemShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
+    /** @override @param {ShopCategory} category @param {BedwarsSystem} system @param {BedwarsPlayer} playerData */
+    static getInstances(category: ShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
         return BedwarsItemShopitem.getCategoryItemData(category)
             .filter(data => data.description.modeEnabled?.rush !== false)
             .map(data => new BedwarsRushItemShopitem(system, playerData, data));
@@ -6170,7 +6168,7 @@ class BedwarsRushUpgradeShopitem extends BedwarsUpgradeShopitem {
     }
 
     /** @override @param {"upgrade"|"trap"} category @param {BedwarsSystem} system @param {BedwarsPlayer} playerData */
-    static getInstances(category: ItemShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
+    static getInstances(category: ShopCategory, system: BedwarsSystem, playerData: BedwarsPlayer) {
         return BedwarsUpgradeShopitem.getCategoryItemData(category)
             .filter(data => data.description.modeEnabled?.rush !== false)
             .map(data => new BedwarsRushUpgradeShopitem(system, playerData, data));

@@ -6,7 +6,7 @@
 
 import { ItemLockMode } from "@minecraft/server";
 import * as lib from "../../lib";
-import { ItemShopCategory, ResourceType, TierChangeReason } from "../../system/common";
+import { ShopCategory, ResourceType, TierChangeReason } from "../../system/common";
 import type { BedwarsItem, BedwarsItemDefinition } from "../../system/item";
 import type { BedwarsPlayer } from "../../system/player";
 
@@ -25,7 +25,7 @@ export const shears: BedwarsItemDefinition = {
         initialTier: 0,
     },
     shopData: {
-        category: ItemShopCategory.Tools,
+        category: ShopCategory.Tools,
         iconId: "bedwars:shears",
         displayMode: "singleSlot",
         upgradeMode: "sequential",

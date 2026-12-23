@@ -3,7 +3,7 @@
 // 掷出后，会在接近地图边界时被移除，防止玩家传送到地图外。
 
 import * as lib from "../../lib";
-import { ItemShopCategory, ResourceType } from "../../system/common";
+import { ShopCategory, ResourceType } from "../../system/common";
 import type { BedwarsItemDefinition } from "../../system/item";
 
 /** 末影珍珠。 */
@@ -12,7 +12,7 @@ export const enderPearl: BedwarsItemDefinition = {
         id: "enderPearl",
     },
     shopData: {
-        category: ItemShopCategory.Utility,
+        category: ShopCategory.Utility,
         iconId: "minecraft:ender_pearl",
         description: [{ text: "入侵敌人基地的最快方法。" }],
         price: { resource: ResourceType.Emerald, amount: 4 },

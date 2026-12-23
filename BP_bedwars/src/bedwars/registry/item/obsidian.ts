@@ -1,7 +1,7 @@
 // *-*-*-*-*-*-* 黑曜石 *-*-*-*-*-*-*
 // 黑曜石是一种极其坚硬的的保护床的方块。
 
-import { ItemShopCategory, ModeType, ResourceType } from "../../system/common";
+import { ShopCategory, ModeType, ResourceType } from "../../system/common";
 import type { BedwarsItemDefinition } from "../../system/item";
 
 /** 黑曜石。 */
@@ -10,7 +10,7 @@ export const obsidian: BedwarsItemDefinition = {
         id: "obsidian",
     },
     shopData: {
-        category: ItemShopCategory.Blocks,
+        category: ShopCategory.Blocks,
         iconId: "minecraft:obsidian",
         description: [{ text: "百分百保护你的床。" }],
         price: { resource: ResourceType.Emerald, amount: 4 },

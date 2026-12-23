@@ -8,7 +8,7 @@
 
 import { ItemLockMode } from "@minecraft/server";
 import * as lib from "../../lib";
-import { ItemShopCategory, ResourceType, TierChangeReason } from "../../system/common";
+import { ShopCategory, ResourceType, TierChangeReason } from "../../system/common";
 import type { BedwarsItemDefinition } from "../../system/item";
 import type { BedwarsPlayer } from "../../system/player";
 
@@ -31,7 +31,7 @@ export const sword: BedwarsItemDefinition = {
         initialTier: 1,
     },
     shopData: {
-        category: ItemShopCategory.Melee,
+        category: ShopCategory.Melee,
         iconId: "bedwars:stone_sword",
         displayMode: "perTier",
         upgradeMode: "any",

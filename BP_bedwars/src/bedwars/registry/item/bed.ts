@@ -7,7 +7,7 @@
 
 import * as minecraft from "@minecraft/server";
 import * as lib from "../../lib";
-import { ItemShopCategory, ModeType, ResourceType, TeamType } from "../../system/common";
+import { ShopCategory, ModeType, ResourceType, TeamType } from "../../system/common";
 import type { BedwarsItemDefinition } from "../../system/item";
 
 /** 获取放置方块的位置。 */
@@ -28,7 +28,7 @@ export const bed: BedwarsItemDefinition = {
         id: "bed",
     },
     shopData: {
-        category: ItemShopCategory.RotatingItems,
+        category: ShopCategory.RotatingItems,
         iconId: "bedwars:red_bed",
         description: [{ text: "在基岩上放置床以夺取点位，" }, { text: "使敌方更快地减少分数！" }],
         price: { resource: ResourceType.Diamond, amount: 2 },

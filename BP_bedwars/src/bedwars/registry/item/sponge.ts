@@ -2,7 +2,7 @@
 // 海绵是一种可用于吸水的方块。
 // 会给予原版的海绵，而不是自定义方块。
 
-import { ItemShopCategory, ResourceType } from "../../system/common";
+import { ShopCategory, ResourceType } from "../../system/common";
 import type { BedwarsItemDefinition } from "../../system/item";
 
 /** 海绵。 */
@@ -11,7 +11,7 @@ export const sponge: BedwarsItemDefinition = {
         id: "sponge",
     },
     shopData: {
-        category: ItemShopCategory.Utility,
+        category: ShopCategory.Utility,
         iconId: "minecraft:sponge",
         description: [{ text: "用于吸收水分。" }],
         price: { resource: ResourceType.Gold, amount: 3 },

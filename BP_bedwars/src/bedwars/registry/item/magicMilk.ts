@@ -3,7 +3,7 @@
 // 喝下魔法牛奶后，允许玩家免疫陷阱 30 秒钟。
 
 import { PlayerUtils } from "../../lib";
-import { CountdownEndedReason, ItemShopCategory, ResourceType } from "../../system/common";
+import { CountdownEndedReason, ShopCategory, ResourceType } from "../../system/common";
 import type { BedwarsItemDefinition } from "../../system/item";
 
 /** 魔法牛奶。 */
@@ -12,7 +12,7 @@ export const magicMilk: BedwarsItemDefinition = {
         id: "magicMilk",
     },
     shopData: {
-        category: ItemShopCategory.Utility,
+        category: ShopCategory.Utility,
         iconId: "minecraft:milk_bucket",
         price: { resource: ResourceType.Gold, amount: 4 },
         resultId: "bedwars:magic_milk",

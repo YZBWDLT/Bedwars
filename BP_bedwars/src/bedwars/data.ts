@@ -4,7 +4,7 @@
 // ===== 模块导入 =====
 
 import * as lib from "./lib";
-import { ItemShopCategory } from "./system/common";
+import { ShopCategory } from "./system/common";
 
 // ===== enum 定义 =====
 
@@ -95,7 +95,7 @@ export interface BedwarsCategoryItem {
     /** 物品分类物品的图标物品 */
     icon: string;
     /** 物品分类的 ID */
-    category: ItemShopCategory;
+    category: ShopCategory;
 }
 
 /** 物品类商人标签物品信息 */
@@ -103,47 +103,47 @@ export const categoryItemData: Record<string, BedwarsCategoryItem> = {
     /** 快速购买 @type {BedwarsCategoryItem} */
     quickBuy: {
         icon: "bedwars:category_quick_buy",
-        category: ItemShopCategory.QuickBuy,
+        category: ShopCategory.QuickBuy,
     },
     /** 方块 @type {BedwarsCategoryItem} */
     blocks: {
         icon: "bedwars:category_blocks",
-        category: ItemShopCategory.Blocks,
+        category: ShopCategory.Blocks,
     },
     /** 近战 @type {BedwarsCategoryItem} */
     melee: {
         icon: "bedwars:category_melee",
-        category: ItemShopCategory.Melee,
+        category: ShopCategory.Melee,
     },
     /** 盔甲 @type {BedwarsCategoryItem} */
     armor: {
         icon: "bedwars:category_armor",
-        category: ItemShopCategory.Armor,
+        category: ShopCategory.Armor,
     },
     /** 工具 @type {BedwarsCategoryItem} */
     tools: {
         icon: "bedwars:category_tools",
-        category: ItemShopCategory.Tools,
+        category: ShopCategory.Tools,
     },
     /** 远程 @type {BedwarsCategoryItem} */
     ranged: {
         icon: "bedwars:category_ranged",
-        category: ItemShopCategory.Ranged,
+        category: ShopCategory.Ranged,
     },
     /** 药水 @type {BedwarsCategoryItem} */
     potions: {
         icon: "bedwars:category_potions",
-        category: ItemShopCategory.Potions,
+        category: ShopCategory.Potions,
     },
     /** 实用道具 @type {BedwarsCategoryItem} */
     utility: {
         icon: "bedwars:category_utility",
-        category: ItemShopCategory.Utility,
+        category: ShopCategory.Utility,
     },
     /** 轮换物品 @type {BedwarsCategoryItem} */
     rotatingItems: {
         icon: "bedwars:category_rotating_items",
-        category: ItemShopCategory.RotatingItems,
+        category: ShopCategory.RotatingItems,
     },
 };
 
@@ -176,7 +176,7 @@ export interface BedwarsItemShopitemDescription {
     /** 商店物品形式 */
     format: "item" | "itemGroup";
     /** 商店物品类别 */
-    category: ItemShopCategory;
+    category: ShopCategory;
     /** 物品简介，按照 lore 的形式显示到商店物品上，一个字符串代表一行 */
     description?: string[];
     /** 是否为快速购买物品，若是则在商店首页显示 */
@@ -270,7 +270,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     wool: {
         description: {
             format: "item",
-            category: ItemShopCategory.Blocks,
+            category: ShopCategory.Blocks,
             description: ["可用于搭桥穿越岛屿。搭出的桥的颜色会对应你的队伍颜色。"],
             isQuickBuy: true,
         },
@@ -285,7 +285,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     stainedHardenedClay: {
         description: {
             format: "item",
-            category: ItemShopCategory.Blocks,
+            category: ShopCategory.Blocks,
             description: ["用于保卫床的基础方块。"],
         },
         component: {
@@ -299,7 +299,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     blastProofGlass: {
         description: {
             format: "item",
-            category: ItemShopCategory.Blocks,
+            category: ShopCategory.Blocks,
             description: ["免疫爆炸。"],
         },
         component: {
@@ -313,7 +313,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     endStone: {
         description: {
             format: "item",
-            category: ItemShopCategory.Blocks,
+            category: ShopCategory.Blocks,
             description: ["用于保卫床的坚固方块。"],
             isQuickBuy: true,
         },
@@ -327,7 +327,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     ladder: {
         description: {
             format: "item",
-            category: ItemShopCategory.Blocks,
+            category: ShopCategory.Blocks,
             description: ["可用于救助在树上卡住的猫。"],
         },
         component: {
@@ -341,7 +341,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     planks: {
         description: {
             format: "item",
-            category: ItemShopCategory.Blocks,
+            category: ShopCategory.Blocks,
             description: ["用于保卫床的优质方块。能有效", "抵御镐子的破坏。"],
             isQuickBuy: true,
         },
@@ -355,7 +355,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     obsidian: {
         description: {
             format: "item",
-            category: ItemShopCategory.Blocks,
+            category: ShopCategory.Blocks,
             description: ["百分百保护你的床。"],
             modeEnabled: { rush: false },
         },
@@ -372,7 +372,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     stoneSword: {
         description: {
             format: "item",
-            category: ItemShopCategory.Melee,
+            category: ShopCategory.Melee,
         },
         component: {
             id: "stone_sword",
@@ -386,7 +386,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     ironSword: {
         description: {
             format: "item",
-            category: ItemShopCategory.Melee,
+            category: ShopCategory.Melee,
             isQuickBuy: true,
         },
         component: {
@@ -401,7 +401,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     diamondSword: {
         description: {
             format: "item",
-            category: ItemShopCategory.Melee,
+            category: ShopCategory.Melee,
         },
         component: {
             id: "diamond_sword",
@@ -415,7 +415,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     knockbackStick: {
         description: {
             format: "item",
-            category: ItemShopCategory.Melee,
+            category: ShopCategory.Melee,
         },
         component: {
             id: "knockback_stick",
@@ -431,7 +431,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     chainArmor: {
         description: {
             format: "item",
-            category: ItemShopCategory.Armor,
+            category: ShopCategory.Armor,
             description: ["每次重生时，会获得锁链护腿和锁链靴子。"],
             isArmor: true,
         },
@@ -447,7 +447,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     ironArmor: {
         description: {
             format: "item",
-            category: ItemShopCategory.Armor,
+            category: ShopCategory.Armor,
             description: ["每次重生时，会获得铁护腿和铁靴子。"],
             isQuickBuy: true,
             isArmor: true,
@@ -464,7 +464,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     diamondArmor: {
         description: {
             format: "item",
-            category: ItemShopCategory.Armor,
+            category: ShopCategory.Armor,
             description: ["每次重生时，会获得钻石护腿和钻石靴子。"],
             isArmor: true,
         },
@@ -483,7 +483,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     shears: {
         description: {
             format: "item",
-            category: ItemShopCategory.Tools,
+            category: ShopCategory.Tools,
             description: ["适用于破坏羊毛，每次重生时会获得剪刀。"],
             isShears: true,
         },
@@ -497,7 +497,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     pickaxe: {
         description: {
             format: "itemGroup",
-            category: ItemShopCategory.Tools,
+            category: ShopCategory.Tools,
             isQuickBuy: true,
             isPickaxe: true,
         },
@@ -535,7 +535,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     axe: {
         description: {
             format: "itemGroup",
-            category: ItemShopCategory.Tools,
+            category: ShopCategory.Tools,
             isQuickBuy: true,
             isAxe: true,
         },
@@ -580,7 +580,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     arrow: {
         description: {
             format: "item",
-            category: ItemShopCategory.Ranged,
+            category: ShopCategory.Ranged,
             isQuickBuy: true,
         },
         component: {
@@ -594,7 +594,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     bow: {
         description: {
             format: "item",
-            category: ItemShopCategory.Ranged,
+            category: ShopCategory.Ranged,
             isQuickBuy: true,
         },
         component: {
@@ -608,7 +608,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     bowPower: {
         description: {
             format: "item",
-            category: ItemShopCategory.Ranged,
+            category: ShopCategory.Ranged,
         },
         component: {
             id: "bow_power",
@@ -622,7 +622,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     bowPowerPunch: {
         description: {
             format: "item",
-            category: ItemShopCategory.Ranged,
+            category: ShopCategory.Ranged,
         },
         component: {
             id: "bow_power_punch",
@@ -644,7 +644,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     speedPotion: {
         description: {
             format: "item",
-            category: ItemShopCategory.Potions,
+            category: ShopCategory.Potions,
             description: ["§9速度 II（0:30）。"],
         },
         component: {
@@ -658,7 +658,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     jumpBoostPotion: {
         description: {
             format: "item",
-            category: ItemShopCategory.Potions,
+            category: ShopCategory.Potions,
             description: ["§9跳跃提升 V（0:45）。"],
         },
         component: {
@@ -672,7 +672,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     invisibilityPotion: {
         description: {
             format: "item",
-            category: ItemShopCategory.Potions,
+            category: ShopCategory.Potions,
             description: ["§9完全隐身（0:30）。"],
             isQuickBuy: true,
             modeEnabled: { experience: false },
@@ -691,7 +691,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     goldenApple: {
         description: {
             format: "item",
-            category: ItemShopCategory.Utility,
+            category: ShopCategory.Utility,
             description: ["全面治愈。"],
             isQuickBuy: true,
         },
@@ -706,7 +706,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     bedBug: {
         description: {
             format: "item",
-            category: ItemShopCategory.Utility,
+            category: ShopCategory.Utility,
             description: ["在雪球着陆的地方生成蠹虫，", "用于分散敌人注意力，持续15秒。"],
         },
         component: {
@@ -719,7 +719,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     dreamDefender: {
         description: {
             format: "item",
-            category: ItemShopCategory.Utility,
+            category: ShopCategory.Utility,
             description: ["铁傀儡帮你守卫基地，", "持续4分钟。"],
         },
         component: {
@@ -732,7 +732,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     fireball: {
         description: {
             format: "item",
-            category: ItemShopCategory.Utility,
+            category: ShopCategory.Utility,
             description: ["右键发射！击飞在桥上行走的敌人！"],
             isQuickBuy: true,
         },
@@ -746,7 +746,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     tnt: {
         description: {
             format: "item",
-            category: ItemShopCategory.Utility,
+            category: ShopCategory.Utility,
             description: ["瞬间点燃，适用于摧毁沿途防御工事！"],
             isQuickBuy: true,
         },
@@ -760,7 +760,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     enderPearl: {
         description: {
             format: "item",
-            category: ItemShopCategory.Utility,
+            category: ShopCategory.Utility,
             description: ["入侵敌人基地的最快方法。"],
         },
         component: {
@@ -774,7 +774,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     waterBucket: {
         description: {
             format: "item",
-            category: ItemShopCategory.Utility,
+            category: ShopCategory.Utility,
             description: ["能很好地降低来犯敌人的速度。", "也可以抵御来自TNT的伤害。"],
         },
         component: {
@@ -788,7 +788,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     bridgeEgg: {
         description: {
             format: "item",
-            category: ItemShopCategory.Utility,
+            category: ShopCategory.Utility,
             description: ["扔出蛋后，会在其飞行轨迹上生成一座桥。"],
         },
         component: {
@@ -801,7 +801,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     magicMilk: {
         description: {
             format: "item",
-            category: ItemShopCategory.Utility,
+            category: ShopCategory.Utility,
             description: ["使用后，30秒内避免触发陷阱。"],
             isQuickBuy: true,
         },
@@ -815,7 +815,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     sponge: {
         description: {
             format: "item",
-            category: ItemShopCategory.Utility,
+            category: ShopCategory.Utility,
             description: ["用于吸收水分。"],
         },
         component: {
@@ -829,7 +829,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     // conpactPopUpTower: {
     //     description: {
     //         format: "item",
-    //         category: ItemShopCategory.Utility,
+    //         category: ShopCategory.Utility,
     //         description: ["建造一座速建塔！"],
     //     },
     //     component: {
@@ -845,7 +845,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     bed: {
         description: {
             format: "item",
-            category: ItemShopCategory.RotatingItems,
+            category: ShopCategory.RotatingItems,
             description: ["在基岩上放置床以夺取点位，", "使敌方更快地减少分数！"],
             modeEnabled: { classic: false, experience: false, rush: false },
         },
@@ -860,7 +860,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     ironIngot: {
         description: {
             format: "item",
-            category: ItemShopCategory.RotatingItems,
+            category: ShopCategory.RotatingItems,
             description: ["向队友扔出此物品以分享你的经验。"],
             modeEnabled: { classic: false, capture: false, rush: false },
         },
@@ -875,7 +875,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     goldIngot: {
         description: {
             format: "item",
-            category: ItemShopCategory.RotatingItems,
+            category: ShopCategory.RotatingItems,
             description: ["向队友扔出此物品以分享你的经验。"],
             modeEnabled: { classic: false, capture: false, rush: false },
         },
@@ -890,7 +890,7 @@ export const itemShopitemData: Record<string, BedwarsItemShopitemData> = {
     emeraldIngot: {
         description: {
             format: "item",
-            category: ItemShopCategory.RotatingItems,
+            category: ShopCategory.RotatingItems,
             description: ["向队友扔出此物品以分享你的经验。"],
             modeEnabled: { classic: false, capture: false, rush: false },
         },

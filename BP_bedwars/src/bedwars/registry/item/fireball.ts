@@ -3,7 +3,7 @@
 // 掷出后会在命中时爆炸，并令附近的敌方玩家进入受到攻击状态。
 
 import * as lib from "../../lib";
-import { ItemShopCategory, ResourceType } from "../../system/common";
+import { ShopCategory, ResourceType } from "../../system/common";
 import type { BedwarsItemDefinition } from "../../system/item";
 
 /** 火球。 */
@@ -12,7 +12,7 @@ export const fireball: BedwarsItemDefinition = {
         id: "fireball",
     },
     shopData: {
-        category: ItemShopCategory.Utility,
+        category: ShopCategory.Utility,
         iconId: "bedwars:fireball",
         description: [{ text: "右键发射！击飞在桥上行走的敌人！" }],
         price: { resource: ResourceType.Iron, amount: 40 },

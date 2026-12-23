@@ -3,7 +3,7 @@
 
 import * as minecraft from "@minecraft/server";
 import * as lib from "../../lib";
-import { ItemShopCategory, ResourceType, TierChangeReason } from "../../system/common";
+import { ShopCategory, ResourceType, TierChangeReason } from "../../system/common";
 import type { BedwarsItem, BedwarsItemDefinition } from "../../system/item";
 import type { BedwarsPlayer } from "../../system/player";
 
@@ -22,8 +22,7 @@ function applyArmor(playerData: BedwarsPlayer, item: BedwarsItem) {
     // 团队升级提供的附魔
     const protectionTier = playerData.team?.getTeamUpgrade("reinforcedArmor")?.currentTier ?? 0;
     const featherFallingTier = playerData.team?.getTeamUpgrade("cushionedBoots")?.currentTier ?? 0;
-    const armorEnchantments: lib.EnchantmentInfo[] =
-        protectionTier > 0 ? [{ id: "protection", level: protectionTier }] : [];
+    const armorEnchantments: lib.EnchantmentInfo[] = protectionTier > 0 ? [{ id: "protection", level: protectionTier }] : [];
     const bootsEnchantments: lib.EnchantmentInfo[] = [
         ...armorEnchantments,
         ...(featherFallingTier > 0 ? [{ id: "feather_falling", level: featherFallingTier }] : []),
@@ -58,7 +57,7 @@ export const armor: BedwarsItemDefinition = {
         initialTier: 1,
     },
     shopData: {
-        category: ItemShopCategory.Armor,
+        category: ShopCategory.Armor,
         iconId: "bedwars:chainmail_leggings",
         displayMode: "perTier",
         upgradeMode: "anyHigher",

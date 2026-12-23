@@ -110,8 +110,8 @@ export enum DeathType {
     BeKilledGolem = "beKilledGolem",
 }
 
-/** 物品商店的所有分类。 */
-export enum ItemShopCategory {
+/** 商店的所有分类。 */
+export enum ShopCategory {
     /** 快速购买。 */
     QuickBuy = "quickBuy",
 
@@ -138,6 +138,17 @@ export enum ItemShopCategory {
 
     /** 轮换物品。 */
     RotatingItems = "rotatingItems",
+
+    /** 团队升级。 */
+    TeamUpgrade = "teamUpgrade",
+
+    /** 团队陷阱。 */
+    TeamTrap = "teamTrap",
+
+    /** 团队陷阱状况展示。会在商店内展示当前队伍的团队陷阱的队列。
+     * @remarks 请为该目录预留出 3 个槽位。
+     */
+    TeamTrapDisplay = "teamTrapDisplay",
 }
 
 /** 所有的资源类型。 */

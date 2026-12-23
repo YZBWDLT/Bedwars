@@ -6,7 +6,7 @@
 
 import { ItemLockMode } from "@minecraft/server";
 import * as lib from "../../lib";
-import { ItemShopCategory, ResourceType, TierChangeReason } from "../../system/common";
+import { ShopCategory, ResourceType, TierChangeReason } from "../../system/common";
 import type { BedwarsItem, BedwarsItemDefinition } from "../../system/item";
 import type { BedwarsPlayer } from "../../system/player";
 
@@ -25,10 +25,7 @@ function giveAxe(playerData: BedwarsPlayer, item: BedwarsItem, tier: number) {
 
     // 斧头等级附魔与团队锋利附魔
     const sharpnessTier = playerData.team?.getTeamUpgrade("sharpenedSwords")?.currentTier ?? 0;
-    const enchantments = [
-        ...(options?.enchantments ?? []),
-        ...(sharpnessTier > 0 ? [{ id: "sharpness", level: sharpnessTier }] : []),
-    ];
+    const enchantments = [...(options?.enchantments ?? []), ...(sharpnessTier > 0 ? [{ id: "sharpness", level: sharpnessTier }] : [])];
 
     lib.ItemUtils.inventory.add(playerData.player, resultId, {
         amount: item.getTierData(tier)?.amount ?? 1,
@@ -44,7 +41,7 @@ export const axe: BedwarsItemDefinition = {
         id: "axe",
     },
     shopData: {
-        category: ItemShopCategory.Tools,
+        category: ShopCategory.Tools,
         iconId: "bedwars:wooden_axe",
         displayMode: "singleSlot",
         upgradeMode: "sequential",

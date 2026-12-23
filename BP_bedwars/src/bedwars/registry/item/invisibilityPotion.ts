@@ -2,7 +2,7 @@
 // 隐身药水是一种喝下后可给予跳跃效果的药水。
 // 隐身的玩家也会同时隐藏盔甲，但被其他玩家攻击时、或药效结束时，盔甲会显形。
 
-import { ItemShopCategory, ModeType, ResourceType } from "../../system/common";
+import { ShopCategory, ModeType, ResourceType } from "../../system/common";
 import type { BedwarsItemDefinition } from "../../system/item";
 
 /** 隐身药水。 */
@@ -11,7 +11,7 @@ export const invisibilityPotion: BedwarsItemDefinition = {
         id: "invisibilityPotion",
     },
     shopData: {
-        category: ItemShopCategory.Potions,
+        category: ShopCategory.Potions,
         iconId: "minecraft:potion",
         description: [{ text: "§9完全隐身（0:30）。" }],
         price: { resource: ResourceType.Emerald, amount: 2 },

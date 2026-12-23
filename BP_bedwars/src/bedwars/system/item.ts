@@ -2,7 +2,7 @@
 // 保存起床战争的物品数据及相关方法。
 
 import * as minecraft from "@minecraft/server";
-import { CountdownEndedReason, TierChangeReason, type ItemShopCategory, type ModeType, type ResourceType } from "./common";
+import { CountdownEndedReason, TierChangeReason, type ShopCategory, type ModeType, type ResourceType } from "./common";
 import type { BedwarsPlayer } from "./player";
 import type { BedwarsGame } from "./game";
 import { gameSystem, PlayerUtils, type ItemOptions } from "../lib";
@@ -48,7 +48,7 @@ export interface BedwarsItemGolemDescription {
 /** 单等级物品在商店内的信息。 */
 export interface BedwarsSingleItemShopData {
     /** 物品在商店中的分类。 */
-    readonly category: ItemShopCategory;
+    readonly category: ShopCategory;
 
     /** 物品所对应的商店物品 ID。 */
     readonly iconId: string;
@@ -125,7 +125,7 @@ export interface BedwarsItemTierData {
 /** 多等级物品在商店内的信息。 */
 export interface BedwarsTieredItemShopData {
     /** 物品在商店中的分类。 */
-    readonly category: ItemShopCategory;
+    readonly category: ShopCategory;
 
     /** 物品在商店中的默认物品 ID。 */
     readonly iconId: string;

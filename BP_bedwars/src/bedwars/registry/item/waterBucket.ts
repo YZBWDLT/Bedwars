@@ -3,7 +3,7 @@
 // 会在使用后清除掉空桶。
 
 import * as lib from "../../lib";
-import { ItemShopCategory, ResourceType } from "../../system/common";
+import { ShopCategory, ResourceType } from "../../system/common";
 import type { BedwarsItemDefinition } from "../../system/item";
 
 /** 水桶。 */
@@ -12,7 +12,7 @@ export const waterBucket: BedwarsItemDefinition = {
         id: "waterBucket",
     },
     shopData: {
-        category: ItemShopCategory.Utility,
+        category: ShopCategory.Utility,
         iconId: "minecraft:water_bucket",
         description: [{ text: "能很好地降低来犯敌人的速度。" }, { text: "也可以抵御来自TNT的伤害。" }],
         price: { resource: ResourceType.Gold, amount: 3 },

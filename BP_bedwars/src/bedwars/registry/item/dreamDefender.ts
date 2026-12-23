@@ -4,7 +4,7 @@
 
 import * as minecraft from "@minecraft/server";
 import * as lib from "../../lib";
-import { ItemShopCategory, ResourceType } from "../../system/common";
+import { ShopCategory, ResourceType } from "../../system/common";
 import type { BedwarsItemDefinition } from "../../system/item";
 
 /** 从交互的方块信息获取放置实体的位置。 */
@@ -30,7 +30,7 @@ export const dreamDefender: BedwarsItemDefinition = {
         },
     },
     shopData: {
-        category: ItemShopCategory.Utility,
+        category: ShopCategory.Utility,
         iconId: "bedwars:dream_defender",
         description: [{ text: "铁傀儡帮你守卫基地，" }, { text: "持续4分钟。" }],
         price: { resource: ResourceType.Iron, amount: 120 },

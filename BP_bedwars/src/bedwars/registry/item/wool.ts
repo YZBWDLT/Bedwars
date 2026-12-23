@@ -5,7 +5,7 @@
 
 import { Direction, system } from "@minecraft/server";
 import * as lib from "../../lib";
-import { ItemShopCategory, ResourceType, TeamType } from "../../system/common";
+import { ShopCategory, ResourceType, TeamType } from "../../system/common";
 import type { BedwarsItemDefinition } from "../../system/item";
 
 /** 羊毛。 */
@@ -14,7 +14,7 @@ export const wool: BedwarsItemDefinition = {
         id: "wool",
     },
     shopData: {
-        category: ItemShopCategory.Blocks,
+        category: ShopCategory.Blocks,
         iconId: "minecraft:white_wool",
         description: [{ text: "可用于搭桥穿越岛屿。搭出的桥的颜色会对应你的队伍颜色。" }],
         price: { resource: ResourceType.Iron, amount: 4 },

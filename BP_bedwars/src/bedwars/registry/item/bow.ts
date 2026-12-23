@@ -1,7 +1,7 @@
 // *-*-*-*-*-*-* 弓 *-*-*-*-*-*-*
 // 给予玩家一把弓，不附赠箭。
 
-import { ItemShopCategory, ResourceType } from "../../system/common";
+import { ShopCategory, ResourceType } from "../../system/common";
 import type { BedwarsItemDefinition } from "../../system/item";
 
 /** 弓。 */
@@ -10,7 +10,7 @@ export const bow: BedwarsItemDefinition = {
         id: "bow",
     },
     shopData: {
-        category: ItemShopCategory.Ranged,
+        category: ShopCategory.Ranged,
         iconId: "minecraft:bow",
         description: [],
         price: { resource: ResourceType.Gold, amount: 12 },

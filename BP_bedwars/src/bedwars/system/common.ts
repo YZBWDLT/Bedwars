@@ -4,6 +4,7 @@
 import * as lib from "../lib";
 import { GameMode, PlayerPermissionLevel, type Player, type RawMessage } from "@minecraft/server";
 import { SpeedMode } from "./settings";
+import type { BedwarsTeam } from "./team";
 
 // ===== 变量定义 =====
 
@@ -217,4 +218,23 @@ export function getSpeedMultiplier(speedMode: SpeedMode): number {
         [SpeedMode.VeryFast]: 4,
     };
     return multipliers[speedMode];
+}
+
+/** 对队内的所有玩家广播陷阱消息。
+ * @param trapSnakeCaseId 需要输入陷阱 ID 对应的下划线形式，例如：`blindnessTrap` -> `blindness_trap`。
+ */
+export function broadcastTrapMessage(team: BedwarsTeam, trapSnakeCaseId: string) {
+    team.game.getPlayers({ includeTeams: [team.id] }).forEach(playerData => {
+        lib.PlayerUtils.notify(playerData.player, {
+            title: { translate: "title.trapTriggered" },
+            subtitle: {
+                translate: "subtitle.trapTriggered",
+                with: { rawtext: [{ translate: `message.bedwars:upgrade_${trapSnakeCaseId}` }] },
+            },
+        });
+        warnPlayer(playerData.player, {
+            translate: "message.trapTriggered",
+            with: { rawtext: [{ translate: `message.bedwars:upgrade_${trapSnakeCaseId}` }] },
+        });
+    });
 }

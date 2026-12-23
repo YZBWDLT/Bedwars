@@ -12,7 +12,7 @@ export const counterOffensiveTrap: TeamTrapDefinition = {
     },
     shopData: {
         description: [{ text: "赋予基地附近的队友速度 II 与跳跃提升 II" }, { text: "效果，持续15秒。" }],
-        iconId: "minecraft:feather",
+        iconId: "bedwars:upgrade_counter_offensive_trap",
     },
     components: {
         onEnemyEntered: (enemy, trap) => {

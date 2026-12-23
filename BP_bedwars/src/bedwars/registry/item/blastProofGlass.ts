@@ -11,7 +11,7 @@ export const blastProofGlass: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Blocks,
-        iconId: "minecraft:white_stained_glass",
+        iconId: "bedwars:shopitem_blast_proof_glass",
         description: [{ text: "免疫爆炸。" }],
         price: { resource: ResourceType.Iron, amount: 12 },
         resultId: purchaser => `bedwars:${purchaser.team?.id ?? "white"}_blast_proof_glass`,

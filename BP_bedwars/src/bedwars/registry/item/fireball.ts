@@ -13,7 +13,7 @@ export const fireball: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Utility,
-        iconId: "bedwars:fireball",
+        iconId: "bedwars:shopitem_fireball",
         description: [{ text: "右键发射！击飞在桥上行走的敌人！" }],
         price: { resource: ResourceType.Iron, amount: 40 },
         resultId: "bedwars:fireball",

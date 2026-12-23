@@ -11,7 +11,7 @@ export const jumpBoostPotion: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Potions,
-        iconId: "minecraft:potion",
+        iconId: "bedwars:shopitem_potion_jump_boost",
         description: [{ text: "§9跳跃提升 V（0:45）。" }],
         price: { resource: ResourceType.Emerald, amount: 1 },
         resultId: "bedwars:potion_jump_boost",

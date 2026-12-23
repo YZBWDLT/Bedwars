@@ -12,7 +12,7 @@ export const goldenApple: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Utility,
-        iconId: "minecraft:golden_apple",
+        iconId: "bedwars:shopitem_golden_apple",
         description: [{ text: "全面治愈。" }],
         price: { resource: ResourceType.Gold, amount: 3 },
         resultId: "minecraft:golden_apple",

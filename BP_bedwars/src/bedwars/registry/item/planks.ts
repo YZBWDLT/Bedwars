@@ -11,7 +11,7 @@ export const planks: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Blocks,
-        iconId: "minecraft:oak_planks",
+        iconId: "bedwars:shopitem_oak_planks",
         description: [{ text: "用于保卫床的优质方块。能有效" }, { text: "抵御镐子的破坏。" }],
         price: { resource: ResourceType.Gold, amount: 4 },
         resultId: "bedwars:oak_planks",

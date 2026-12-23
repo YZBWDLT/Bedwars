@@ -32,7 +32,7 @@ export const sword: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Melee,
-        iconId: "bedwars:stone_sword",
+        iconId: "bedwars:shopitem_stone_sword",
         displayMode: "perTier",
         upgradeMode: "any",
         tiers: [
@@ -46,14 +46,14 @@ export const sword: BedwarsItemDefinition = {
                 price: { resource: ResourceType.Iron, amount: 10 },
                 resultId: "bedwars:stone_sword",
                 resultItemOptions: purchaser => ({ enchantments: getSwordEnchantment(purchaser) }),
-                iconId: "bedwars:stone_sword",
+                iconId: "bedwars:shopitem_stone_sword",
                 onPurchased: purchaser => removeWoodenSword(purchaser),
             },
             {
                 price: { resource: ResourceType.Gold, amount: 7 },
                 resultId: "bedwars:iron_sword",
                 resultItemOptions: purchaser => ({ enchantments: getSwordEnchantment(purchaser) }),
-                iconId: "bedwars:iron_sword",
+                iconId: "bedwars:shopitem_iron_sword",
                 onPurchased: purchaser => removeWoodenSword(purchaser),
             },
             {
@@ -61,7 +61,7 @@ export const sword: BedwarsItemDefinition = {
                 priceInSolo: { resource: ResourceType.Emerald, amount: 4 },
                 resultId: "bedwars:diamond_sword",
                 resultItemOptions: purchaser => ({ enchantments: getSwordEnchantment(purchaser) }),
-                iconId: "bedwars:diamond_sword",
+                iconId: "bedwars:shopitem_diamond_sword",
                 onPurchased: purchaser => removeWoodenSword(purchaser),
             },
         ],

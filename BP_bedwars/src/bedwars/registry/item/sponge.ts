@@ -12,7 +12,7 @@ export const sponge: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Utility,
-        iconId: "minecraft:sponge",
+        iconId: "bedwars:shopitem_sponge",
         description: [{ text: "用于吸收水分。" }],
         price: { resource: ResourceType.Gold, amount: 3 },
         priceInSolo: { resource: ResourceType.Gold, amount: 2 },

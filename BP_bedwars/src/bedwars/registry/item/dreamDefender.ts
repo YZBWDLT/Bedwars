@@ -31,7 +31,7 @@ export const dreamDefender: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Utility,
-        iconId: "bedwars:dream_defender",
+        iconId: "bedwars:shopitem_dream_defender",
         description: [{ text: "铁傀儡帮你守卫基地，" }, { text: "持续4分钟。" }],
         price: { resource: ResourceType.Iron, amount: 120 },
         resultId: "bedwars:dream_defender",

@@ -11,7 +11,7 @@ export const bowPowerPunch: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Ranged,
-        iconId: "minecraft:bow",
+        iconId: "bedwars:shopitem_bow_power_punch",
         price: { resource: ResourceType.Emerald, amount: 6 },
         resultId: "minecraft:bow",
         resultItemOptions: {

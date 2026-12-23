@@ -13,7 +13,7 @@ export const magicMilk: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Utility,
-        iconId: "minecraft:milk_bucket",
+        iconId: "bedwars:shopitem_magic_milk",
         price: { resource: ResourceType.Gold, amount: 4 },
         resultId: "bedwars:magic_milk",
         description: [{ text: "使用后，30秒内避免触发陷阱。" }],

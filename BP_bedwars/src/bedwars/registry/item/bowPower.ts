@@ -11,7 +11,7 @@ export const bowPower: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Ranged,
-        iconId: "minecraft:bow",
+        iconId: "bedwars:shopitem_bow_power",
         description: [{ text: "力量 I。" }],
         price: { resource: ResourceType.Gold, amount: 20 },
         resultId: "minecraft:bow",

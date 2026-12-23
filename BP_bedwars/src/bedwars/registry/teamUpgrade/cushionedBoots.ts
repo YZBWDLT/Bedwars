@@ -11,15 +11,17 @@ export const cushionedBoots: TeamUpgradeDefinition = {
         id: "cushionedBoots",
     },
     shopData: {
-        iconId: "bedwars:upgrade_cushioned_boots",
+        iconId: "bedwars:upgrade_cushioned_boots_tier_1",
         description: [{ text: "你队伍的靴子获得了永久摔落缓冲！" }],
         tiers: [
             {
+                iconId: "bedwars:upgrade_cushioned_boots_tier_1",
                 price: { resource: ResourceType.Diamond, amount: 2 },
                 priceInSolo: { resource: ResourceType.Diamond, amount: 1 },
                 tierDescription: [{ text: "摔落缓冲 I" }],
             },
             {
+                iconId: "bedwars:upgrade_cushioned_boots_tier_2",
                 price: { resource: ResourceType.Diamond, amount: 4 },
                 priceInSolo: { resource: ResourceType.Diamond, amount: 2 },
                 tierDescription: [{ text: "摔落缓冲 II" }],

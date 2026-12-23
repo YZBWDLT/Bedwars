@@ -12,7 +12,7 @@ export const stainedHardenedClay: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Blocks,
-        iconId: "minecraft:white_terracotta",
+        iconId: "bedwars:shopitem_stained_hardened_clay",
         description: [{ text: "用于保卫床的基础方块。" }],
         price: { resource: ResourceType.Iron, amount: 12 },
         resultId: purchaser => `bedwars:${purchaser.team?.id ?? "white"}_stained_hardened_clay`,

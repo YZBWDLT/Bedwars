@@ -13,7 +13,7 @@ export const tnt: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Utility,
-        iconId: "bedwars:tnt",
+        iconId: "bedwars:shopitem_tnt",
         description: [{ text: "瞬间点燃，适用于摧毁沿途防御工事！" }],
         price: { resource: ResourceType.Gold, amount: 8 },
         priceInSolo: { resource: ResourceType.Gold, amount: 4 },

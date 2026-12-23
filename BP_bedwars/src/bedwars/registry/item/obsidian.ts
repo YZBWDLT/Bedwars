@@ -11,7 +11,7 @@ export const obsidian: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Blocks,
-        iconId: "minecraft:obsidian",
+        iconId: "bedwars:shopitem_obsidian",
         description: [{ text: "百分百保护你的床。" }],
         price: { resource: ResourceType.Emerald, amount: 4 },
         resultId: "bedwars:obsidian",

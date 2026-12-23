@@ -11,7 +11,7 @@ export const speedPotion: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Potions,
-        iconId: "minecraft:potion",
+        iconId: "bedwars:shopitem_potion_speed",
         description: [{ text: "§9速度 II（0:30）。" }],
         price: { resource: ResourceType.Emerald, amount: 1 },
         resultId: "bedwars:potion_speed",

@@ -13,7 +13,7 @@ export const revealTrap: TeamTrapDefinition = {
     },
     shopData: {
         description: [{ text: "显示隐身的玩家，" }, { text: "及其名称与队伍名。" }],
-        iconId: "minecraft:redstone_torch",
+        iconId: "bedwars:upgrade_reveal_trap",
     },
     components: {
         onEnemyEntered: (enemy, trap) => {

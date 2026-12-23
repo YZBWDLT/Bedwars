@@ -59,7 +59,7 @@ export const bridgeEgg: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Utility,
-        iconId: "bedwars:bridge_egg",
+        iconId: "bedwars:shopitem_bridge_egg",
         description: [{ text: "扔出蛋后，会在其飞行轨迹上生成一座桥。" }],
         price: { resource: ResourceType.Emerald, amount: 1 },
         resultId: "bedwars:bridge_egg",

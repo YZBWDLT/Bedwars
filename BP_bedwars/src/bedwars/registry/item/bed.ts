@@ -29,7 +29,7 @@ export const bed: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.RotatingItems,
-        iconId: "bedwars:red_bed",
+        iconId: "bedwars:shopitem_bed",
         description: [{ text: "在基岩上放置床以夺取点位，" }, { text: "使敌方更快地减少分数！" }],
         price: { resource: ResourceType.Diamond, amount: 2 },
         resultId: purchaser => `bedwars:${purchaser.team?.id ?? TeamType.Red}_bed`,

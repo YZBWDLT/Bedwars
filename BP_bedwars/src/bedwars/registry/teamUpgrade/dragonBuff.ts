@@ -10,7 +10,7 @@ export const dragonBuff: TeamUpgradeDefinition = {
         id: "dragonBuff",
     },
     shopData: {
-        iconId: "minecraft:dragon_egg",
+        iconId: "bedwars:upgrade_dragon_buff",
         description: [{ text: "你的队伍在绝杀模式中将会有两条末影龙，而不是一条！" }],
         tiers: [
             {

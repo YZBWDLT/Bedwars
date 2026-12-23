@@ -11,7 +11,7 @@ export const endStone: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Blocks,
-        iconId: "minecraft:end_stone",
+        iconId: "bedwars:shopitem_end_stone",
         description: [{ text: "用于保卫床的坚固方块。" }],
         price: { resource: ResourceType.Iron, amount: 24 },
         resultId: "bedwars:end_stone",

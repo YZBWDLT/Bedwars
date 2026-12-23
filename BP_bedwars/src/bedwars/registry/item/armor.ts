@@ -58,7 +58,7 @@ export const armor: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Armor,
-        iconId: "bedwars:chainmail_leggings",
+        iconId: "bedwars:shopitem_chain_armor",
         displayMode: "perTier",
         upgradeMode: "anyHigher",
         tiers: [
@@ -70,17 +70,17 @@ export const armor: BedwarsItemDefinition = {
             {
                 price: { resource: ResourceType.Iron, amount: 24 },
                 description: [{ text: "每次重生时，会获得锁链护腿和锁链靴子。" }],
-                iconId: "bedwars:chainmail_leggings",
+                iconId: "bedwars:shopitem_chain_armor",
             },
             {
                 price: { resource: ResourceType.Gold, amount: 12 },
                 description: [{ text: "每次重生时，会获得铁护腿和铁靴子。" }],
-                iconId: "bedwars:iron_leggings",
+                iconId: "bedwars:shopitem_iron_armor",
             },
             {
                 price: { resource: ResourceType.Emerald, amount: 6 },
                 description: [{ text: "每次重生时，会获得钻石护腿和钻石靴子。" }],
-                iconId: "bedwars:diamond_leggings",
+                iconId: "bedwars:shopitem_diamond_armor",
             },
         ],
     },

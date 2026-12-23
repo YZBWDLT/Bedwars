@@ -17,7 +17,7 @@ export const bedBug: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Utility,
-        iconId: "bedwars:bed_bug",
+        iconId: "bedwars:shopitem_bed_bug",
         description: [{ text: "在雪球着陆的地方生成蠹虫，" }, { text: "用于分散敌人注意力，持续15秒。" }],
         price: { resource: ResourceType.Iron, amount: 24 },
         resultId: "bedwars:bed_bug",

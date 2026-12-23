@@ -10,7 +10,7 @@ export const healPool: TeamUpgradeDefinition = {
         id: "healPool",
     },
     shopData: {
-        iconId: "minecraft:beacon",
+        iconId: "bedwars:upgrade_heal_pool",
         description: [{ text: "基地附近的队伍成员将获得生命恢复效果！" }],
         tiers: [
             {

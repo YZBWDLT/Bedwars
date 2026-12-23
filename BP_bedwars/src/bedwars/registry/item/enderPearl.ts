@@ -13,7 +13,7 @@ export const enderPearl: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Utility,
-        iconId: "minecraft:ender_pearl",
+        iconId: "bedwars:shopitem_ender_pearl",
         description: [{ text: "入侵敌人基地的最快方法。" }],
         price: { resource: ResourceType.Emerald, amount: 4 },
         resultId: "minecraft:ender_pearl",

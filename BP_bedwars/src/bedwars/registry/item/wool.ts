@@ -15,7 +15,7 @@ export const wool: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Blocks,
-        iconId: "minecraft:white_wool",
+        iconId: "bedwars:shopitem_wool",
         description: [{ text: "可用于搭桥穿越岛屿。搭出的桥的颜色会对应你的队伍颜色。" }],
         price: { resource: ResourceType.Iron, amount: 4 },
         resultId: purchaser => `bedwars:${purchaser.team?.id ?? "white"}_wool`,

@@ -10,7 +10,7 @@ export const arrow: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Ranged,
-        iconId: "minecraft:arrow",
+        iconId: "bedwars:shopitem_arrow",
         description: [],
         price: { resource: ResourceType.Gold, amount: 2 },
         resultId: "minecraft:arrow",

@@ -13,7 +13,7 @@ export const waterBucket: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Utility,
-        iconId: "minecraft:water_bucket",
+        iconId: "bedwars:shopitem_water_bucket",
         description: [{ text: "能很好地降低来犯敌人的速度。" }, { text: "也可以抵御来自TNT的伤害。" }],
         price: { resource: ResourceType.Gold, amount: 3 },
         priceInSolo: { resource: ResourceType.Gold, amount: 2 },

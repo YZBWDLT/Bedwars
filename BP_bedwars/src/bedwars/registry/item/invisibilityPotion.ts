@@ -12,7 +12,7 @@ export const invisibilityPotion: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Potions,
-        iconId: "minecraft:potion",
+        iconId: "bedwars:shopitem_potion_invisibility",
         description: [{ text: "§9完全隐身（0:30）。" }],
         price: { resource: ResourceType.Emerald, amount: 2 },
         resultId: "bedwars:potion_invisibility",

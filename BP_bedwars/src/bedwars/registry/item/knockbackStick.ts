@@ -11,7 +11,7 @@ export const knockbackStick: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Melee,
-        iconId: "bedwars:knockback_stick",
+        iconId: "bedwars:shopitem_knockback_stick",
         price: { resource: ResourceType.Gold, amount: 5 },
         resultId: "bedwars:knockback_stick",
         resultItemOptions: {

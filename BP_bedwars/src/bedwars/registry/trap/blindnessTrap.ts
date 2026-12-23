@@ -11,7 +11,7 @@ export const blindnessTrap: TeamTrapDefinition = {
     },
     shopData: {
         description: [{ text: "造成失明与缓慢效果，持续8秒。" }],
-        iconId: "minecraft:tripwire_hook",
+        iconId: "bedwars:upgrade_blindness_trap",
     },
     components: {
         onEnemyEntered: (enemy, trap) => {

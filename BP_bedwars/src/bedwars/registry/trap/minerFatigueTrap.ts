@@ -11,7 +11,7 @@ export const minerFatigueTrap: TeamTrapDefinition = {
     },
     shopData: {
         description: [{ text: "造成挖掘疲劳效果，持续8秒。" }],
-        iconId: "minecraft:iron_pickaxe",
+        iconId: "bedwars:upgrade_miner_fatigue_trap",
     },
     components: {
         onEnemyEntered: (enemy, trap) => {

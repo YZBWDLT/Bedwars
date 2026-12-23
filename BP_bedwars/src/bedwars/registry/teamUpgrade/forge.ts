@@ -10,25 +10,29 @@ export const forge: TeamUpgradeDefinition = {
         id: "forge",
     },
     shopData: {
-        iconId: "minecraft:furnace",
+        iconId: "bedwars:upgrade_forge_tier_1",
         description: [{ text: "升级你岛屿资源池的生成速度和最大容量。" }],
         tiers: [
             {
+                iconId: "bedwars:upgrade_forge_tier_1",
                 price: { resource: ResourceType.Diamond, amount: 4 },
                 priceInSolo: { resource: ResourceType.Diamond, amount: 2 },
                 tierDescription: [{ text: "+50%资源" }],
             },
             {
+                iconId: "bedwars:upgrade_forge_tier_2",
                 price: { resource: ResourceType.Diamond, amount: 8 },
                 priceInSolo: { resource: ResourceType.Diamond, amount: 4 },
                 tierDescription: [{ text: "+100%资源" }],
             },
             {
+                iconId: "bedwars:upgrade_forge_tier_3",
                 price: { resource: ResourceType.Diamond, amount: 12 },
                 priceInSolo: { resource: ResourceType.Diamond, amount: 6 },
                 tierDescription: [{ text: "生成绿宝石" }],
             },
             {
+                iconId: "bedwars:upgrade_forge_tier_4",
                 price: { resource: ResourceType.Diamond, amount: 16 },
                 priceInSolo: { resource: ResourceType.Diamond, amount: 8 },
                 tierDescription: [{ text: "+200%资源" }],

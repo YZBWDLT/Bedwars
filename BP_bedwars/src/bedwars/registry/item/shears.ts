@@ -26,7 +26,7 @@ export const shears: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Tools,
-        iconId: "bedwars:shears",
+        iconId: "bedwars:shopitem_shears",
         displayMode: "singleSlot",
         upgradeMode: "sequential",
         tiers: [

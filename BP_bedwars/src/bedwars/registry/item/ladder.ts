@@ -11,7 +11,7 @@ export const ladder: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Blocks,
-        iconId: "minecraft:ladder",
+        iconId: "bedwars:shopitem_ladder",
         description: [{ text: "可用于救助在树上卡住的猫。" }],
         price: { resource: ResourceType.Iron, amount: 4 },
         resultId: "minecraft:ladder",

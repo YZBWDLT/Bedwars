@@ -33,7 +33,7 @@ export const pickaxe: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Tools,
-        iconId: "bedwars:wooden_pickaxe",
+        iconId: "bedwars:shopitem_wooden_pickaxe",
         displayMode: "singleSlot",
         upgradeMode: "sequential",
         tiers: [
@@ -41,25 +41,25 @@ export const pickaxe: BedwarsItemDefinition = {
                 price: { resource: ResourceType.Iron, amount: 10 },
                 resultId: "bedwars:wooden_pickaxe",
                 resultItemOptions: { enchantments: [{ id: "efficiency", level: 1 }] },
-                iconId: "bedwars:wooden_pickaxe",
+                iconId: "bedwars:shopitem_wooden_pickaxe",
             },
             {
                 price: { resource: ResourceType.Iron, amount: 10 },
                 resultId: "bedwars:iron_pickaxe",
                 resultItemOptions: { enchantments: [{ id: "efficiency", level: 2 }] },
-                iconId: "bedwars:iron_pickaxe",
+                iconId: "bedwars:shopitem_iron_pickaxe",
             },
             {
                 price: { resource: ResourceType.Gold, amount: 3 },
                 resultId: "bedwars:golden_pickaxe",
                 resultItemOptions: { enchantments: [{ id: "efficiency", level: 3 }] },
-                iconId: "bedwars:golden_pickaxe",
+                iconId: "bedwars:shopitem_golden_pickaxe",
             },
             {
                 price: { resource: ResourceType.Gold, amount: 6 },
                 resultId: "bedwars:diamond_pickaxe",
                 resultItemOptions: { enchantments: [{ id: "efficiency", level: 3 }] },
-                iconId: "bedwars:diamond_pickaxe",
+                iconId: "bedwars:shopitem_diamond_pickaxe",
             },
         ],
     },

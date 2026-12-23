@@ -42,7 +42,7 @@ export const axe: BedwarsItemDefinition = {
     },
     shopData: {
         category: ShopCategory.Tools,
-        iconId: "bedwars:wooden_axe",
+        iconId: "bedwars:shopitem_wooden_axe",
         displayMode: "singleSlot",
         upgradeMode: "sequential",
         tiers: [
@@ -50,25 +50,25 @@ export const axe: BedwarsItemDefinition = {
                 price: { resource: ResourceType.Iron, amount: 10 },
                 resultId: "bedwars:wooden_axe",
                 resultItemOptions: { enchantments: [{ id: "efficiency", level: 1 }] },
-                iconId: "bedwars:wooden_axe",
+                iconId: "bedwars:shopitem_wooden_axe",
             },
             {
                 price: { resource: ResourceType.Iron, amount: 10 },
                 resultId: "bedwars:stone_axe",
                 resultItemOptions: { enchantments: [{ id: "efficiency", level: 2 }] },
-                iconId: "bedwars:stone_axe",
+                iconId: "bedwars:shopitem_stone_axe",
             },
             {
                 price: { resource: ResourceType.Gold, amount: 3 },
                 resultId: "bedwars:iron_axe",
                 resultItemOptions: { enchantments: [{ id: "efficiency", level: 2 }] },
-                iconId: "bedwars:iron_axe",
+                iconId: "bedwars:shopitem_iron_axe",
             },
             {
                 price: { resource: ResourceType.Gold, amount: 6 },
                 resultId: "bedwars:diamond_axe",
                 resultItemOptions: { enchantments: [{ id: "efficiency", level: 3 }] },
-                iconId: "bedwars:diamond_axe",
+                iconId: "bedwars:shopitem_diamond_axe",
             },
         ],
     },

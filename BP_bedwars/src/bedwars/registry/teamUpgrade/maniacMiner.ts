@@ -10,15 +10,17 @@ export const maniacMiner: TeamUpgradeDefinition = {
         id: "maniacMiner",
     },
     shopData: {
-        iconId: "bedwars:upgrade_maniac_miner",
+        iconId: "bedwars:upgrade_maniac_miner_tier_1",
         description: [{ text: "己方所有成员获得永久急迫效果！" }],
         tiers: [
             {
+                iconId: "bedwars:upgrade_maniac_miner_tier_1",
                 price: { resource: ResourceType.Diamond, amount: 4 },
                 priceInSolo: { resource: ResourceType.Diamond, amount: 2 },
                 tierDescription: [{ text: "急迫 I" }],
             },
             {
+                iconId: "bedwars:upgrade_maniac_miner_tier_2",
                 price: { resource: ResourceType.Diamond, amount: 6 },
                 priceInSolo: { resource: ResourceType.Diamond, amount: 4 },
                 tierDescription: [{ text: "急迫 II" }],

@@ -66,17 +66,17 @@ export class ChestUIMenu {
     /** 用于标记该物品为箱子 UI 菜单的专属物品，便于后续清除时判断。 */
     private itemMark: string;
 
-    /** 向箱子 UI 内添加物品。 */
-    addItem(item: ChestUIMenuItem): ChestUIMenu {
+    /** 向箱子 UI 内添加物品。如果设定同槽位的物品，则会进行替代。 */
+    setItem(item: ChestUIMenuItem): ChestUIMenu {
         this.items.set(item.slot, item);
         item.item.setDynamicProperty(this.itemMark, true);
         this.render(item.slot);
         return this;
     }
 
-    /** 向箱子 UI 内添加多个物品。 */
-    addItems(items: ChestUIMenuItem[]): ChestUIMenu {
-        items.forEach(item => this.addItem(item));
+    /** 向箱子 UI 内添加多个物品。如果设定同槽位的物品，则会进行替代。 */
+    setItems(items: ChestUIMenuItem[]): ChestUIMenu {
+        items.forEach(item => this.setItem(item));
         return this;
     }
 

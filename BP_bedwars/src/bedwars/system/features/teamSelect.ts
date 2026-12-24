@@ -2,7 +2,7 @@
 // 控制玩家在游戏前能否自主选队，及其 UI 设计、数据存储。
 
 import * as lib from "../../lib";
-import { world, type Entity, type Player } from "@minecraft/server";
+import { ItemStack, world, type Entity, type Player, type RawMessage } from "@minecraft/server";
 import { GameStage, TeamType, informPlayer, warnPlayer } from "../common";
 import type { BedwarsGame } from "../game";
 import { OptOutSpectateState } from "./optOutSpectate";
@@ -14,12 +14,6 @@ const npcLocation = { x: 4, y: 120, z: 0 };
 
 /** 选队 NPC 的实体动态属性名，值为`true`时代表该实体为选队 NPC。 */
 const npcDynamicProperty = "bedwars:playerTeamSelect";
-
-/** 选队物品 ID 的公共前缀。 */
-const teamSelectItemPrefix = "bedwars:select_team_";
-
-/** 随机分配队伍物品的 ID，对应选择「无队伍」。 */
-const randomTeamItem = "bedwars:select_team_none";
 
 /** 上一局的选队数据，键名为队伍，值为选择的玩家 ID。
  * @remarks 仅在内存中保存，世界重载后将直接丢弃。
@@ -158,7 +152,6 @@ export class TeamSelectManager {
             if (this.isEnabled && !isGaming) {
                 this.setNpc();
                 this.runNpc();
-                this.updateNpcItems();
             } else if (!this.isEnabled) {
                 this.removeNpc();
             }
@@ -296,7 +289,7 @@ export class TeamSelectManager {
 
     /** 移除 NPC。 */
     removeNpc() {
-        // [TODO Later] 移除全部带有 bedwars:playerTeamSelect 实体动态属性的 NPC。之后独立新的实体类型的时候，该函数也要同步修改，所以请不要彻底删除此段代码
+        // [TODO Later] 移除全部带有 bedwars:playerTeamSelect 实体动态属性的 NPC。之后独立新的实体类型的时候，该函数也要同步修改
         lib.EntityUtils.get()
             .filter(entity => entity.getDynamicProperty(npcDynamicProperty) === true)
             .forEach(npc => npc.remove());
@@ -309,83 +302,64 @@ export class TeamSelectManager {
     private updateNpcItems() {
         const npc = this.npc;
         if (!npc) return;
+        const uiMenu = lib.chestUIMenuManager.getMenu(npc) ?? lib.chestUIMenuManager.addMenu(npc);
+        if (!uiMenu) return;
+        uiMenu.removeAllItems();
+        uiMenu.setItems(this.getNpcItems());
+    }
 
-        // 清除原物品
-        const container = npc.getComponent("inventory")?.container;
-        if (!container) return;
-        container.clearAll();
-
-        // 设置每个队伍对应的物品
+    /** 获取选队 NPC 的全部 UI 物品。 */
+    private getNpcItems(): lib.ChestUIMenuItem[] {
         const teamSelectData = this.getTeamSelectData();
-        // 没有任何可用队伍时，不显示任何物品
-        if (teamSelectData.length === 0) return;
-        teamSelectData.forEach((selectData, index) => {
+        if (teamSelectData.length === 0) return [];
+
+        // 添加每个队伍对应的物品
+        const items: lib.ChestUIMenuItem[] = teamSelectData.map((selectData, slot) => {
             const teamColor = teamColors[selectData.team];
             const teamName = teamNames[selectData.team];
-            const lore = [
-                // [TODO Later] 之后需要放到语言文件中。
-                `§r`,
-                `§r§7将此物品放入物品栏以选择${teamColor}${teamName}队§7。`,
-                `§r`,
-                `§r§7当前选择该队伍的玩家: §a(${selectData.playerAmount}/${selectData.maxPlayerAmount})`,
+            const lore: RawMessage[] = [
+                { text: `§r` },
+                { text: `§r§7将此物品放入物品栏以选择${teamColor}${teamName}队§7。` },
+                { text: `§r` },
+                { text: `§r§7当前选择该队伍的玩家: §a(${selectData.playerAmount}/${selectData.maxPlayerAmount})` },
             ];
-            if (selectData.playerAmount === 0) lore.push(`§r§7无玩家`);
-            else selectData.players.forEach(player => lore.push(`§r§7- ${teamColor}${player.name}`));
-            lib.ItemUtils.setItem(npc, lib.InventoryType.Inventory, index, selectData.icon, {
-                amount: selectData.playerAmount || 1,
-                lore,
-            });
+            if (selectData.playerAmount === 0) lore.push({ text: `§r§7无玩家` });
+            else selectData.players.forEach(player => lore.push({ text: `§r§7- ${teamColor}${player.name}` }));
+
+            const selectedTeamItem = new ItemStack(selectData.icon, selectData.playerAmount || 1);
+            selectedTeamItem.setLore(lore);
+
+            return {
+                item: selectedTeamItem,
+                slot,
+                onSelected: (_, player) => {
+                    if (!player) return;
+                    this.handlePlayerSelect(player, this.getTeamSelectData(), selectData.team);
+                },
+            };
         });
 
-        // 设置随机分配队伍物品
-        // [TODO Later] 之后需要放到语言文件中。
-        lib.ItemUtils.setItem(npc, lib.InventoryType.Inventory, teamSelectData.length, randomTeamItem, {
-            amount: 1,
-            lore: [`§r`, `§r§7将此物品放入物品栏以选择随机队伍。`],
-            name: "§r§l随机分配队伍",
+        // 添加随机分配队伍物品
+        const randomTeamItem = new ItemStack("bedwars:select_team_none");
+        randomTeamItem.setLore([{ text: "§r" }, { text: "§r§7将此物品放入物品栏以选择随机队伍。" }]);
+        randomTeamItem.nameTag = "§r§l随机分配队伍"; // [TODO Later] 之后添加物品名称
+        items.push({
+            item: randomTeamItem,
+            slot: teamSelectData.length,
+            onSelected: (_, player) => {
+                if (!player) return;
+                this.handlePlayerSelect(player, this.getTeamSelectData());
+            },
         });
+
+        return items;
     }
 
     /** 运行 NPC 模式的自主选队的主程序。
      * @remarks 在取消订阅所有事件后必须重新调用本方法。
      */
     runNpc() {
-        // 玩家从选队 NPC 的物品栏中拿取物品时触发
-        lib.gameSystem.subscribeEvent("teamSelectContainerItemChange", lib.customEvents.entityContainerItemChange, event => {
-            // 如果当前没有 NPC，或打开的不是当前选队 NPC 的容器，终止运行
-            const npc = this.npc;
-            if (!npc || event.owner.id !== npc.id) return;
-
-            // 若变化后的物品仍与当前应显示的物品一致，则说明是刷新 NPC 物品引起的变化，终止判断
-            const teamSelectData = this.getTeamSelectData();
-            if (event.slot < teamSelectData.length) {
-                const selectData = teamSelectData[event.slot];
-                if (
-                    event.itemStack &&
-                    lib.ItemUtils.match(event.itemStack, {
-                        includeTypeId: [selectData.icon],
-                        amount: selectData.playerAmount || 1,
-                    })
-                )
-                    return;
-            } else if (event.slot === teamSelectData.length) {
-                if (event.itemStack && lib.ItemUtils.match(event.itemStack, { includeTypeId: [randomTeamItem], amount: 1 })) return;
-            }
-
-            // 刷新 NPC 物品栏
-            this.updateNpcItems();
-
-            // 如果无法获取玩家，或玩家变动的物品，则终止运行
-            const player = event.player;
-            if (!player) return;
-            const iconItem = event.beforeItemStack;
-            if (!iconItem) return;
-
-            // 清除玩家物品栏与光标中的选队物品，并清除掉落出的选队物品
-            player.runCommand(`clear @s ${iconItem.typeId}`);
-            lib.ItemUtils.removeEntity(iconItem.typeId);
-            this.handlePlayerSelect(player, teamSelectData, this.getTeamByIcon(iconItem.typeId));
-        });
+        this.updateNpcItems();
 
         // 玩家离开事件：玩家退出游戏后移除其选队数据
         lib.gameSystem.subscribeEvent("teamSelectPlayerLeave", world.afterEvents.playerLeave, event => {
@@ -402,15 +376,6 @@ export class TeamSelectManager {
                 this.updateNpcItems();
             }
         });
-    }
-
-    /** 根据选队物品的 ID 获取对应的队伍。
-     * @returns 若为随机分配队伍物品，则返回`undefined`。
-     */
-    private getTeamByIcon(icon: string): TeamType | undefined {
-        if (!icon.startsWith(teamSelectItemPrefix)) return undefined;
-        const team = icon.slice(teamSelectItemPrefix.length) as TeamType;
-        return this.data.has(team) ? team : undefined;
     }
 
     /** 在游戏开始前，获取全部将加入进游戏的玩家。 */

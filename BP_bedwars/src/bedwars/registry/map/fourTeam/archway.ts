@@ -36,7 +36,7 @@ export const archway: MapData = {
                     flagTo: { x: -9, y: 83, z: -78 },
                     trader: [
                         { type: "item", location: { x: -9, y: 65, z: -75.5 }, rotation: 90 },
-                        { type: "upgrade", location: { x: -19, y: 65, z: -75.5 }, rotation: 270 },
+                        { type: "teamUpgrade", location: { x: -19, y: 65, z: -75.5 }, rotation: 270 },
                     ],
                 },
                 {
@@ -50,7 +50,7 @@ export const archway: MapData = {
                     flagTo: { x: 78, y: 83, z: -9 },
                     trader: [
                         { type: "item", location: { x: 75.5, y: 65, z: -9 }, rotation: 180 },
-                        { type: "upgrade", location: { x: 75.5, y: 65, z: -19 }, rotation: 90 },
+                        { type: "teamUpgrade", location: { x: 75.5, y: 65, z: -19 }, rotation: 90 },
                     ],
                 },
                 {
@@ -65,7 +65,7 @@ export const archway: MapData = {
                     flagTo: { x: 9, y: 83, z: 78 },
                     trader: [
                         { type: "item", location: { x: 9, y: 65, z: 75.5 }, rotation: 270 },
-                        { type: "upgrade", location: { x: 19, y: 65, z: 75.5 }, rotation: 90 },
+                        { type: "teamUpgrade", location: { x: 19, y: 65, z: 75.5 }, rotation: 90 },
                     ],
                 },
                 {
@@ -80,7 +80,7 @@ export const archway: MapData = {
                     flagTo: { x: -78, y: 83, z: 9 },
                     trader: [
                         { type: "item", location: { x: -75.5, y: 65, z: 9 }, rotation: 90 },
-                        { type: "upgrade", location: { x: -75.5, y: 65, z: 19 }, rotation: 180 },
+                        { type: "teamUpgrade", location: { x: -75.5, y: 65, z: 19 }, rotation: 180 },
                     ],
                 },
             ],

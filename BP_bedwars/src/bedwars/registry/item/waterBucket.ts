@@ -24,7 +24,7 @@ export const waterBucket: BedwarsItemDefinition = {
         blockPlaced: {
             triggerIds: ["minecraft:water", "minecraft:flowing_water"],
             run: playerData => {
-                lib.ItemUtils.removeItem(playerData.player, "minecraft:bucket");
+                lib.ItemUtils.removeItem(playerData.player, { includeTypeId: ["minecraft:bucket"] });
             },
         },
     },

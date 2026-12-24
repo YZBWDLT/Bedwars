@@ -2,7 +2,7 @@
 // 保存起床战争的物品数据及相关方法。
 
 import * as minecraft from "@minecraft/server";
-import { CountdownEndedReason, TierChangeReason, type ShopCategory, type ModeType, type ResourceType } from "./common";
+import * as common from "./common";
 import type { BedwarsPlayer } from "./player";
 import type { BedwarsGame } from "./game";
 import { gameSystem, PlayerUtils, type ItemOptions } from "../lib";
@@ -31,6 +31,9 @@ export interface BedwarsItemDescription {
 
     /** 物品能够召唤出傀儡，定义所能召唤出的傀儡信息。如果不指定则不会召唤任何傀儡。 */
     readonly golemData?: BedwarsItemGolemDescription;
+
+    /** 物品是否始终锁定在物品栏中，无法丢出。 */
+    readonly alwaysLock?: boolean;
 }
 
 /** 起床战争物品的傀儡描述。 */
@@ -48,7 +51,7 @@ export interface BedwarsItemGolemDescription {
 /** 单等级物品在商店内的信息。 */
 export interface BedwarsSingleItemShopData {
     /** 物品在商店中的分类。 */
-    readonly category: ShopCategory;
+    readonly category: common.ShopCategory;
 
     /** 物品所对应的商店物品 ID。 */
     readonly iconId: string;
@@ -68,10 +71,10 @@ export interface BedwarsSingleItemShopData {
     /** 物品在单挑模式的价格。默认值：`price`。 */
     readonly priceInSolo?: Price;
 
-    /** 物品在经验模式中的价格。默认值：`price.resource 的价值 × price.amount`。
+    /** 物品在经验模式中的价格。默认值：消耗经验，价格为`price.resource 的价值 × price.amount`。
      * @remarks 该配置可由设置自定义。
      */
-    priceInExperienceMode?: number;
+    priceInExperienceMode?: Price;
 
     /** 一次可购买多少物品。默认值：`1`。
      * @remarks 该配置可由设置自定义。
@@ -84,7 +87,7 @@ export interface BedwarsSingleItemShopData {
     readonly isQuickBuy?: boolean;
 
     /** 在何模式下禁用。 */
-    disabledMode?: Partial<Record<ModeType, boolean>>;
+    disabledMode?: Partial<Record<common.ModeType, boolean>>;
 
     /** 当成功购买后执行的函数。 */
     readonly onPurchased?: (purchaser: BedwarsPlayer) => void;
@@ -101,10 +104,10 @@ export interface BedwarsItemTierData {
     /** 该等级在单挑模式的价格。默认值：`price`。 */
     readonly priceInSolo?: Price;
 
-    /** 该等级在经验模式中的价格。默认值：`price.resource 的价值 × price.amount`。
+    /** 该等级在经验模式中的价格。默认值：消耗经验，价格为`price.resource 的价值 × price.amount`。
      * @remarks 该配置可由设置自定义。
      */
-    priceInExperienceMode?: number;
+    priceInExperienceMode?: Price;
 
     /** 该等级给予的物品 ID。若不指定则不给予任何物品。 */
     readonly resultId?: string | ((purchaser: BedwarsPlayer) => string);
@@ -125,7 +128,7 @@ export interface BedwarsItemTierData {
 /** 多等级物品在商店内的信息。 */
 export interface BedwarsTieredItemShopData {
     /** 物品在商店中的分类。 */
-    readonly category: ShopCategory;
+    readonly category: common.ShopCategory;
 
     /** 物品在商店中的默认物品 ID。 */
     readonly iconId: string;
@@ -154,7 +157,7 @@ export interface BedwarsTieredItemShopData {
     readonly isQuickBuy?: boolean;
 
     /** 在何模式下禁用。 */
-    disabledMode?: Partial<Record<ModeType, boolean>>;
+    disabledMode?: Partial<Record<common.ModeType, boolean>>;
 }
 
 /** 起床战争物品在商店内的信息。 */
@@ -165,7 +168,7 @@ export interface Price {
     /** 资源类型。
      * @remarks 该配置可由设置自定义。
      */
-    resource: ResourceType;
+    resource: common.ResourceType;
 
     /** 需要的资源数量。默认值：`1`。
      * @remarks 该配置可由设置自定义。
@@ -244,10 +247,10 @@ export interface BedwarsItemComponent {
     readonly playerDied?: (playerData: BedwarsPlayer, item: BedwarsItem) => void;
 
     /** 物品倒计时结束组件。当物品倒计时结束后执行的函数。 */
-    readonly countdownEnded?: (playerData: BedwarsPlayer, item: BedwarsItem, reason: CountdownEndedReason) => void;
+    readonly countdownEnded?: (playerData: BedwarsPlayer, item: BedwarsItem, reason: common.CountdownEndedReason) => void;
 
     /** 等级更改组件。当该物品的等级更改后执行的函数。 */
-    readonly tierChanged?: (playerData: BedwarsPlayer, item: BedwarsItem, reason: TierChangeReason) => void;
+    readonly tierChanged?: (playerData: BedwarsPlayer, item: BedwarsItem, reason: common.TierChangeReason) => void;
 }
 
 // #endregion
@@ -305,10 +308,10 @@ export class BedwarsItem {
                 // 1. 倒计时结束；
                 // 2. 该玩家不再有效（例如玩家退出了游戏）
                 // 3. 该玩家已死亡
-                let reason: CountdownEndedReason | null = null;
-                if (timeLeft <= 0) reason = CountdownEndedReason.TimeUp;
-                else if (!playerData.player.isValid) reason = CountdownEndedReason.PlayerLeft;
-                else if (playerData.isDead) reason = CountdownEndedReason.PlayerDied;
+                let reason: common.CountdownEndedReason | null = null;
+                if (timeLeft <= 0) reason = common.CountdownEndedReason.TimeUp;
+                else if (!playerData.player.isValid) reason = common.CountdownEndedReason.PlayerLeft;
+                else if (playerData.isDead) reason = common.CountdownEndedReason.PlayerDied;
 
                 if (reason) {
                     this.countdownManager.delete(playerId);
@@ -330,7 +333,7 @@ export class BedwarsItem {
     private readonly tierManager: Map<string, number> = new Map();
 
     /** 设置玩家的物品等级。 */
-    setTier(playerData: BedwarsPlayer, tier: number, reason: TierChangeReason) {
+    setTier(playerData: BedwarsPlayer, tier: number, reason: common.TierChangeReason) {
         this.tierManager.set(playerData.player.id, tier);
         this.itemDefinition.components.tierChanged?.(playerData, this, reason);
     }
@@ -397,6 +400,8 @@ export class BedwarsItemManager {
                 this.subscribeProjectileThrownEvent(item, projectileThrown);
             if (projectileHit && !this.isListenOnPurchase(projectileHit)) this.subscribeProjectileHitEvent(item, projectileHit);
         });
+
+        this.collectAlwaysLockItemIds(itemDefinitions);
     }
 
     /** 本局起床战争游戏。 */
@@ -404,6 +409,33 @@ export class BedwarsItemManager {
 
     /** 所有可用物品。键名为物品 ID。 */
     private readonly items: Map<string, BedwarsItem> = new Map();
+
+    /** 始终锁定的物品 ID 集合。解锁物品栏时，这些物品不会解除锁定。 */
+    private readonly alwaysLockItemIds: Set<string> = new Set();
+
+    /** 收集所有始终锁定的物品 ID。 */
+    private collectAlwaysLockItemIds(itemDefinitions: BedwarsItemDefinition[]) {
+        itemDefinitions
+            .filter(itemDefinition => itemDefinition.description.alwaysLock)
+            .forEach(itemDefinition => {
+                const shopData = itemDefinition.shopData;
+                if (!shopData) return;
+
+                // 函数型 resultId 无法静态推导，只收集固定的物品 ID
+                const resultIds = "tiers" in shopData ? shopData.tiers.map(tierData => tierData.resultId) : [shopData.resultId];
+                resultIds.forEach(resultId => {
+                    if (typeof resultId === "string") this.alwaysLockItemIds.add(resultId);
+                });
+            });
+
+        // 设置物品始终锁定在物品栏中
+        this.alwaysLockItemIds.add(common.settingsItemId);
+    }
+
+    /** 判断物品是否为始终锁定的物品。 */
+    isAlwaysLockedItem(itemId: string): boolean {
+        return this.alwaysLockItemIds.has(itemId);
+    }
 
     /** 获取特定物品的信息。若物品 ID 不正确会返回`undefined`。 */
     getItem(itemId: string): BedwarsItem | undefined {

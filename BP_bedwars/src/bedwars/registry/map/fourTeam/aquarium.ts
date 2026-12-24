@@ -34,7 +34,7 @@ export const aquarium: MapData = {
                     flagTo: { x: 22, y: 104, z: -53 },
                     trader: [
                         { location: { x: 5, y: 87, z: -59.5 }, rotation: 90, type: "item" },
-                        { location: { x: 5, y: 87, z: -57.5 }, rotation: 90, type: "upgrade" },
+                        { location: { x: 5, y: 87, z: -57.5 }, rotation: 90, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -48,7 +48,7 @@ export const aquarium: MapData = {
                     flagTo: { x: 53, y: 104, z: 22 },
                     trader: [
                         { location: { x: 59.5, y: 87, z: 5 }, rotation: 180, type: "item" },
-                        { location: { x: 57.5, y: 87, z: 5 }, rotation: 180, type: "upgrade" },
+                        { location: { x: 57.5, y: 87, z: 5 }, rotation: 180, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -63,7 +63,7 @@ export const aquarium: MapData = {
                     flagTo: { x: -22, y: 104, z: 53 },
                     trader: [
                         { location: { x: -5, y: 87, z: 59.5 }, rotation: 270, type: "item" },
-                        { location: { x: -5, y: 87, z: 57.5 }, rotation: 270, type: "upgrade" },
+                        { location: { x: -5, y: 87, z: 57.5 }, rotation: 270, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -78,7 +78,7 @@ export const aquarium: MapData = {
                     flagTo: { x: -53, y: 104, z: -22 },
                     trader: [
                         { location: { x: -59.5, y: 87, z: -5 }, rotation: 0, type: "item" },
-                        { location: { x: -57.5, y: 87, z: -5 }, rotation: 0, type: "upgrade" },
+                        { location: { x: -57.5, y: 87, z: -5 }, rotation: 0, type: "teamUpgrade" },
                     ],
                 },
             ],

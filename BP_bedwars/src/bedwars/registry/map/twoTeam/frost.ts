@@ -31,7 +31,7 @@ export const frost: MapData = {
                     island: { location: { x: -13, y: 55, z: 55 } },
                     trader: [
                         { location: { x: -6, y: 72, z: 71 }, rotation: 270, type: "item" },
-                        { location: { x: 6, y: 72, z: 71 }, rotation: 90, type: "upgrade" },
+                        { location: { x: 6, y: 72, z: 71 }, rotation: 90, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -44,7 +44,7 @@ export const frost: MapData = {
                     island: { location: { x: -13, y: 55, z: -81 }, mirror: minecraft.StructureMirrorAxis.X },
                     trader: [
                         { location: { x: 6, y: 72, z: -71 }, rotation: 90, type: "item" },
-                        { location: { x: -6, y: 72, z: -71 }, rotation: 270, type: "upgrade" },
+                        { location: { x: -6, y: 72, z: -71 }, rotation: 270, type: "teamUpgrade" },
                     ],
                 },
             ],

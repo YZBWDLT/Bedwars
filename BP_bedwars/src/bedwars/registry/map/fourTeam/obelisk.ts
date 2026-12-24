@@ -42,7 +42,7 @@ export const obelisk: MapData = {
                             teleportNearbyPlayerLocation: { x: 3, y: 74, z: -86 },
                         },
                         {
-                            type: "upgrade",
+                            type: "teamUpgrade",
                             location: { x: -6, y: 74, z: -86 },
                             rotation: 270,
                             teleportNearbyPlayerLocation: { x: -3, y: 74, z: -86 },
@@ -66,7 +66,7 @@ export const obelisk: MapData = {
                             teleportNearbyPlayerLocation: { x: 86, y: 74, z: 3 },
                         },
                         {
-                            type: "upgrade",
+                            type: "teamUpgrade",
                             location: { x: 86, y: 74, z: -6 },
                             rotation: 0,
                             teleportNearbyPlayerLocation: { x: 86, y: 74, z: -3 },
@@ -91,7 +91,7 @@ export const obelisk: MapData = {
                             teleportNearbyPlayerLocation: { x: -3, y: 74, z: 86 },
                         },
                         {
-                            type: "upgrade",
+                            type: "teamUpgrade",
                             location: { x: 6, y: 74, z: 86 },
                             rotation: 90,
                             teleportNearbyPlayerLocation: { x: 3, y: 74, z: 86 },
@@ -116,7 +116,7 @@ export const obelisk: MapData = {
                             teleportNearbyPlayerLocation: { x: -86, y: 74, z: -3 },
                         },
                         {
-                            type: "upgrade",
+                            type: "teamUpgrade",
                             location: { x: -86, y: 74, z: 6 },
                             rotation: 180,
                             teleportNearbyPlayerLocation: { x: -86, y: 74, z: 3 },

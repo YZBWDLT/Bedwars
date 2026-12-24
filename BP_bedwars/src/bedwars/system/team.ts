@@ -54,8 +54,8 @@ export interface TraderData {
     /** 商人旋转角度，为 0°~360°。 */
     rotation: number;
 
-    /** 商人类型。 */
-    type: "item" | "upgrade";
+    /** 商人类型。需指定为商人定义中的 ID。 */
+    type: string;
 
     /** 皮肤 ID，若未指定则随机指定皮肤。默认值：`0`~`30`间的随机值。 */
     skin?: number;
@@ -371,13 +371,120 @@ export class TeamUpgrade {
     currentTier: number = 0;
 
     /** 为团队升级添加 1 级。 */
-    upgrade() {}
+    upgrade() {
+        // 已经达到最高等级时，不再继续升级
+        if (this.currentTier >= this.highestTier) return;
+
+        this.currentTier++;
+
+        // 应用附魔效果
+        const enchantment = this.definition.components.applyEnchantments?.(this);
+        if (enchantment) this.applyEnchantmentToTeam(enchantment);
+
+        // 启动药效时间线
+        if (this.definition.components.applyEffect) this.runApplyEffectTimeline();
+
+        // 执行升级组件
+        this.definition.components.upgrade?.(this);
+    }
 
     /** 将团队升级直接设定到特定的等级。
      * @remarks 如果是从低升到高，则会调用`upgrade`方法一级一级地升上去。
      * @remarks 如果是从高降到低，则会直接设置。
      */
-    setTier() {}
+    setTier(tier: number) {
+        const targetTier = lib.JSUtils.number.clamp(tier, 0, this.highestTier);
+        if (targetTier === this.currentTier) return;
+
+        // 如果是从低升到高，则逐级升级
+        while (this.currentTier < targetTier) this.upgrade();
+
+        // 如果是从高降到低，则直接设置等级
+        if (targetTier < this.currentTier) {
+            this.currentTier = targetTier;
+            if (this.currentTier <= 0) lib.gameSystem.unsubscribeTimeline(`${this.id}ApplyEffect`);
+        }
+    }
+
+    // #region - 组件实现
+
+    /** 为队伍内的所有玩家应用附魔效果。 */
+    private applyEnchantmentToTeam(enchantment: minecraft.Enchantment) {
+        const equipments = [
+            minecraft.EquipmentSlot.Head,
+            minecraft.EquipmentSlot.Chest,
+            minecraft.EquipmentSlot.Legs,
+            minecraft.EquipmentSlot.Feet,
+            minecraft.EquipmentSlot.Offhand,
+        ];
+
+        this.game.getPlayers({ includeTeams: [this.team.id] }).forEach(playerData => {
+            const player = playerData.player;
+
+            // 处理物品栏内的物品
+            const container = player.getComponent("inventory")?.container;
+            lib.ItemUtils.getItem(player, {}, { inventory: true, equipment: false, cursorInventory: false }).forEach(
+                ({ item, slot }) => {
+                    const enchantedItem = this.getEnchantedItem(item, enchantment);
+                    if (!enchantedItem) return;
+                    container?.getSlot(slot).setItem(enchantedItem);
+                },
+            );
+
+            // 处理装备栏内的物品
+            const equippable = player.getComponent("minecraft:equippable");
+            if (!equippable) return;
+            equipments.forEach(equipmentSlot => {
+                const itemStack = equippable.getEquipment(equipmentSlot);
+                if (!itemStack) return;
+                const enchantedItem = this.getEnchantedItem(itemStack, enchantment);
+                if (enchantedItem) equippable.setEquipment(equipmentSlot, enchantedItem);
+            });
+        });
+    }
+
+    /** 获取添加或更新指定附魔后的物品副本。如果物品无需改动，则返回`undefined`。 */
+    private getEnchantedItem(itemStack: minecraft.ItemStack, enchantment: minecraft.Enchantment) {
+        const clone = itemStack.clone();
+        const enchantable = clone.getComponent("minecraft:enchantable");
+        if (!enchantable) return;
+
+        const existingEnchantment = enchantable.getEnchantment(enchantment.type);
+        if (existingEnchantment && existingEnchantment.level >= enchantment.level) return;
+
+        try {
+            if (existingEnchantment) enchantable.removeEnchantment(enchantment.type);
+            if (!enchantable.canAddEnchantment(enchantment)) return;
+            enchantable.addEnchantment(enchantment);
+        } catch {
+            return;
+        }
+        return clone;
+    }
+
+    /** 启动药效时间线。 */
+    private runApplyEffectTimeline() {
+        lib.gameSystem.subscribeTimeline(
+            `${this.id}ApplyEffect`,
+            () => {
+                // 如果已经不再拥有该团队升级，则终止时间线
+                const effect = this.definition.components.applyEffect?.(this);
+                if (!effect || this.currentTier <= 0) return false;
+
+                const { effectId, amplifier = 0, range } = effect;
+                this.game
+                    .getPlayers({ includeTeams: [this.team.id], includeDeadPlayer: false })
+                    .filter(playerData => {
+                        if (range === undefined) return true;
+                        return lib.Vector3Utils.distance(playerData.player.location, this.team.spawnpoint) <= range;
+                    })
+                    .forEach(playerData => {
+                        playerData.player.addEffect(effectId, 60, { amplifier });
+                    });
+            },
+            20,
+        );
+    }
 
     // #endregion
 }

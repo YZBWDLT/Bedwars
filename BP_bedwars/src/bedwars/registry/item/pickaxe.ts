@@ -12,14 +12,16 @@ import type { BedwarsPlayer } from "../../system/player";
 
 /** 移除玩家物品栏中所有等级的镐子。 */
 function removePickaxeItems(playerData: BedwarsPlayer, item: BedwarsItem) {
-    item.getTierResultIds(playerData).forEach(resultId => lib.ItemUtils.removeItem(playerData.player, resultId));
+    item.getTierResultIds(playerData).forEach(resultId => {
+        lib.ItemUtils.removeItem(playerData.player, { includeTypeId: [resultId] });
+    });
 }
 
 /** 给予玩家指定等级的镐子。 */
 function givePickaxe(playerData: BedwarsPlayer, item: BedwarsItem, tier: number) {
     const resultId = item.getTierResultId(playerData, tier);
     if (!resultId) return;
-    lib.ItemUtils.inventory.add(playerData.player, resultId, {
+    lib.ItemUtils.addItem(playerData.player, lib.InventoryType.Inventory, resultId, {
         amount: item.getTierData(tier)?.amount ?? 1,
         itemLock: ItemLockMode.inventory,
         ...item.getTierResultItemOptions(playerData, tier),
@@ -30,6 +32,7 @@ function givePickaxe(playerData: BedwarsPlayer, item: BedwarsItem, tier: number)
 export const pickaxe: BedwarsItemDefinition = {
     description: {
         id: "pickaxe",
+        alwaysLock: true,
     },
     shopData: {
         category: ShopCategory.Tools,

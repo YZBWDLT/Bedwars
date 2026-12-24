@@ -38,7 +38,7 @@ export const glacier: MapData = {
                     flagTo: { x: -21, y: 95, z: -79 },
                     trader: [
                         { location: { x: -28.5, y: 81, z: -87 }, rotation: 0, type: "item" },
-                        { location: { x: -35.5, y: 81, z: -87 }, rotation: 0, type: "upgrade" },
+                        { location: { x: -35.5, y: 81, z: -87 }, rotation: 0, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -53,7 +53,7 @@ export const glacier: MapData = {
                     flagTo: { x: 21, y: 95, z: -79 },
                     trader: [
                         { location: { x: 35.5, y: 81, z: -87 }, rotation: 0, type: "item" },
-                        { location: { x: 28.5, y: 81, z: -87 }, rotation: 0, type: "upgrade" },
+                        { location: { x: 28.5, y: 81, z: -87 }, rotation: 0, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -71,7 +71,7 @@ export const glacier: MapData = {
                     flagTo: { x: 79, y: 95, z: -21 },
                     trader: [
                         { location: { x: 87, y: 81, z: -28.5 }, rotation: 90, type: "item" },
-                        { location: { x: 87, y: 81, z: -35.5 }, rotation: 90, type: "upgrade" },
+                        { location: { x: 87, y: 81, z: -35.5 }, rotation: 90, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -89,7 +89,7 @@ export const glacier: MapData = {
                     flagTo: { x: 79, y: 95, z: 21 },
                     trader: [
                         { location: { x: 87, y: 81, z: 35.5 }, rotation: 90, type: "item" },
-                        { location: { x: 87, y: 81, z: 28.5 }, rotation: 90, type: "upgrade" },
+                        { location: { x: 87, y: 81, z: 28.5 }, rotation: 90, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -104,7 +104,7 @@ export const glacier: MapData = {
                     flagTo: { x: 21, y: 95, z: 79 },
                     trader: [
                         { location: { x: 28.5, y: 81, z: 87 }, rotation: 180, type: "item" },
-                        { location: { x: 35.5, y: 81, z: 87 }, rotation: 180, type: "upgrade" },
+                        { location: { x: 35.5, y: 81, z: 87 }, rotation: 180, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -117,7 +117,7 @@ export const glacier: MapData = {
                     island: { location: { x: -44, y: 66, z: 62 } },
                     trader: [
                         { location: { x: -35.5, y: 81, z: 87 }, rotation: 180, type: "item" },
-                        { location: { x: -28.5, y: 81, z: 87 }, rotation: 180, type: "upgrade" },
+                        { location: { x: -28.5, y: 81, z: 87 }, rotation: 180, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -136,7 +136,7 @@ export const glacier: MapData = {
                     flagTo: { x: -79, y: 95, z: 21 },
                     trader: [
                         { location: { x: -87, y: 81, z: 28.5 }, rotation: 270, type: "item" },
-                        { location: { x: -87, y: 81, z: 35.5 }, rotation: 270, type: "upgrade" },
+                        { location: { x: -87, y: 81, z: 35.5 }, rotation: 270, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -151,7 +151,7 @@ export const glacier: MapData = {
                     flagTo: { x: -79, y: 95, z: -21 },
                     trader: [
                         { location: { x: -87, y: 81, z: -35.5 }, rotation: 270, type: "item" },
-                        { location: { x: -87, y: 81, z: -28.5 }, rotation: 270, type: "upgrade" },
+                        { location: { x: -87, y: 81, z: -28.5 }, rotation: 270, type: "teamUpgrade" },
                     ],
                 },
             ],

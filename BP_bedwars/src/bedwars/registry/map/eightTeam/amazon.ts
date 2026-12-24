@@ -38,7 +38,7 @@ export const amazon: MapData = {
                     flagTo: { x: -25, y: 83, z: -98 },
                     trader: [
                         { location: { x: -26, y: 65, z: -95.5 }, rotation: 90, type: "item" },
-                        { location: { x: -39, y: 65, z: -95.5 }, rotation: 270, type: "upgrade" },
+                        { location: { x: -39, y: 65, z: -95.5 }, rotation: 270, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -53,7 +53,7 @@ export const amazon: MapData = {
                     flagTo: { x: 25, y: 83, z: -98 },
                     trader: [
                         { location: { x: 39, y: 65, z: -95.5 }, rotation: 90, type: "item" },
-                        { location: { x: 26, y: 65, z: -95.5 }, rotation: 270, type: "upgrade" },
+                        { location: { x: 26, y: 65, z: -95.5 }, rotation: 270, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -71,7 +71,7 @@ export const amazon: MapData = {
                     flagTo: { x: 98, y: 83, z: -25 },
                     trader: [
                         { location: { x: 95.5, y: 65, z: -26 }, rotation: 180, type: "item" },
-                        { location: { x: 95.5, y: 65, z: -39 }, rotation: 0, type: "upgrade" },
+                        { location: { x: 95.5, y: 65, z: -39 }, rotation: 0, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -89,7 +89,7 @@ export const amazon: MapData = {
                     flagTo: { x: 98, y: 83, z: 25 },
                     trader: [
                         { location: { x: 95.5, y: 65, z: 39 }, rotation: 180, type: "item" },
-                        { location: { x: 95.5, y: 65, z: 26 }, rotation: 0, type: "upgrade" },
+                        { location: { x: 95.5, y: 65, z: 26 }, rotation: 0, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -104,7 +104,7 @@ export const amazon: MapData = {
                     flagTo: { x: 25, y: 83, z: 98 },
                     trader: [
                         { location: { x: 26, y: 65, z: 95.5 }, rotation: 270, type: "item" },
-                        { location: { x: 39, y: 65, z: 95.5 }, rotation: 90, type: "upgrade" },
+                        { location: { x: 39, y: 65, z: 95.5 }, rotation: 90, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -117,7 +117,7 @@ export const amazon: MapData = {
                     island: { location: { x: -54, y: 53, z: 75 } },
                     trader: [
                         { location: { x: -39, y: 65, z: 95.5 }, rotation: 270, type: "item" },
-                        { location: { x: -26, y: 65, z: 95.5 }, rotation: 90, type: "upgrade" },
+                        { location: { x: -26, y: 65, z: 95.5 }, rotation: 90, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -136,7 +136,7 @@ export const amazon: MapData = {
                     flagTo: { x: -98, y: 83, z: 25 },
                     trader: [
                         { location: { x: -95.5, y: 65, z: 26 }, rotation: 0, type: "item" },
-                        { location: { x: -95.5, y: 65, z: 39 }, rotation: 180, type: "upgrade" },
+                        { location: { x: -95.5, y: 65, z: 39 }, rotation: 180, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -151,7 +151,7 @@ export const amazon: MapData = {
                     flagTo: { x: -98, y: 83, z: -25 },
                     trader: [
                         { location: { x: -95.5, y: 65, z: -39 }, rotation: 0, type: "item" },
-                        { location: { x: -95.5, y: 65, z: -26 }, rotation: 180, type: "upgrade" },
+                        { location: { x: -95.5, y: 65, z: -26 }, rotation: 180, type: "teamUpgrade" },
                     ],
                 },
             ],

@@ -33,7 +33,7 @@ export const chained: MapData = {
                     flagTo: { x: 88, y: 79, z: 7 },
                     trader: [
                         { type: "item", location: { x: 83, y: 64, z: 8 }, rotation: 180 },
-                        { type: "upgrade", location: { x: 83, y: 64, z: -8 }, rotation: 0 },
+                        { type: "teamUpgrade", location: { x: 83, y: 64, z: -8 }, rotation: 0 },
                     ],
                 },
                 {
@@ -48,7 +48,7 @@ export const chained: MapData = {
                     flagTo: { x: -7, y: 79, z: 88 },
                     trader: [
                         { type: "item", location: { x: -8, y: 64, z: 83 }, rotation: 270 },
-                        { type: "upgrade", location: { x: 8, y: 64, z: 83 }, rotation: 90 },
+                        { type: "teamUpgrade", location: { x: 8, y: 64, z: 83 }, rotation: 90 },
                     ],
                 },
                 {
@@ -63,7 +63,7 @@ export const chained: MapData = {
                     flagTo: { x: -88, y: 79, z: -7 },
                     trader: [
                         { type: "item", location: { x: -83, y: 64, z: -8 }, rotation: 0 },
-                        { type: "upgrade", location: { x: -83, y: 64, z: 8 }, rotation: 180 },
+                        { type: "teamUpgrade", location: { x: -83, y: 64, z: 8 }, rotation: 180 },
                     ],
                 },
                 {
@@ -78,7 +78,7 @@ export const chained: MapData = {
                     flagTo: { x: 7, y: 79, z: -88 },
                     trader: [
                         { type: "item", location: { x: 8, y: 64, z: -83 }, rotation: 90 },
-                        { type: "upgrade", location: { x: -8, y: 64, z: -83 }, rotation: 270 },
+                        { type: "teamUpgrade", location: { x: -8, y: 64, z: -83 }, rotation: 270 },
                     ],
                 },
             ],

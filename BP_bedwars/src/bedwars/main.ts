@@ -475,14 +475,11 @@ class BedwarsMode {
 
     /** 游戏前初始化玩家 */
     initPlayer(player: minecraft.Player) {
-        // 清除玩家所有物品
-        lib.ItemUtils.removeItem(player);
+        // 清除玩家所有物品（包括末影箱）
+        lib.ItemUtils.removeItem(player, {}, { enderChest: true });
 
         // 清除玩家的经验等级
         player.resetLevel();
-
-        // 清除玩家的末影箱
-        lib.ItemUtils.enderChest.removeAll(player);
 
         // 清除玩家的药效
         player.getEffects().forEach(effect => player.removeEffect(effect.typeId));
@@ -2249,7 +2246,7 @@ class BedwarsMode {
                 const ironGolem = event.block.dimension.spawnEntity("bedwars:iron_golem", spawnLocation);
                 // 2. 对非创造模式的玩家，移除其一个刷怪蛋
                 if (player.getGameMode() != minecraft.GameMode.Creative)
-                    lib.ItemUtils.removeItem(player, "bedwars:dream_defender", -1, 1);
+                    lib.ItemUtils.removeItemCmd(player, "bedwars:dream_defender", -1, 1);
                 // 3. 添加队伍、主人、击杀计时、名称信息，并触发对应队伍事件
                 ironGolem.team = team;
                 ironGolem.triggerEvent(`team_${team.id}`);
@@ -2784,7 +2781,7 @@ class BedwarsItemShopitem extends BedwarsShopitem {
         // 其他情况则允许购买，清除资源并提示玩家已购买
         this.resourceType == data.BedwarsResourceType.Level
             ? player.addLevels(-this.resourceAmount)
-            : lib.ItemUtils.removeItem(player, this.resourceTypeId, -1, this.resourceAmount);
+            : lib.ItemUtils.removeItem(player, { includeTypeId: [this.resourceTypeId] }, {}, this.resourceAmount);
         if (bedwarsGame.settings.miscellaneous.purchaseInformation)
             informPlayer(player, {
                 translate: `message.purchaseItemsSuccessfully`,
@@ -2801,7 +2798,7 @@ class BedwarsItemShopitem extends BedwarsShopitem {
         const player = this.player.player;
         const playerData = this.player;
         // 移除已指定了的物品
-        this.removeItem.forEach(itemId => lib.ItemUtils.removeItem(player, itemId));
+        this.removeItem.forEach(itemId => lib.ItemUtils.removeItem(playerData.player, { includeTypeId: [itemId] }));
 
         // 对于镐子、斧头、盔甲、剪刀（永久物品），更改状态并通过玩家数据给予
         if (this.isPickaxe) {
@@ -2998,7 +2995,7 @@ class BedwarsUpgradeShopitem extends BedwarsShopitem {
         else {
             this.resourceType == data.BedwarsResourceType.Level
                 ? player.addLevels(-this.resourceAmount)
-                : lib.ItemUtils.removeItem(player, this.resourceTypeId, -1, this.resourceAmount);
+                : lib.ItemUtils.removeItem(player, { includeTypeId: [this.resourceTypeId] }, {}, this.resourceAmount);
             this.team.players.forEach(playerData =>
                 informPlayer(playerData.player, {
                     translate: `message.purchaseTeamUpgradeSuccessfully`,
@@ -3309,7 +3306,7 @@ class BedwarsItemTrader extends BedwarsTrader {
         Object.values(data.categoryItemData).forEach((data, index) => {
             if (!lib.ItemUtils.inventory.isItem(this.trader!, index, data.icon)) {
                 this.playerData!.tradeInfo!.category = data.category;
-                lib.ItemUtils.removeItem(this.player!, data.icon);
+                lib.ItemUtils.removeItem(this.player!, { includeTypeId: [data.icon] });
                 removeShopitemItems();
                 this.setShopitem("category", index);
             }
@@ -3319,7 +3316,7 @@ class BedwarsItemTrader extends BedwarsTrader {
         this.currentItems.forEach((item, index) => {
             const shopitemId = `bedwars:shopitem_${item.id}`;
             if (!lib.ItemUtils.inventory.isItem(this.trader!, this.getRealSlot(index), shopitemId, item.amount)) {
-                lib.ItemUtils.removeItem(this.player!, shopitemId);
+                lib.ItemUtils.removeItem(this.player!, { includeTypeId: [shopitemId] });
                 removeShopitemItems();
                 this.lastPurchasedItem = item.purchaseTest();
                 this.setShopitem("shopitem", -1);
@@ -3492,7 +3489,7 @@ class BedwarsUpgradeTrader extends BedwarsTrader {
         // 检查团队升级物品是否为该物品，如果不是则尝试清除并购买该物品
         this.upgrade.forEach((item, index) => {
             if (!lib.ItemUtils.inventory.isItem(this.trader!, this.getUpdateSlot(index), item.shopitemId, item.amount)) {
-                lib.ItemUtils.removeItem(this.player!, item.shopitemId);
+                lib.ItemUtils.removeItem(this.player!, { includeTypeId: [item.shopitemId] });
                 removeShopitemItems();
                 this.lastPurchasedItem = item.purchaseTest();
                 this.setShopitem("upgrade", -1);
@@ -3505,7 +3502,7 @@ class BedwarsUpgradeTrader extends BedwarsTrader {
         // 检查陷阱物品是否为该物品，如果不是则尝试清除并购买该物品
         this.trap.forEach((item, index) => {
             if (!lib.ItemUtils.inventory.isItem(this.trader!, this.getTrapSlot(index), item.shopitemId, item.amount)) {
-                lib.ItemUtils.removeItem(this.player!, item.shopitemId);
+                lib.ItemUtils.removeItem(this.player!, { includeTypeId: [item.shopitemId] });
                 removeShopitemItems();
                 this.lastPurchasedItem = item.purchaseTest();
                 this.setShopitem("trap", -1);
@@ -3518,7 +3515,7 @@ class BedwarsUpgradeTrader extends BedwarsTrader {
         // 检查陷阱信息物品是否为该物品，如果不是则尝试清除
         this.trapInformation.forEach((item, index) => {
             if (!lib.ItemUtils.inventory.isItem(this.trader!, this.getTrapInformationSlot(index), item.icon)) {
-                lib.ItemUtils.removeItem(this.player!, item.icon);
+                lib.ItemUtils.removeItem(this.player!, { includeTypeId: [item.icon] });
                 removeShopitemItems();
                 this.setShopitem("trapInformation", index);
             }
@@ -4713,7 +4710,7 @@ export class BedwarsPlayer {
 
         // --- 其它功能 ---、
         // 移除玩家的物品和经验
-        lib.ItemUtils.removeItem(this.player);
+        lib.ItemUtils.removeItem(player);
         switch (bedwarsGame.settings.killBonus.loseLevelTierInExpMode) {
             case LoseLevelTier.Never:
             default:

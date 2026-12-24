@@ -34,7 +34,7 @@ export const stonekeep: MapData = {
                     spawnpointLocation: { x: 0, y: 41, z: -77 },
                     trader: [
                         { type: "item", location: { x: 7, y: 41, z: -78 }, rotation: 90 },
-                        { type: "upgrade", location: { x: -7, y: 41, z: -78 }, rotation: 270 },
+                        { type: "teamUpgrade", location: { x: -7, y: 41, z: -78 }, rotation: 270 },
                     ],
                 },
                 {
@@ -48,7 +48,7 @@ export const stonekeep: MapData = {
                     spawnpointLocation: { x: 77, y: 41, z: 0 },
                     trader: [
                         { type: "item", location: { x: 78, y: 41, z: 7 }, rotation: 180 },
-                        { type: "upgrade", location: { x: 78, y: 41, z: -7 }, rotation: 0 },
+                        { type: "teamUpgrade", location: { x: 78, y: 41, z: -7 }, rotation: 0 },
                     ],
                 },
                 {
@@ -63,7 +63,7 @@ export const stonekeep: MapData = {
                     spawnpointLocation: { x: 0, y: 41, z: 77 },
                     trader: [
                         { type: "item", location: { x: -7, y: 41, z: 78 }, rotation: 270 },
-                        { type: "upgrade", location: { x: 7, y: 41, z: 78 }, rotation: 90 },
+                        { type: "teamUpgrade", location: { x: 7, y: 41, z: 78 }, rotation: 90 },
                     ],
                 },
                 {
@@ -78,7 +78,7 @@ export const stonekeep: MapData = {
                     spawnpointLocation: { x: -77, y: 41, z: 0 },
                     trader: [
                         { type: "item", location: { x: -78, y: 41, z: -7 }, rotation: 0 },
-                        { type: "upgrade", location: { x: -78, y: 41, z: 7 }, rotation: 180 },
+                        { type: "teamUpgrade", location: { x: -78, y: 41, z: 7 }, rotation: 180 },
                     ],
                 },
             ],

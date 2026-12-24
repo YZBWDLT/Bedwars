@@ -29,16 +29,16 @@ function applyArmor(playerData: BedwarsPlayer, item: BedwarsItem) {
     ];
 
     /** 给予玩家一件装备。 */
-    const setEquipment = (itemId: string, slot: minecraft.EquipmentSlot, enchantments: lib.EnchantmentInfo[]) => {
-        lib.ItemUtils.equipment.set(player, itemId, slot, {
+    const setEquipment = (itemId: string, slot: number, enchantments: lib.EnchantmentInfo[]) => {
+        lib.ItemUtils.setItem(player, lib.InventoryType.Equipment, slot, itemId, {
             itemLock: minecraft.ItemLockMode.slot,
             enchantments,
         });
     };
 
     // 头盔与胸甲使用队伍颜色
-    setEquipment(`bedwars:${teamId}_helmet`, minecraft.EquipmentSlot.Head, armorEnchantments);
-    setEquipment(`bedwars:${teamId}_chestplate`, minecraft.EquipmentSlot.Chest, armorEnchantments);
+    setEquipment(`bedwars:${teamId}_helmet`, 0, armorEnchantments);
+    setEquipment(`bedwars:${teamId}_chestplate`, 1, armorEnchantments);
 
     // 护腿与靴子按照当前等级给予，1 级为队伍颜色的皮革装备
     const [leggingsId, bootsId] = armorPiecesByTier[item.getTier(playerData)] ?? [
@@ -46,8 +46,8 @@ function applyArmor(playerData: BedwarsPlayer, item: BedwarsItem) {
         `bedwars:${teamId}_boots`,
     ];
 
-    setEquipment(leggingsId, minecraft.EquipmentSlot.Legs, armorEnchantments);
-    setEquipment(bootsId, minecraft.EquipmentSlot.Feet, bootsEnchantments);
+    setEquipment(leggingsId, 2, armorEnchantments);
+    setEquipment(bootsId, 3, bootsEnchantments);
 }
 
 /** 盔甲。 */

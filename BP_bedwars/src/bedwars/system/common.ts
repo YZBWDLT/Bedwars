@@ -164,6 +164,9 @@ export enum ResourceType {
 
     /** 绿宝石。 */
     Emerald = "emerald",
+
+    /** 经验等级。 */
+    Level = "level",
 }
 
 /** 物品倒计时结束的原因。 */
@@ -176,6 +179,31 @@ export enum CountdownEndedReason {
 
     /** 玩家死亡。 */
     PlayerDied = "playerDied",
+}
+
+/** 设置物品的物品 ID。 */
+export const settingsItemId = "bedwars:map_settings";
+
+/** 所有资源类型对应的物品 ID。经验等级没有对应的物品。 */
+export const resourceItemIds: Partial<Record<ResourceType, string>> = {
+    [ResourceType.Iron]: "bedwars:iron_ingot",
+    [ResourceType.Gold]: "bedwars:gold_ingot",
+    [ResourceType.Diamond]: "bedwars:diamond",
+    [ResourceType.Emerald]: "bedwars:emerald",
+};
+
+/** 获取资源的展示文本。
+ * @deprecated [TODO Later] 之后统一改用语言文件处理资源展示，届时移除本方法。
+ */
+export function getResourceDisplay(resource: ResourceType): RawMessage {
+    const displayData: Record<ResourceType, string> = {
+        [ResourceType.Iron]: "§f铁锭",
+        [ResourceType.Gold]: "§6金锭",
+        [ResourceType.Diamond]: "§b钻石",
+        [ResourceType.Emerald]: "§2绿宝石",
+        [ResourceType.Level]: "§a经验",
+    };
+    return { text: displayData[resource] };
 }
 
 /** 物品的等级变化的原因。 */

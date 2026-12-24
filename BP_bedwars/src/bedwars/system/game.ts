@@ -15,6 +15,7 @@ import { BedwarsItemManager } from "./item";
 import { itemDefinitions } from "../registry/item";
 import { BedwarsTeam, type TeamData } from "./team";
 import { GolemManager } from "./golem";
+import { TraderManager } from "./shop";
 
 // [TODO] 一个简单的介绍：我计划将原来的 BedwarsSystem 和 BedwarsMode 合并为一个 BedwarsGame，
 //        并由这个 Game 充当总控台。
@@ -57,6 +58,7 @@ export class BedwarsGame {
         this.optOutSpectateManager = new OptOutSpectateManager(this);
         this.itemManager = new BedwarsItemManager(this, itemDefinitions);
         this.golemManager = new GolemManager(this);
+        this.traderManager = new TraderManager(this);
 
         // ===== 初始化地图 =====
         // [TODO] 以前在 BedwarsSystem 中的 resetMap 的功能挪动到这里。
@@ -102,6 +104,9 @@ export class BedwarsGame {
 
     /** 傀儡管理器，用于管理本局的所有傀儡。 */
     readonly golemManager: GolemManager;
+
+    /** 商人管理器，用于管理本局的所有商人。 */
+    readonly traderManager: TraderManager;
 
     // #endregion
     // #region - 游戏阶段控制

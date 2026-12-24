@@ -436,25 +436,29 @@ export class BedwarsMap {
 
     // #region - 商人操作
 
-    /** 添加商人。 */
+    /** 添加商人。
+     * @deprecated 新版已使用商人管理器进行操作，该方法将会废弃。
+     */
     addTrader(traderData: TraderData) {
         this.traders.push(traderData);
     }
 
-    /** 添加交易中的商人。 */
+    /** 添加交易中的商人。
+     * @deprecated 新版已使用商人管理器进行操作，该方法将会废弃。
+     */
     addTradingTrader(traderData: TraderData) {
         this.tradingTraders.push(traderData);
     }
 
     /** 从商人实体获取商人信息。
-     * @remarks 占位接口，待商人系统迁移后实现。
+     * @deprecated 新版已使用商人管理器进行操作，该方法将会废弃。
      */
     getTrader(trader: minecraft.Entity): TraderData | undefined {
         return undefined;
     }
 
     /** 移除商人。
-     * @remarks 占位接口，待商人系统迁移后实现。
+     * @deprecated 新版已使用商人管理器进行操作，该方法将会废弃。
      */
     removeTrader(removingTrader: minecraft.Entity) {}
 

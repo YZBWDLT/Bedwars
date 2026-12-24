@@ -37,7 +37,7 @@ export const deadwood: MapData = {
                     flagTo: { x: -23, y: 71, z: -93 },
                     trader: [
                         { location: { x: -25, y: 66, z: -93 }, rotation: 90, type: "item" },
-                        { location: { x: -34, y: 66, z: -93 }, rotation: 270, type: "upgrade" },
+                        { location: { x: -34, y: 66, z: -93 }, rotation: 270, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -52,7 +52,7 @@ export const deadwood: MapData = {
                     flagTo: { x: 23, y: 71, z: -93 },
                     trader: [
                         { location: { x: 34, y: 66, z: -93 }, rotation: 90, type: "item" },
-                        { location: { x: 25, y: 66, z: -93 }, rotation: 270, type: "upgrade" },
+                        { location: { x: 25, y: 66, z: -93 }, rotation: 270, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -70,7 +70,7 @@ export const deadwood: MapData = {
                     flagTo: { x: 93, y: 71, z: -23 },
                     trader: [
                         { location: { x: 93, y: 66, z: -25 }, rotation: 180, type: "item" },
-                        { location: { x: 93, y: 66, z: -34 }, rotation: 0, type: "upgrade" },
+                        { location: { x: 93, y: 66, z: -34 }, rotation: 0, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -88,7 +88,7 @@ export const deadwood: MapData = {
                     flagTo: { x: 93, y: 71, z: 23 },
                     trader: [
                         { location: { x: 93, y: 66, z: 34 }, rotation: 180, type: "item" },
-                        { location: { x: 93, y: 66, z: 25 }, rotation: 0, type: "upgrade" },
+                        { location: { x: 93, y: 66, z: 25 }, rotation: 0, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -103,7 +103,7 @@ export const deadwood: MapData = {
                     flagTo: { x: 23, y: 71, z: 93 },
                     trader: [
                         { location: { x: 25, y: 66, z: 93 }, rotation: 270, type: "item" },
-                        { location: { x: 34, y: 66, z: 93 }, rotation: 90, type: "upgrade" },
+                        { location: { x: 34, y: 66, z: 93 }, rotation: 90, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -116,7 +116,7 @@ export const deadwood: MapData = {
                     island: { location: { x: -41, y: 52, z: 74 } },
                     trader: [
                         { location: { x: -34, y: 66, z: 93 }, rotation: 270, type: "item" },
-                        { location: { x: -25, y: 66, z: 93 }, rotation: 90, type: "upgrade" },
+                        { location: { x: -25, y: 66, z: 93 }, rotation: 90, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -135,7 +135,7 @@ export const deadwood: MapData = {
                     flagTo: { x: -93, y: 71, z: 23 },
                     trader: [
                         { location: { x: -93, y: 66, z: 25 }, rotation: 0, type: "item" },
-                        { location: { x: -93, y: 66, z: 34 }, rotation: 180, type: "upgrade" },
+                        { location: { x: -93, y: 66, z: 34 }, rotation: 180, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -150,7 +150,7 @@ export const deadwood: MapData = {
                     flagTo: { x: -93, y: 71, z: -23 },
                     trader: [
                         { location: { x: -93, y: 66, z: -34 }, rotation: 0, type: "item" },
-                        { location: { x: -93, y: 66, z: -25 }, rotation: 180, type: "upgrade" },
+                        { location: { x: -93, y: 66, z: -25 }, rotation: 180, type: "teamUpgrade" },
                     ],
                 },
             ],

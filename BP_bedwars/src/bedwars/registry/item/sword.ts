@@ -21,7 +21,7 @@ function getSwordEnchantment(playerData: BedwarsPlayer): lib.EnchantmentInfo[] {
 /** 移除掉玩家的木剑。 */
 function removeWoodenSword(playerData: BedwarsPlayer) {
     const player = playerData.player;
-    lib.ItemUtils.removeItem(player, "bedwars:wooden_sword");
+    lib.ItemUtils.removeItem(playerData.player, { includeTypeId: ["bedwars:wooden_sword"] });
 }
 
 /** 剑。 */
@@ -70,7 +70,7 @@ export const sword: BedwarsItemDefinition = {
         // 重生后给予木剑
         playerRespawned: (playerData, item) => {
             item.setTier(playerData, 1, TierChangeReason.DowngradeByDeath);
-            lib.ItemUtils.inventory.add(playerData.player, "bedwars:wooden_sword", {
+            lib.ItemUtils.addItem(playerData.player, lib.InventoryType.Inventory, "bedwars:wooden_sword", {
                 amount: 1,
                 itemLock: ItemLockMode.inventory,
                 enchantments: getSwordEnchantment(playerData),

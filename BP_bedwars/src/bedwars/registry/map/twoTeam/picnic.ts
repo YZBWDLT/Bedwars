@@ -33,7 +33,7 @@ export const picnic: MapData = {
                     flagTo: { x: 13, y: 81, z: -69 },
                     trader: [
                         { location: { x: 6, y: 64, z: -75.5 }, rotation: 90, type: "item" },
-                        { location: { x: -6, y: 64, z: -75.5 }, rotation: 270, type: "upgrade" },
+                        { location: { x: -6, y: 64, z: -75.5 }, rotation: 270, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -48,7 +48,7 @@ export const picnic: MapData = {
                     flagTo: { x: -13, y: 81, z: 68 },
                     trader: [
                         { location: { x: -6, y: 64, z: 74.5 }, rotation: 270, type: "item" },
-                        { location: { x: 6, y: 64, z: 74.5 }, rotation: 90, type: "upgrade" },
+                        { location: { x: 6, y: 64, z: 74.5 }, rotation: 90, type: "teamUpgrade" },
                     ],
                 },
             ],

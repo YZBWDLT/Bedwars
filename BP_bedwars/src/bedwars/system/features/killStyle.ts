@@ -169,7 +169,7 @@ export class KillStyleManager {
             world.setDynamicProperty("bedwars:killStyleRandom", this.randomKillStyle);
             // 关闭击杀样式或启用随机样式后，收回玩家手中的样式物品
             if (!this.isEnabled || this.randomKillStyle) {
-                lib.ItemUtils.removeItem(player, "bedwars:kill_style");
+                lib.ItemUtils.removeItem(player, { includeTypeId: ["bedwars:kill_style"] });
             }
         }
         if (reason !== lib.ScreenClosedReason.UserBusy) back();

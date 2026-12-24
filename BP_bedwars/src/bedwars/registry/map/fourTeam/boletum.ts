@@ -34,7 +34,7 @@ export const boletum: MapData = {
                     flagTo: { x: -9, y: 85, z: 74 },
                     trader: [
                         { type: "item", location: { x: -5, y: 68, z: 79.5 }, rotation: 180 },
-                        { type: "upgrade", location: { x: 6, y: 68, z: 79.5 }, rotation: 0 },
+                        { type: "teamUpgrade", location: { x: 6, y: 68, z: 79.5 }, rotation: 0 },
                     ],
                 },
                 {
@@ -49,7 +49,7 @@ export const boletum: MapData = {
                     flagTo: { x: -76, y: 85, z: -9 },
                     trader: [
                         { type: "item", location: { x: -81.5, y: 68, z: -5 }, rotation: 270 },
-                        { type: "upgrade", location: { x: -81.5, y: 68, z: 6 }, rotation: 90 },
+                        { type: "teamUpgrade", location: { x: -81.5, y: 68, z: 6 }, rotation: 90 },
                     ],
                 },
                 {
@@ -64,7 +64,7 @@ export const boletum: MapData = {
                     flagTo: { x: 8, y: 85, z: -76 },
                     trader: [
                         { type: "item", location: { x: 3, y: 68, z: -81.5 }, rotation: 0 },
-                        { type: "upgrade", location: { x: -8, y: 68, z: -81.5 }, rotation: 180 },
+                        { type: "teamUpgrade", location: { x: -8, y: 68, z: -81.5 }, rotation: 180 },
                     ],
                 },
                 {
@@ -78,7 +78,7 @@ export const boletum: MapData = {
                     flagTo: { x: 74, y: 85, z: 7 },
                     trader: [
                         { type: "item", location: { x: 79.5, y: 68, z: 3 }, rotation: 90 },
-                        { type: "upgrade", location: { x: 79.5, y: 68, z: -8 }, rotation: 270 },
+                        { type: "teamUpgrade", location: { x: 79.5, y: 68, z: -8 }, rotation: 270 },
                     ],
                 },
             ],

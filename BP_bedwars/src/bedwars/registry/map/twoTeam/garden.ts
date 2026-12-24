@@ -31,7 +31,7 @@ export const garden: MapData = {
                     flagTo: { x: 91, y: 84, z: 8 },
                     trader: [
                         { location: { x: 94, y: 79, z: 8 }, rotation: 180, type: "item" },
-                        { location: { x: 94, y: 79, z: -8 }, rotation: 0, type: "upgrade" },
+                        { location: { x: 94, y: 79, z: -8 }, rotation: 0, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -46,7 +46,7 @@ export const garden: MapData = {
                     flagTo: { x: -91, y: 84, z: -8 },
                     trader: [
                         { location: { x: -94, y: 79, z: -8 }, rotation: 0, type: "item" },
-                        { location: { x: -94, y: 79, z: 8 }, rotation: 180, type: "upgrade" },
+                        { location: { x: -94, y: 79, z: 8 }, rotation: 180, type: "teamUpgrade" },
                     ],
                 },
             ],

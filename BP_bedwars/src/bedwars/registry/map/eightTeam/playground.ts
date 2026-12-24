@@ -38,7 +38,7 @@ export const playground: MapData = {
                     flagTo: { x: -30, y: 72, z: -99 },
                     trader: [
                         { location: { x: -33, y: 62, z: -93.5 }, rotation: 90, type: "item" },
-                        { location: { x: -33, y: 62, z: -90.5 }, rotation: 90, type: "upgrade" },
+                        { location: { x: -33, y: 62, z: -90.5 }, rotation: 90, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -53,7 +53,7 @@ export const playground: MapData = {
                     flagTo: { x: 30, y: 72, z: -99 },
                     trader: [
                         { location: { x: 33, y: 62, z: -90.5 }, rotation: 270, type: "item" },
-                        { location: { x: 33, y: 62, z: -93.5 }, rotation: 270, type: "upgrade" },
+                        { location: { x: 33, y: 62, z: -93.5 }, rotation: 270, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -71,7 +71,7 @@ export const playground: MapData = {
                     flagTo: { x: 99, y: 72, z: -30 },
                     trader: [
                         { location: { x: 93.5, y: 62, z: -33 }, rotation: 180, type: "item" },
-                        { location: { x: 90.5, y: 62, z: -33 }, rotation: 180, type: "upgrade" },
+                        { location: { x: 90.5, y: 62, z: -33 }, rotation: 180, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -89,7 +89,7 @@ export const playground: MapData = {
                     flagTo: { x: 99, y: 72, z: 30 },
                     trader: [
                         { location: { x: 90.5, y: 62, z: 33 }, rotation: 0, type: "item" },
-                        { location: { x: 93.5, y: 62, z: 33 }, rotation: 0, type: "upgrade" },
+                        { location: { x: 93.5, y: 62, z: 33 }, rotation: 0, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -104,7 +104,7 @@ export const playground: MapData = {
                     flagTo: { x: 30, y: 72, z: 99 },
                     trader: [
                         { location: { x: 33, y: 62, z: 93.5 }, rotation: 270, type: "item" },
-                        { location: { x: 33, y: 62, z: 90.5 }, rotation: 270, type: "upgrade" },
+                        { location: { x: 33, y: 62, z: 90.5 }, rotation: 270, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -117,7 +117,7 @@ export const playground: MapData = {
                     island: { location: { x: -51, y: 57, z: 76 } },
                     trader: [
                         { location: { x: -33, y: 62, z: 90.5 }, rotation: 90, type: "item" },
-                        { location: { x: -33, y: 62, z: 93.5 }, rotation: 90, type: "upgrade" },
+                        { location: { x: -33, y: 62, z: 93.5 }, rotation: 90, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -136,7 +136,7 @@ export const playground: MapData = {
                     flagTo: { x: -99, y: 72, z: 30 },
                     trader: [
                         { location: { x: -93.5, y: 62, z: 33 }, rotation: 0, type: "item" },
-                        { location: { x: -90.5, y: 62, z: 33 }, rotation: 0, type: "upgrade" },
+                        { location: { x: -90.5, y: 62, z: 33 }, rotation: 0, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -151,7 +151,7 @@ export const playground: MapData = {
                     flagTo: { x: -99, y: 72, z: -30 },
                     trader: [
                         { location: { x: -90.5, y: 62, z: -33 }, rotation: 180, type: "item" },
-                        { location: { x: -93.5, y: 62, z: -33 }, rotation: 180, type: "upgrade" },
+                        { location: { x: -93.5, y: 62, z: -33 }, rotation: 180, type: "teamUpgrade" },
                     ],
                 },
             ],

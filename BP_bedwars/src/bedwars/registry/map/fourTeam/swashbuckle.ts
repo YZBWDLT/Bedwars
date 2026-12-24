@@ -34,7 +34,7 @@ export const swashbuckle: MapData = {
                     flagTo: { x: -8, y: 64, z: -69 },
                     trader: [
                         { type: "item", location: { x: 5, y: 64, z: -85 }, rotation: 90 },
-                        { type: "upgrade", location: { x: -5, y: 64, z: -85 }, rotation: 270 },
+                        { type: "teamUpgrade", location: { x: -5, y: 64, z: -85 }, rotation: 270 },
                     ],
                 },
                 {
@@ -49,7 +49,7 @@ export const swashbuckle: MapData = {
                     flagTo: { x: 69, y: 64, z: -8 },
                     trader: [
                         { type: "item", location: { x: 85, y: 64, z: 5 }, rotation: 180 },
-                        { type: "upgrade", location: { x: 85, y: 64, z: -5 }, rotation: 0 },
+                        { type: "teamUpgrade", location: { x: 85, y: 64, z: -5 }, rotation: 0 },
                     ],
                 },
                 {
@@ -64,7 +64,7 @@ export const swashbuckle: MapData = {
                     flagTo: { x: 8, y: 64, z: 69 },
                     trader: [
                         { type: "item", location: { x: -5, y: 64, z: 85 }, rotation: 270 },
-                        { type: "upgrade", location: { x: 5, y: 64, z: 85 }, rotation: 90 },
+                        { type: "teamUpgrade", location: { x: 5, y: 64, z: 85 }, rotation: 90 },
                     ],
                 },
                 {
@@ -78,7 +78,7 @@ export const swashbuckle: MapData = {
                     flagTo: { x: -69, y: 64, z: 8 },
                     trader: [
                         { type: "item", location: { x: -85, y: 64, z: -5 }, rotation: 0 },
-                        { type: "upgrade", location: { x: -85, y: 64, z: 5 }, rotation: 180 },
+                        { type: "teamUpgrade", location: { x: -85, y: 64, z: 5 }, rotation: 180 },
                     ],
                 },
             ],

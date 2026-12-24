@@ -311,7 +311,7 @@ export class TeamSelectManager {
         if (!npc) return;
 
         // 清除原物品
-        const container = lib.ItemUtils.inventory.get(npc)?.container;
+        const container = npc.getComponent("inventory")?.container;
         if (!container) return;
         container.clearAll();
 
@@ -331,12 +331,15 @@ export class TeamSelectManager {
             ];
             if (selectData.playerAmount === 0) lore.push(`§r§7无玩家`);
             else selectData.players.forEach(player => lore.push(`§r§7- ${teamColor}${player.name}`));
-            lib.ItemUtils.inventory.set(npc, index, selectData.icon, { amount: selectData.playerAmount || 1, lore });
+            lib.ItemUtils.setItem(npc, lib.InventoryType.Inventory, index, selectData.icon, {
+                amount: selectData.playerAmount || 1,
+                lore,
+            });
         });
 
         // 设置随机分配队伍物品
         // [TODO Later] 之后需要放到语言文件中。
-        lib.ItemUtils.inventory.set(npc, teamSelectData.length, randomTeamItem, {
+        lib.ItemUtils.setItem(npc, lib.InventoryType.Inventory, teamSelectData.length, randomTeamItem, {
             amount: 1,
             lore: [`§r`, `§r§7将此物品放入物品栏以选择随机队伍。`],
             name: "§r§l随机分配队伍",

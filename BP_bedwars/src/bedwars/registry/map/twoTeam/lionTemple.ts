@@ -34,7 +34,7 @@ export const lionTemple: MapData = {
                     flagTo: { x: -10, y: 86, z: 81 },
                     trader: [
                         { location: { x: -7, y: 75, z: 72 }, rotation: 270, type: "item" },
-                        { location: { x: 3, y: 75, z: 72 }, rotation: 90, type: "upgrade" },
+                        { location: { x: 3, y: 75, z: 72 }, rotation: 90, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -49,7 +49,7 @@ export const lionTemple: MapData = {
                     flagTo: { x: 6, y: 86, z: -81 },
                     trader: [
                         { location: { x: 3, y: 75, z: -72 }, rotation: 90, type: "item" },
-                        { location: { x: -7, y: 75, z: -72 }, rotation: 270, type: "upgrade" },
+                        { location: { x: -7, y: 75, z: -72 }, rotation: 270, type: "teamUpgrade" },
                     ],
                 },
             ],

@@ -38,7 +38,7 @@ export const lighthouse: MapData = {
                     flagTo: { x: -16, y: 68, z: -76 },
                     trader: [
                         { location: { x: -17, y: 65, z: -88.5 }, rotation: 90, type: "item" },
-                        { location: { x: -28, y: 65, z: -88.5 }, rotation: 270, type: "upgrade" },
+                        { location: { x: -28, y: 65, z: -88.5 }, rotation: 270, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -53,7 +53,7 @@ export const lighthouse: MapData = {
                     flagTo: { x: 36, y: 68, z: -76 },
                     trader: [
                         { location: { x: 35, y: 65, z: -88.5 }, rotation: 90, type: "item" },
-                        { location: { x: 24, y: 65, z: -88.5 }, rotation: 270, type: "upgrade" },
+                        { location: { x: 24, y: 65, z: -88.5 }, rotation: 270, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -67,7 +67,7 @@ export const lighthouse: MapData = {
                     flagTo: { x: 79, y: 68, z: -19 },
                     trader: [
                         { location: { x: 91.5, y: 65, z: -20 }, rotation: 180, type: "item" },
-                        { location: { x: 91.5, y: 65, z: -30.5 }, rotation: 0, type: "upgrade" },
+                        { location: { x: 91.5, y: 65, z: -30.5 }, rotation: 0, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -81,7 +81,7 @@ export const lighthouse: MapData = {
                     flagTo: { x: 79, y: 68, z: 33 },
                     trader: [
                         { location: { x: 91.5, y: 65, z: 32 }, rotation: 180, type: "item" },
-                        { location: { x: 91.5, y: 65, z: 21 }, rotation: 0, type: "upgrade" },
+                        { location: { x: 91.5, y: 65, z: 21 }, rotation: 0, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -96,7 +96,7 @@ export const lighthouse: MapData = {
                     flagTo: { x: 22, y: 68, z: 76 },
                     trader: [
                         { location: { x: 23, y: 65, z: 88.5 }, rotation: 270, type: "item" },
-                        { location: { x: 34, y: 65, z: 88.5 }, rotation: 90, type: "upgrade" },
+                        { location: { x: 34, y: 65, z: 88.5 }, rotation: 90, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -109,7 +109,7 @@ export const lighthouse: MapData = {
                     island: { location: { x: -33, y: 55, z: 69 } },
                     trader: [
                         { location: { x: -29, y: 65, z: 88.5 }, rotation: 270, type: "item" },
-                        { location: { x: -18, y: 65, z: 88.5 }, rotation: 90, type: "upgrade" },
+                        { location: { x: -18, y: 65, z: 88.5 }, rotation: 90, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -124,7 +124,7 @@ export const lighthouse: MapData = {
                     flagTo: { x: -73, y: 68, z: 19 },
                     trader: [
                         { location: { x: -85.5, y: 65, z: 20 }, rotation: 0, type: "item" },
-                        { location: { x: -85.5, y: 65, z: 31 }, rotation: 180, type: "upgrade" },
+                        { location: { x: -85.5, y: 65, z: 31 }, rotation: 180, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -139,7 +139,7 @@ export const lighthouse: MapData = {
                     flagTo: { x: -73, y: 68, z: -33 },
                     trader: [
                         { location: { x: -85.5, y: 65, z: -32 }, rotation: 0, type: "item" },
-                        { location: { x: -85.5, y: 65, z: -21 }, rotation: 180, type: "upgrade" },
+                        { location: { x: -85.5, y: 65, z: -21 }, rotation: 180, type: "teamUpgrade" },
                     ],
                 },
             ],

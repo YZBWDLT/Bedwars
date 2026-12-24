@@ -32,7 +32,7 @@ export const ruins: MapData = {
                     flagTo: { x: 6, y: 79, z: -76 },
                     trader: [
                         { location: { x: 6, y: 72, z: -79.5 }, rotation: 90, type: "item" },
-                        { location: { x: -6, y: 72, z: -79.5 }, rotation: 270, type: "upgrade" },
+                        { location: { x: -6, y: 72, z: -79.5 }, rotation: 270, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -47,7 +47,7 @@ export const ruins: MapData = {
                     flagTo: { x: -6, y: 79, z: 76 },
                     trader: [
                         { location: { x: -6, y: 72, z: 79.5 }, rotation: 270, type: "item" },
-                        { location: { x: 6, y: 72, z: 79.5 }, rotation: 90, type: "upgrade" },
+                        { location: { x: 6, y: 72, z: 79.5 }, rotation: 90, type: "teamUpgrade" },
                     ],
                 },
             ],

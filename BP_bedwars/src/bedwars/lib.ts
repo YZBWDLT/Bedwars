@@ -17,3 +17,4 @@ export * from "./lib/textDisplay";
 export * from "./lib/js";
 export * from "./lib/debug";
 export * from "./lib/customEvent";
+export * from "./lib/chestUIMenu";

@@ -38,7 +38,7 @@ export const waterfall: MapData = {
                     flagTo: { x: -22, y: 79, z: -74 },
                     trader: [
                         { location: { x: -29, y: 66, z: -73.5 }, rotation: 90, type: "item" },
-                        { location: { x: -39, y: 66, z: -73.5 }, rotation: 270, type: "upgrade" },
+                        { location: { x: -39, y: 66, z: -73.5 }, rotation: 270, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -53,7 +53,7 @@ export const waterfall: MapData = {
                     flagTo: { x: 44, y: 79, z: -74 },
                     trader: [
                         { location: { x: 37, y: 66, z: -73.5 }, rotation: 90, type: "item" },
-                        { location: { x: 27, y: 66, z: -73.5 }, rotation: 270, type: "upgrade" },
+                        { location: { x: 27, y: 66, z: -73.5 }, rotation: 270, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -67,7 +67,7 @@ export const waterfall: MapData = {
                     flagTo: { x: 74, y: 79, z: -22 },
                     trader: [
                         { location: { x: 73.5, y: 66, z: -29 }, rotation: 180, type: "item" },
-                        { location: { x: 73.5, y: 66, z: -39 }, rotation: 0, type: "upgrade" },
+                        { location: { x: 73.5, y: 66, z: -39 }, rotation: 0, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -81,7 +81,7 @@ export const waterfall: MapData = {
                     flagTo: { x: 74, y: 79, z: 44 },
                     trader: [
                         { location: { x: 73.5, y: 66, z: 37 }, rotation: 180, type: "item" },
-                        { location: { x: 73.5, y: 66, z: 27 }, rotation: 0, type: "upgrade" },
+                        { location: { x: 73.5, y: 66, z: 27 }, rotation: 0, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -96,7 +96,7 @@ export const waterfall: MapData = {
                     flagTo: { x: 22, y: 79, z: 74 },
                     trader: [
                         { location: { x: 29, y: 66, z: 73.5 }, rotation: 270, type: "item" },
-                        { location: { x: 39, y: 66, z: 73.5 }, rotation: 90, type: "upgrade" },
+                        { location: { x: 39, y: 66, z: 73.5 }, rotation: 90, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -109,7 +109,7 @@ export const waterfall: MapData = {
                     island: { location: { x: -44, y: 57, z: 60 } },
                     trader: [
                         { location: { x: -37, y: 66, z: 73.5 }, rotation: 270, type: "item" },
-                        { location: { x: -27, y: 66, z: 73.5 }, rotation: 90, type: "upgrade" },
+                        { location: { x: -27, y: 66, z: 73.5 }, rotation: 90, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -124,7 +124,7 @@ export const waterfall: MapData = {
                     flagTo: { x: -74, y: 79, z: 22 },
                     trader: [
                         { location: { x: -73.5, y: 66, z: 29 }, rotation: 0, type: "item" },
-                        { location: { x: -73.5, y: 66, z: 39 }, rotation: 180, type: "upgrade" },
+                        { location: { x: -73.5, y: 66, z: 39 }, rotation: 180, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -139,7 +139,7 @@ export const waterfall: MapData = {
                     flagTo: { x: -74, y: 79, z: -44 },
                     trader: [
                         { location: { x: -73.5, y: 66, z: -37 }, rotation: 0, type: "item" },
-                        { location: { x: -73.5, y: 66, z: -27 }, rotation: 180, type: "upgrade" },
+                        { location: { x: -73.5, y: 66, z: -27 }, rotation: 180, type: "teamUpgrade" },
                     ],
                 },
             ],

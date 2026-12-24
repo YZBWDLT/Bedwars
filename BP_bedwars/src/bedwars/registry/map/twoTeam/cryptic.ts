@@ -33,7 +33,7 @@ export const cryptic: MapData = {
                     flagTo: { x: -4, y: 87, z: 92 },
                     trader: [
                         { location: { x: -2, y: 78, z: 86 }, rotation: 270, type: "item" },
-                        { location: { x: 6, y: 78, z: 86 }, rotation: 90, type: "upgrade" },
+                        { location: { x: 6, y: 78, z: 86 }, rotation: 90, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -48,7 +48,7 @@ export const cryptic: MapData = {
                     flagTo: { x: 8, y: 87, z: -92 },
                     trader: [
                         { location: { x: 6, y: 78, z: -86 }, rotation: 90, type: "item" },
-                        { location: { x: -3, y: 78, z: -86 }, rotation: 270, type: "upgrade" },
+                        { location: { x: -3, y: 78, z: -86 }, rotation: 270, type: "teamUpgrade" },
                     ],
                 },
             ],

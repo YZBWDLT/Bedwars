@@ -39,7 +39,7 @@ export const orchid: MapData = {
                             teleportNearbyPlayerLocation: { x: 58, y: 71, z: -48 },
                         },
                         {
-                            type: "upgrade",
+                            type: "teamUpgrade",
                             location: { x: 55, y: 71, z: -54 },
                             rotation: 270,
                             teleportNearbyPlayerLocation: { x: 58, y: 71, z: -54 },
@@ -63,7 +63,7 @@ export const orchid: MapData = {
                             teleportNearbyPlayerLocation: { x: 58, y: 71, z: 48 },
                         },
                         {
-                            type: "upgrade",
+                            type: "teamUpgrade",
                             location: { x: 55, y: 71, z: 54 },
                             rotation: 270,
                             teleportNearbyPlayerLocation: { x: 58, y: 71, z: 54 },
@@ -88,7 +88,7 @@ export const orchid: MapData = {
                             teleportNearbyPlayerLocation: { x: -58, y: 71, z: 48 },
                         },
                         {
-                            type: "upgrade",
+                            type: "teamUpgrade",
                             location: { x: -55, y: 71, z: 54 },
                             rotation: 90,
                             teleportNearbyPlayerLocation: { x: -58, y: 71, z: 54 },
@@ -113,7 +113,7 @@ export const orchid: MapData = {
                             teleportNearbyPlayerLocation: { x: -58, y: 71, z: -48 },
                         },
                         {
-                            type: "upgrade",
+                            type: "teamUpgrade",
                             location: { x: -55, y: 71, z: -54 },
                             rotation: 90,
                             teleportNearbyPlayerLocation: { x: -58, y: 71, z: -54 },

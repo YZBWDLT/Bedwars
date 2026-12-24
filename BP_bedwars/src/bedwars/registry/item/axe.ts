@@ -12,7 +12,9 @@ import type { BedwarsPlayer } from "../../system/player";
 
 /** 移除玩家物品栏中所有等级的斧头。 */
 function removeAxeItems(playerData: BedwarsPlayer, item: BedwarsItem) {
-    item.getTierResultIds(playerData).forEach(resultId => lib.ItemUtils.removeItem(playerData.player, resultId));
+    item.getTierResultIds(playerData).forEach(resultId => {
+        lib.ItemUtils.removeItem(playerData.player, { includeTypeId: [resultId] });
+    });
 }
 
 /** 给予玩家指定等级的斧头。 */
@@ -27,7 +29,7 @@ function giveAxe(playerData: BedwarsPlayer, item: BedwarsItem, tier: number) {
     const sharpnessTier = playerData.team?.getTeamUpgrade("sharpenedSwords")?.currentTier ?? 0;
     const enchantments = [...(options?.enchantments ?? []), ...(sharpnessTier > 0 ? [{ id: "sharpness", level: sharpnessTier }] : [])];
 
-    lib.ItemUtils.inventory.add(playerData.player, resultId, {
+    lib.ItemUtils.addItem(playerData.player, lib.InventoryType.Inventory, resultId, {
         amount: item.getTierData(tier)?.amount ?? 1,
         itemLock: ItemLockMode.inventory,
         ...options,
@@ -39,6 +41,7 @@ function giveAxe(playerData: BedwarsPlayer, item: BedwarsItem, tier: number) {
 export const axe: BedwarsItemDefinition = {
     description: {
         id: "axe",
+        alwaysLock: true,
     },
     shopData: {
         category: ShopCategory.Tools,

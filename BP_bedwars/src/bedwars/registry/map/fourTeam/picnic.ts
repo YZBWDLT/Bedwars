@@ -33,7 +33,7 @@ export const picnicFourTeam: MapData = {
                     flagTo: { x: 73, y: 83, z: 13 },
                     trader: [
                         { type: "item", location: { x: 79.5, y: 66, z: 6 }, rotation: 180 },
-                        { type: "upgrade", location: { x: 79.5, y: 66, z: -6 }, rotation: 0 },
+                        { type: "teamUpgrade", location: { x: 79.5, y: 66, z: -6 }, rotation: 0 },
                     ],
                 },
                 {
@@ -48,7 +48,7 @@ export const picnicFourTeam: MapData = {
                     flagTo: { x: -13, y: 83, z: 73 },
                     trader: [
                         { type: "item", location: { x: -6, y: 66, z: 79.5 }, rotation: 270 },
-                        { type: "upgrade", location: { x: 6, y: 66, z: 79.5 }, rotation: 90 },
+                        { type: "teamUpgrade", location: { x: 6, y: 66, z: 79.5 }, rotation: 90 },
                     ],
                 },
                 {
@@ -63,7 +63,7 @@ export const picnicFourTeam: MapData = {
                     flagTo: { x: -73, y: 83, z: -13 },
                     trader: [
                         { type: "item", location: { x: -79.5, y: 66, z: -6 }, rotation: 0 },
-                        { type: "upgrade", location: { x: -79.5, y: 66, z: 6 }, rotation: 180 },
+                        { type: "teamUpgrade", location: { x: -79.5, y: 66, z: 6 }, rotation: 180 },
                     ],
                 },
                 {
@@ -78,7 +78,7 @@ export const picnicFourTeam: MapData = {
                     flagTo: { x: 13, y: 83, z: -73 },
                     trader: [
                         { type: "item", location: { x: 6, y: 66, z: -79.5 }, rotation: 90 },
-                        { type: "upgrade", location: { x: -6, y: 66, z: -79.5 }, rotation: 270 },
+                        { type: "teamUpgrade", location: { x: -6, y: 66, z: -79.5 }, rotation: 270 },
                     ],
                 },
             ],

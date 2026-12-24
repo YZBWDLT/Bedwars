@@ -48,7 +48,7 @@ export const dreamDefender: BedwarsItemDefinition = {
                 if (!golem) return;
 
                 if (playerData.player.getGameMode() !== minecraft.GameMode.Creative) {
-                    lib.ItemUtils.removeItem(playerData.player, "bedwars:dream_defender", -1, 1);
+                    lib.ItemUtils.removeItem(playerData.player, { includeTypeId: ["bedwars:dream_defender"] }, {}, 1);
                 }
             },
         },

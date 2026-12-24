@@ -35,7 +35,7 @@ export const invasion: MapData = {
                     spawnpointLocation: { x: 48, y: 93, z: -48 },
                     trader: [
                         { type: "item", location: { x: 52, y: 93, z: -44 }, rotation: 135 },
-                        { type: "upgrade", location: { x: 44, y: 93, z: -52 }, rotation: 315 },
+                        { type: "teamUpgrade", location: { x: 44, y: 93, z: -52 }, rotation: 315 },
                     ],
                 },
                 {
@@ -50,7 +50,7 @@ export const invasion: MapData = {
                     spawnpointLocation: { x: 48, y: 93, z: 48 },
                     trader: [
                         { type: "item", location: { x: 44, y: 93, z: 52 }, rotation: 225 },
-                        { type: "upgrade", location: { x: 52, y: 93, z: 44 }, rotation: 45 },
+                        { type: "teamUpgrade", location: { x: 52, y: 93, z: 44 }, rotation: 45 },
                     ],
                 },
                 {
@@ -65,7 +65,7 @@ export const invasion: MapData = {
                     spawnpointLocation: { x: -48, y: 93, z: 48 },
                     trader: [
                         { type: "item", location: { x: -52, y: 93, z: 44 }, rotation: 315 },
-                        { type: "upgrade", location: { x: -44, y: 93, z: 52 }, rotation: 135 },
+                        { type: "teamUpgrade", location: { x: -44, y: 93, z: 52 }, rotation: 135 },
                     ],
                 },
                 {
@@ -80,7 +80,7 @@ export const invasion: MapData = {
                     spawnpointLocation: { x: -48, y: 93, z: -48 },
                     trader: [
                         { type: "item", location: { x: -44, y: 93, z: -52 }, rotation: 45 },
-                        { type: "upgrade", location: { x: -52, y: 93, z: -44 }, rotation: 225 },
+                        { type: "teamUpgrade", location: { x: -52, y: 93, z: -44 }, rotation: 225 },
                     ],
                 },
             ],

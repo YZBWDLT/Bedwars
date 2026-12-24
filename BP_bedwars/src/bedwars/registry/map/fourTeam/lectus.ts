@@ -35,7 +35,7 @@ export const lectus: MapData = {
                     spawnpointLocation: { x: -47, y: 66, z: -48 },
                     trader: [
                         { type: "item", location: { x: -52, y: 66, z: -45 }, rotation: 270 },
-                        { type: "upgrade", location: { x: -52, y: 66, z: -47 }, rotation: 270 },
+                        { type: "teamUpgrade", location: { x: -52, y: 66, z: -47 }, rotation: 270 },
                     ],
                 },
                 {
@@ -50,7 +50,7 @@ export const lectus: MapData = {
                     spawnpointLocation: { x: 48, y: 66, z: -47 },
                     trader: [
                         { type: "item", location: { x: 45, y: 66, z: -52 }, rotation: 0 },
-                        { type: "upgrade", location: { x: 47, y: 66, z: -52 }, rotation: 0 },
+                        { type: "teamUpgrade", location: { x: 47, y: 66, z: -52 }, rotation: 0 },
                     ],
                 },
                 {
@@ -64,7 +64,7 @@ export const lectus: MapData = {
                     spawnpointLocation: { x: 47, y: 66, z: 48 },
                     trader: [
                         { type: "item", location: { x: 52, y: 66, z: 45 }, rotation: 90 },
-                        { type: "upgrade", location: { x: 52, y: 66, z: 47 }, rotation: 90 },
+                        { type: "teamUpgrade", location: { x: 52, y: 66, z: 47 }, rotation: 90 },
                     ],
                 },
                 {
@@ -79,7 +79,7 @@ export const lectus: MapData = {
                     spawnpointLocation: { x: -48, y: 66, z: 47 },
                     trader: [
                         { type: "item", location: { x: -45, y: 66, z: 52 }, rotation: 0 },
-                        { type: "upgrade", location: { x: -47, y: 66, z: 52 }, rotation: 0 },
+                        { type: "teamUpgrade", location: { x: -47, y: 66, z: 52 }, rotation: 0 },
                     ],
                 },
             ],

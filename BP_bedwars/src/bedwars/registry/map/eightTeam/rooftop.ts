@@ -38,7 +38,7 @@ export const rooftop: MapData = {
                     flagTo: { x: -40, y: 81, z: -87 },
                     trader: [
                         { location: { x: -28, y: 66, z: -90.5 }, rotation: 90, type: "item" },
-                        { location: { x: -40, y: 66, z: -90.5 }, rotation: 270, type: "upgrade" },
+                        { location: { x: -40, y: 66, z: -90.5 }, rotation: 270, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -53,7 +53,7 @@ export const rooftop: MapData = {
                     flagTo: { x: 40, y: 81, z: -87 },
                     trader: [
                         { location: { x: 40, y: 66, z: -90.5 }, rotation: 90, type: "item" },
-                        { location: { x: 28, y: 66, z: -90.5 }, rotation: 270, type: "upgrade" },
+                        { location: { x: 28, y: 66, z: -90.5 }, rotation: 270, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -71,7 +71,7 @@ export const rooftop: MapData = {
                     flagTo: { x: 87, y: 81, z: -40 },
                     trader: [
                         { location: { x: 90.5, y: 66, z: -28 }, rotation: 180, type: "item" },
-                        { location: { x: 90.5, y: 66, z: -40 }, rotation: 0, type: "upgrade" },
+                        { location: { x: 90.5, y: 66, z: -40 }, rotation: 0, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -89,7 +89,7 @@ export const rooftop: MapData = {
                     flagTo: { x: 87, y: 81, z: 40 },
                     trader: [
                         { location: { x: 90.5, y: 66, z: 40 }, rotation: 180, type: "item" },
-                        { location: { x: 90.5, y: 66, z: 28 }, rotation: 0, type: "upgrade" },
+                        { location: { x: 90.5, y: 66, z: 28 }, rotation: 0, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -104,7 +104,7 @@ export const rooftop: MapData = {
                     flagTo: { x: 40, y: 81, z: 87 },
                     trader: [
                         { location: { x: 28, y: 66, z: 90.5 }, rotation: 270, type: "item" },
-                        { location: { x: 40, y: 66, z: 90.5 }, rotation: 90, type: "upgrade" },
+                        { location: { x: 40, y: 66, z: 90.5 }, rotation: 90, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -117,7 +117,7 @@ export const rooftop: MapData = {
                     island: { location: { x: -47, y: 20, z: 75 } },
                     trader: [
                         { location: { x: -40, y: 66, z: 90.5 }, rotation: 270, type: "item" },
-                        { location: { x: -28, y: 66, z: 90.5 }, rotation: 90, type: "upgrade" },
+                        { location: { x: -28, y: 66, z: 90.5 }, rotation: 90, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -136,7 +136,7 @@ export const rooftop: MapData = {
                     flagTo: { x: -87, y: 81, z: 40 },
                     trader: [
                         { location: { x: -90.5, y: 66, z: 28 }, rotation: 0, type: "item" },
-                        { location: { x: -90.5, y: 66, z: 40 }, rotation: 180, type: "upgrade" },
+                        { location: { x: -90.5, y: 66, z: 40 }, rotation: 180, type: "teamUpgrade" },
                     ],
                 },
                 {
@@ -151,7 +151,7 @@ export const rooftop: MapData = {
                     flagTo: { x: -87, y: 81, z: -40 },
                     trader: [
                         { location: { x: -90.5, y: 66, z: -40 }, rotation: 0, type: "item" },
-                        { location: { x: -90.5, y: 66, z: -28 }, rotation: 180, type: "upgrade" },
+                        { location: { x: -90.5, y: 66, z: -28 }, rotation: 180, type: "teamUpgrade" },
                     ],
                 },
             ],

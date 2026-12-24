@@ -33,7 +33,7 @@ export const eastwood: MapData = {
                     flagTo: { x: 69, y: 78, z: 3 },
                     trader: [
                         { type: "item", location: { x: 70, y: 66, z: 6 }, rotation: 90 },
-                        { type: "upgrade", location: { x: 70, y: 66, z: -4 }, rotation: 90 },
+                        { type: "teamUpgrade", location: { x: 70, y: 66, z: -4 }, rotation: 90 },
                     ],
                 },
                 {
@@ -48,7 +48,7 @@ export const eastwood: MapData = {
                     flagTo: { x: -3, y: 78, z: 69 },
                     trader: [
                         { type: "item", location: { x: -6, y: 66, z: 70 }, rotation: 180 },
-                        { type: "upgrade", location: { x: 4, y: 66, z: 70 }, rotation: 180 },
+                        { type: "teamUpgrade", location: { x: 4, y: 66, z: 70 }, rotation: 180 },
                     ],
                 },
                 {
@@ -63,7 +63,7 @@ export const eastwood: MapData = {
                     flagTo: { x: -69, y: 78, z: -3 },
                     trader: [
                         { type: "item", location: { x: -70, y: 66, z: -6 }, rotation: 270 },
-                        { type: "upgrade", location: { x: -70, y: 66, z: 4 }, rotation: 270 },
+                        { type: "teamUpgrade", location: { x: -70, y: 66, z: 4 }, rotation: 270 },
                     ],
                 },
                 {
@@ -78,7 +78,7 @@ export const eastwood: MapData = {
                     flagTo: { x: 3, y: 78, z: -69 },
                     trader: [
                         { type: "item", location: { x: 6, y: 66, z: -70 }, rotation: 0 },
-                        { type: "upgrade", location: { x: -4, y: 66, z: -70 }, rotation: 0 },
+                        { type: "teamUpgrade", location: { x: -4, y: 66, z: -70 }, rotation: 0 },
                     ],
                 },
             ],

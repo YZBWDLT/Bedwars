@@ -14,15 +14,17 @@ import type { BedwarsPlayer } from "../../system/player";
 function refreshShears(playerData: BedwarsPlayer, item: BedwarsItem) {
     const resultId = item.getTierResultId(playerData, item.getTier(playerData));
     if (!resultId) return;
-    item.getTierResultIds(playerData).forEach(tierResultId => lib.ItemUtils.removeItem(playerData.player, tierResultId));
-    lib.ItemUtils.inventory.add(playerData.player, resultId, { itemLock: ItemLockMode.inventory });
+    item.getTierResultIds(playerData).forEach(tierResultId => {
+        lib.ItemUtils.removeItem(playerData.player, { includeTypeId: [tierResultId] });
+    });
+    lib.ItemUtils.addItem(playerData.player, lib.InventoryType.Inventory, resultId, { itemLock: ItemLockMode.inventory });
 }
 
 /** 剪刀。 */
 export const shears: BedwarsItemDefinition = {
     description: {
         id: "shears",
-        initialTier: 0,
+        alwaysLock: true,
     },
     shopData: {
         category: ShopCategory.Tools,

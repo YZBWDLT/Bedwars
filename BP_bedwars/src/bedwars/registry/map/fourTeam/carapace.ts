@@ -37,7 +37,7 @@ export const carapace: MapData = {
                     flagTo: { x: 7, y: 59, z: -67 },
                     trader: [
                         { type: "item", location: { x: 5, y: 66, z: -58 }, rotation: 180 },
-                        { type: "upgrade", location: { x: -5, y: 66, z: -58 }, rotation: 0 },
+                        { type: "teamUpgrade", location: { x: -5, y: 66, z: -58 }, rotation: 0 },
                     ],
                 },
                 {
@@ -51,7 +51,7 @@ export const carapace: MapData = {
                     flagTo: { x: 67, y: 59, z: 7 },
                     trader: [
                         { type: "item", location: { x: 58, y: 66, z: 5 }, rotation: 270 },
-                        { type: "upgrade", location: { x: 58, y: 66, z: -5 }, rotation: 90 },
+                        { type: "teamUpgrade", location: { x: 58, y: 66, z: -5 }, rotation: 90 },
                     ],
                 },
                 {
@@ -66,7 +66,7 @@ export const carapace: MapData = {
                     flagTo: { x: -7, y: 59, z: 67 },
                     trader: [
                         { type: "item", location: { x: -5, y: 66, z: 58 }, rotation: 0 },
-                        { type: "upgrade", location: { x: 5, y: 66, z: 58 }, rotation: 180 },
+                        { type: "teamUpgrade", location: { x: 5, y: 66, z: 58 }, rotation: 180 },
                     ],
                 },
                 {
@@ -81,7 +81,7 @@ export const carapace: MapData = {
                     flagTo: { x: -67, y: 59, z: -7 },
                     trader: [
                         { type: "item", location: { x: -58, y: 66, z: -5 }, rotation: 90 },
-                        { type: "upgrade", location: { x: -58, y: 66, z: 5 }, rotation: 270 },
+                        { type: "teamUpgrade", location: { x: -58, y: 66, z: 5 }, rotation: 270 },
                     ],
                 },
             ],

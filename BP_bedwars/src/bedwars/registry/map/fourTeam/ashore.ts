@@ -35,7 +35,7 @@ export const ashore: MapData = {
                     spawnpointLocation: { x: 0, y: 63, z: -78 },
                     trader: [
                         { type: "item", location: { x: 6, y: 63, z: -78.5 }, rotation: 90 },
-                        { type: "upgrade", location: { x: -6, y: 63, z: -78.5 }, rotation: 270 },
+                        { type: "teamUpgrade", location: { x: -6, y: 63, z: -78.5 }, rotation: 270 },
                     ],
                 },
                 {
@@ -50,7 +50,7 @@ export const ashore: MapData = {
                     spawnpointLocation: { x: 79, y: 63, z: 1 },
                     trader: [
                         { type: "item", location: { x: 79.5, y: 63, z: 7 }, rotation: 180 },
-                        { type: "upgrade", location: { x: 79.5, y: 63, z: -5 }, rotation: 0 },
+                        { type: "teamUpgrade", location: { x: 79.5, y: 63, z: -5 }, rotation: 0 },
                     ],
                 },
                 {
@@ -65,7 +65,7 @@ export const ashore: MapData = {
                     spawnpointLocation: { x: 0, y: 63, z: 80 },
                     trader: [
                         { type: "item", location: { x: -6, y: 63, z: 80.5 }, rotation: 270 },
-                        { type: "upgrade", location: { x: 6, y: 63, z: 80.5 }, rotation: 90 },
+                        { type: "teamUpgrade", location: { x: 6, y: 63, z: 80.5 }, rotation: 90 },
                     ],
                 },
                 {
@@ -80,7 +80,7 @@ export const ashore: MapData = {
                     spawnpointLocation: { x: -79, y: 63, z: 1 },
                     trader: [
                         { type: "item", location: { x: -79.5, y: 63, z: -5 }, rotation: 0 },
-                        { type: "upgrade", location: { x: -79.5, y: 63, z: 7 }, rotation: 180 },
+                        { type: "teamUpgrade", location: { x: -79.5, y: 63, z: 7 }, rotation: 180 },
                     ],
                 },
             ],

@@ -164,30 +164,45 @@ export class BedwarsPlayer {
     // #endregion
     // #region - 物品锁定
 
-    /** 是否锁定了所有物品 */
+    /** 是否锁定了所有物品。 */
     itemLocked = false;
 
     /** 锁定玩家物品栏的全部物品。 */
-    lockAllItems() {}
+    lockAllItems() {
+        if (this.itemLocked || !this.player.isValid) return;
+        lib.ItemUtils.lockItem(
+            this.player,
+            minecraft.ItemLockMode.inventory,
+            {},
+            { inventory: true, equipment: false, cursorInventory: false },
+        );
+        this.itemLocked = true;
+    }
 
-    /** 解锁玩家物品栏的全部物品 */
-    unlockAllItems() {}
+    /** 解锁玩家物品栏的全部物品。 */
+    unlockAllItems() {
+        if (!this.itemLocked || !this.player.isValid) return;
+
+        const container = this.player.getComponent("inventory")?.container!;
+        lib.ItemUtils.getItem(
+            this.player,
+            { itemLock: minecraft.ItemLockMode.inventory },
+            { inventory: true, cursorInventory: false, equipment: false },
+        ).forEach(itemData => {
+            const { item, slot } = itemData;
+            const containerSlot = container.getSlot(slot);
+            containerSlot.lockMode = this.game.itemManager.isAlwaysLockedItem(item.typeId)
+                ? minecraft.ItemLockMode.inventory
+                : minecraft.ItemLockMode.none;
+        });
+        this.itemLocked = false;
+    }
 
     // #endregion
     // #region - 其他
 
-    /** 正与何商人交易，需交易后才能记录。
-     * @deprecated 将使用 Trader.isTradingWith 记录，该参数将不再有效。
-     */
-    trader: minecraft.Entity | undefined;
-
     /** 正在使用的交易类别。 */
     category: ShopCategory = ShopCategory.QuickBuy;
-
-    /** 玩家当前的旋转角度。
-     * @deprecated 在新版本将使用玩家关闭实体容器事件精确表达，不再需要此参数。
-     */
-    rotation: minecraft.Vector2 | undefined;
 
     // #endregion
 }
